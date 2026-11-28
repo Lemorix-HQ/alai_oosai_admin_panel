@@ -37,6 +37,23 @@ export async function listAccessCodeRequestsAction() {
   return getRequest<undefined, AccessCodeRequest[]>('/access-code-requests');
 }
 
+/** Claims a request; refused with who has it if somebody got there first. */
+export async function takeAccessCodeRequestAction(id: string) {
+  return postRequest<undefined, { taken: boolean }>(`/access-code-requests/${id}/take`);
+}
+
+/** Back to Waiting. An undelivered code issued under it is cancelled. */
+export async function releaseAccessCodeRequestAction(id: string) {
+  return postRequest<undefined, { released: boolean; revoked_code?: boolean }>(
+    `/access-code-requests/${id}/release`,
+  );
+}
+
+/** The taker confirms the family has the code — this closes the request. */
+export async function deliverAccessCodeRequestAction(id: string) {
+  return postRequest<undefined, { delivered: boolean }>(`/access-code-requests/${id}/deliver`);
+}
+
 /** Clears a stale or mistaken request without issuing a code. */
 export async function dismissAccessCodeRequestAction(id: string) {
   return deleteRequest<{ dismissed: boolean }>(`/access-code-requests/${id}`);
@@ -108,7 +125,10 @@ export async function requestAccessCodeAction(input: {
   family_code: string;
   phone: string;
 }) {
-  return postRequest<typeof input, { family_code: string }>(
+  return postRequest<
+    typeof input,
+    { family_code: string; state: 'requested' | 'already_requested' | 'being_handled' }
+  >(
     '/self-service/request-code', input, 'none',
   );
 }

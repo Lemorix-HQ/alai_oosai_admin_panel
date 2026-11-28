@@ -204,10 +204,19 @@ function IdentifyForm({
       setRequestError(res.message);
       return;
     }
+    // A household asking twice is told where its first request stands
+    // rather than as if it were new — see SelfServiceService.requestCode().
+    const state = res.data?.state;
     setRequestMessage(
-      "குறியீடு கோரப்பட்டது — பங்குத் தந்தை அல்லது நிர்வாகியைத் தொடர்பு கொள்ளுங்கள். " +
-        "Code requested — the parish now has your number and will reach out, or you can contact " +
-        "the Priest or admin below yourself.",
+      state === "being_handled"
+        ? "உங்கள் குறியீடு கோரிக்கையைப் பங்கு ஏற்கனவே கவனித்து வருகிறது — அவர்களின் அழைப்புக்குக் காத்திருங்கள். " +
+            "Your code request is already being handled by the parish. Please wait for their call."
+        : state === "already_requested"
+          ? "இந்தக் குடும்பத்திற்கு ஏற்கனவே குறியீடு கோரப்பட்டுள்ளது — பங்கு உங்களைத் தொடர்பு கொள்ளும் வரை காத்திருங்கள். " +
+              "A code has already been requested for this family. Please wait for the parish to contact you."
+          : "குறியீடு கோரப்பட்டது — பங்குத் தந்தை அல்லது நிர்வாகியைத் தொடர்பு கொள்ளுங்கள். " +
+              "Code requested — the parish now has your number and will reach out, or you can contact " +
+              "the Priest or admin below yourself.",
     );
   }
 

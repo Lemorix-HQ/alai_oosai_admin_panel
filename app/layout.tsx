@@ -1,10 +1,25 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import QueryProvider from "@/src/providers/QueryProvider";
+import ServiceWorkerRegister from "@/components/pwa/ServiceWorkerRegister";
 
 export const metadata: Metadata = {
   title: "Alai Oosai Admin",
   description: "Parish Admin Portal - Alai Oosai",
+  applicationName: "Alai Oosai Admin",
+  // iOS ignores the manifest's icons and display mode; these are its equivalents.
+  appleWebApp: {
+    capable: true,
+    title: "Alai Oosai",
+    statusBarStyle: "default",
+  },
+  icons: {
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0d5c63",
 };
 
 export default function RootLayout({
@@ -26,6 +41,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen">
         <QueryProvider>{children}</QueryProvider>
+        <ServiceWorkerRegister />
       </body>
     </html>
   );

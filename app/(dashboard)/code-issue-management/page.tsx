@@ -5,29 +5,59 @@ import PageShell from "@/components/ui/PageShell";
 import ResourceTable, { type Column } from "@/components/ui/ResourceTable";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import RevealedAccessCode from "@/components/families/RevealedAccessCode";
+import StatusPill, { type Tone } from "@/components/ui/StatusPill";
 import {
   useAccessCodeRequests,
+  useDeliverAccessCodeRequest,
   useDismissAccessCodeRequest,
   useIssueAccessCode,
+  useReleaseAccessCodeRequest,
+  useTakeAccessCodeRequest,
 } from "@/hooks/useSelfService";
-import { formatDateOr } from "@/lib/utils";
+import { formatDateOr, formatDateTime } from "@/lib/utils";
 import type { AccessCodeRequest } from "@/src/types";
+
+const STATE: Record<AccessCodeRequest["state"], { label: string; tone: Tone; icon: string }> = {
+  waiting: { label: "Waiting", tone: "warning", icon: "hourglass_empty" },
+  taken: { label: "Taken", tone: "info", icon: "person" },
+  code_issued: { label: "Code issued — awaiting delivery", tone: "success", icon: "key" },
+};
+
+const linkButton = "text-xs font-bold disabled:opacity-50";
 
 /**
  * What a household's own "request a code" on `/family-update` leaves for
- * staff to act on. Issuing here calls the exact same `issueAccessCodeAction`
- * as the family page's `AccessCodeCard` — there is one issuance path, not
- * two — and the request disappears from this list because
- * `AccessCodeService.issue()` marks it fulfilled itself.
+ * staff to act on — worked as a ticket, so two people never handle one
+ * family at once: **Take Request** claims it (the server lets exactly one
+ * person win), the taker issues the code through the same
+ * `issueAccessCodeAction` the family page uses, and **Code Delivered** —
+ * pressed only once the family has it — is what closes it. Everyone else
+ * sees who is handling each request; its phone number stays with the taker.
  */
 export default function CodeIssueManagementPage() {
   const { data, isLoading } = useAccessCodeRequests();
+  const take = useTakeAccessCodeRequest();
+  const release = useReleaseAccessCodeRequest();
+  const deliver = useDeliverAccessCodeRequest();
   const dismiss = useDismissAccessCodeRequest();
   const [error, setError] = useState<string | null>(null);
-  const [revealing, setRevealing] = useState<{ familyId: string; familyCode: string } | null>(null);
-  const [revealed, setRevealed] = useState<{ code: string; familyCode: string } | null>(null);
+  const [revealing, setRevealing] = useState<AccessCodeRequest | null>(null);
+  const [revealed, setRevealed] = useState<{ requestId: string; code: string; familyCode: string } | null>(null);
 
   const rows = data?.data ?? [];
+
+  async function run(action: { mutateAsync: (id: string) => Promise<{ success: boolean; message: string }> }, id: string) {
+    setError(null);
+    const res = await action.mutateAsync(id);
+    if (!res.success) setError(res.message);
+    return res.success;
+  }
+
+  async function markDelivered(id: string) {
+    if (await run(deliver, id)) {
+      if (revealed?.requestId === id) setRevealed(null);
+    }
+  }
 
   const columns: Column<AccessCodeRequest>[] = [
     {
@@ -38,7 +68,11 @@ export default function CodeIssueManagementPage() {
     {
       key: "phone",
       header: "Contact number",
-      render: (r) => <span className="text-sm" style={{ color: "#0D5C63" }}>{r.phone ?? "—"}</span>,
+      render: (r) => (
+        <span className="text-sm" style={{ color: "#0D5C63" }}>
+          {r.phone ?? (r.state === "waiting" ? "—" : <span className="text-slate-400">With the handler</span>)}
+        </span>
+      ),
     },
     {
       key: "requested_at",
@@ -47,30 +81,99 @@ export default function CodeIssueManagementPage() {
       render: (r) => <span className="text-sm text-slate-500">{formatDateOr(r.requested_at)}</span>,
     },
     {
+      key: "state",
+      header: "Status",
+      render: (r) => <StatusPill {...STATE[r.state]} />,
+    },
+    {
+      key: "taken_by",
+      header: "Handled by",
+      render: (r) =>
+        r.taken_by_name ? (
+          <span className="text-sm" style={{ color: "#0D5C63" }}>
+            <span className="font-bold">{r.is_mine ? "You" : r.taken_by_name}</span>
+            {r.taken_at && <span className="text-slate-500"> · {formatDateTime(r.taken_at)}</span>}
+          </span>
+        ) : (
+          <span className="text-sm text-slate-400">—</span>
+        ),
+    },
+    {
       key: "actions",
       header: "",
       className: "text-right",
       render: (r) => (
-        <span className="flex justify-end gap-2 whitespace-nowrap">
-          <button
-            type="button"
-            className="text-xs font-bold"
-            style={{ color: "#0D5C63" }}
-            disabled={!r.family_id}
-            onClick={() => r.family_id && setRevealing({ familyId: r.family_id, familyCode: r.family_code ?? "" })}
-          >
-            Issue
-          </button>
-          <ConfirmDialog
-            trigger={<button className="text-xs font-bold" style={{ color: "#dc2626" }}>Dismiss</button>}
-            title={`Dismiss this request for ${r.family_code ?? "this family"}?`}
-            message="The household will have to request a code again if they still need one."
-            confirmLabel="Dismiss"
-            onConfirm={async () => {
-              const res = await dismiss.mutateAsync(r._id);
-              if (!res.success) setError(res.message);
-            }}
-          />
+        <span className="flex justify-end gap-3 whitespace-nowrap">
+          {r.state === "waiting" && (
+            <button
+              type="button"
+              className={linkButton}
+              style={{ color: "#0D5C63" }}
+              disabled={!r.family_id || take.isPending}
+              onClick={() => run(take, r._id)}
+            >
+              Take Request
+            </button>
+          )}
+          {r.is_mine && r.state === "taken" && (
+            <button
+              type="button"
+              className={linkButton}
+              style={{ color: "#0D5C63" }}
+              disabled={!r.family_id}
+              onClick={() => setRevealing(r)}
+            >
+              Issue Code
+            </button>
+          )}
+          {r.is_mine && r.state === "code_issued" && (
+            <>
+              <button
+                type="button"
+                className={linkButton}
+                style={{ color: "#0D5C63" }}
+                disabled={deliver.isPending}
+                onClick={() => markDelivered(r._id)}
+              >
+                Code Delivered
+              </button>
+              <button
+                type="button"
+                className={linkButton}
+                style={{ color: "#596065" }}
+                disabled={!r.family_id}
+                onClick={() => setRevealing(r)}
+              >
+                Issue new code
+              </button>
+            </>
+          )}
+          {r.can_release && (
+            <ConfirmDialog
+              trigger={<button className={linkButton} style={{ color: "#596065" }}>Release</button>}
+              title={`Release the request for ${r.family_code ?? "this family"}?`}
+              message={
+                r.state === "code_issued"
+                  ? "It goes back to Waiting for anyone to take, and the code already issued stops working."
+                  : "It goes back to Waiting for anyone to take."
+              }
+              confirmLabel="Release"
+              onConfirm={async () => {
+                if ((await run(release, r._id)) && revealed?.requestId === r._id) setRevealed(null);
+              }}
+            />
+          )}
+          {r.can_dismiss && r.state !== "code_issued" && (
+            <ConfirmDialog
+              trigger={<button className={linkButton} style={{ color: "#dc2626" }}>Dismiss</button>}
+              title={`Dismiss this request for ${r.family_code ?? "this family"}?`}
+              message="The household will have to request a code again if they still need one."
+              confirmLabel="Dismiss"
+              onConfirm={async () => {
+                await run(dismiss, r._id);
+              }}
+            />
+          )}
         </span>
       ),
     },
@@ -79,7 +182,7 @@ export default function CodeIssueManagementPage() {
   return (
     <PageShell
       title="Code Issue Management"
-      subtitle="Security code requests raised from the family self-service form."
+      subtitle="Security code requests raised from the family self-service form. Take a request before working on it."
     >
       {error && (
         <div
@@ -90,16 +193,19 @@ export default function CodeIssueManagementPage() {
         </div>
       )}
 
-      {revealing && (
+      {revealing?.family_id && (
         <IssuePanel
-          familyId={revealing.familyId}
-          familyCode={revealing.familyCode}
+          familyId={revealing.family_id}
+          familyCode={revealing.family_code ?? ""}
           onIssued={(code) => {
-            setRevealed({ code, familyCode: revealing.familyCode });
+            setRevealed({ requestId: revealing._id, code, familyCode: revealing.family_code ?? "" });
             setRevealing(null);
           }}
           onCancel={() => setRevealing(null)}
-          onError={setError}
+          onError={(message) => {
+            setError(message);
+            setRevealing(null);
+          }}
         />
       )}
 
@@ -108,7 +214,9 @@ export default function CodeIssueManagementPage() {
           <RevealedAccessCode
             code={revealed.code}
             familyCode={revealed.familyCode}
-            onDone={() => setRevealed(null)}
+            doneLabel={deliver.isPending ? "Saving…" : "Code Delivered"}
+            doneHint="Press Code Delivered only once the family has the code — that closes the request."
+            onDone={() => markDelivered(revealed.requestId)}
           />
         </div>
       )}
