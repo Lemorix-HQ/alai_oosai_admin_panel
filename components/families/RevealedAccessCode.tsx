@@ -12,10 +12,15 @@ export default function RevealedAccessCode({
   code,
   familyCode,
   onDone,
+  doneLabel = "I have written it down",
+  doneHint,
 }: {
   code: string;
   familyCode: string;
   onDone: () => void;
+  /** Code Issue Management closes its request with this button: "Code Delivered". */
+  doneLabel?: string;
+  doneHint?: string;
 }) {
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -63,9 +68,10 @@ export default function RevealedAccessCode({
           className="px-3 py-2 rounded-lg border text-xs font-bold"
           style={{ borderColor: "#e2e8f0", color: "#596065" }}
         >
-          I have written it down
+          {doneLabel}
         </button>
       </div>
+      {doneHint && <p className="text-xs text-slate-600">{doneHint}</p>}
       {error && (
         <p className="text-xs rounded-lg px-3 py-2" style={{ backgroundColor: "#fee2e2", color: "#991b1b" }}>
           {error}

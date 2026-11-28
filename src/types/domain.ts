@@ -664,8 +664,15 @@ export interface AccessCodeRequest {
   _id: string;
   family_id: string | null;
   family_code: string | null;
+  /** Null on a request somebody else has taken — only the taker sees it. */
   phone: string | null;
   requested_at: string | null;
+  state: 'waiting' | 'taken' | 'code_issued';
+  taken_by_name: string | null;
+  taken_at: string | null;
+  is_mine: boolean;
+  can_release: boolean;
+  can_dismiss: boolean;
 }
 
 // ----------------------------------------- the household's self-service form

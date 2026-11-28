@@ -2,11 +2,14 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  deliverAccessCodeRequestAction,
   dismissAccessCodeRequestAction,
   getAccessCodeStatusAction,
   issueAccessCodeAction,
   listAccessCodeRequestsAction,
+  releaseAccessCodeRequestAction,
   revokeAccessCodeAction,
+  takeAccessCodeRequestAction,
 } from '@/actions/self-service.actions';
 
 export function useAccessCodeStatus(familyId: string, enabled = true) {
@@ -31,7 +34,7 @@ export function useIssueAccessCode(familyId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: () => issueAccessCodeAction(familyId),
-    onSuccess: () => {
+    onSettled: () => {
       qc.invalidateQueries({ queryKey: ['access-code', familyId] });
       qc.invalidateQueries({ queryKey: ['audit'] });
       // Issuing clears any pending request for this family too — the backend
@@ -58,16 +61,29 @@ export function useAccessCodeRequests() {
   return useQuery({
     queryKey: ['access-code-requests'],
     queryFn: () => listAccessCodeRequestsAction(),
-    // Short: a parishioner's request and a colleague issuing or dismissing
-    // one are both things another tab can do at the same time.
+    // Polled, not just short-lived: a colleague taking a request is exactly
+    // what the person looking at this screen needs to see without reloading.
     staleTime: 15 * 1000,
+    refetchInterval: 15 * 1000,
   });
 }
 
-export function useDismissAccessCodeRequest() {
+/**
+ * The four row actions. Each refreshes the list whether it succeeded or
+ * not — a refusal ("already taken by …") means this screen was stale.
+ */
+function useRequestAction<T>(fn: (id: string) => Promise<T>) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => dismissAccessCodeRequestAction(id),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['access-code-requests'] }),
+    mutationFn: fn,
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: ['access-code-requests'] });
+      qc.invalidateQueries({ queryKey: ['audit'] });
+    },
   });
 }
+
+export const useTakeAccessCodeRequest = () => useRequestAction(takeAccessCodeRequestAction);
+export const useReleaseAccessCodeRequest = () => useRequestAction(releaseAccessCodeRequestAction);
+export const useDeliverAccessCodeRequest = () => useRequestAction(deliverAccessCodeRequestAction);
+export const useDismissAccessCodeRequest = () => useRequestAction(dismissAccessCodeRequestAction);
