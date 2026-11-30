@@ -35,6 +35,7 @@ export const NAVIGATION: NavSection[] = [
       { href: '/families', icon: 'home', label: 'Families', anyOf: [P.family.read] },
       { href: '/members', icon: 'groups', label: 'Members', anyOf: [P.member.read] },
       { href: '/visits', icon: 'directions_walk', label: 'Visits', anyOf: [P.visit.read] },
+      { href: '/gatherings', icon: 'groups', label: 'Gatherings', anyOf: [P.gathering.read] },
       { href: '/sodalities', icon: 'diversity_3', label: 'Sodalities', anyOf: [P.sodality.read, P.sodality.manage] },
       { href: '/requests', icon: 'how_to_reg', label: 'Change Requests', anyOf: [P.request.read] },
     ],

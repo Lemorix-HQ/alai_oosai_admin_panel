@@ -53,7 +53,7 @@ export interface RecordAttendancePayload {
 }
 
 export async function recordAttendanceAction(anbiyamId: string, period: string, payload: RecordAttendancePayload) {
-  return putRequest<RecordAttendancePayload, GatheringRoster>(`/gatherings/${anbiyamId}/${period}`, payload);
+  return putRequest<RecordAttendancePayload, unknown>(`/gatherings/${anbiyamId}/${period}`, payload);
 }
 
 export type ReschedulePayload =
@@ -61,7 +61,7 @@ export type ReschedulePayload =
   | { action: 'cancel'; cancel_reason: string };
 
 export async function rescheduleGatheringAction(anbiyamId: string, period: string, payload: ReschedulePayload) {
-  return patchRequest<ReschedulePayload, GatheringRoster>(`/gatherings/${anbiyamId}/${period}`, payload);
+  return patchRequest<ReschedulePayload, unknown>(`/gatherings/${anbiyamId}/${period}`, payload);
 }
 
 export interface GatheringStatsQuery {
