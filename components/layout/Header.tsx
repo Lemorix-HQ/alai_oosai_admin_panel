@@ -38,6 +38,8 @@ const SEGMENT_TITLES: Array<[RegExp, string]> = [
   [/^\/families\/[^/]+\/edit$/, "Edit Family"],
   [/^\/families\/[^/]+\/transfer$/, "Transfer Family"],
   [/^\/families\/[^/]+\/members\/new$/, "Add Member"],
+  [/^\/families\/[^/]+\/members\/[^/]+\/move$/, "Move Members"],
+  [/^\/families\/[^/]+\/members\/[^/]+\/move-out$/, "Moved to Another Parish"],
   [/^\/families\/[^/]+$/, "Family Details"],
   [/^\/members\/[^/]+\/edit$/, "Edit Member"],
   [/^\/mandalams\/[^/]+\/edit$/, "Edit Mandalam"],
