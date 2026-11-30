@@ -11,6 +11,7 @@ import FamilyTimeline from "@/components/families/FamilyTimeline";
 import AccessCodeCard from "@/components/families/AccessCodeCard";
 import { PermissionGate } from "@/src/session/PermissionGate";
 import { P } from "@/src/session/permissions";
+import { formatDate } from "@/lib/utils";
 import { useCloseFamily, useFamily, useRemoveMember, useUpdateFamily } from "@/hooks/useFamilies";
 import {
   MARITAL_LABEL,
@@ -30,12 +31,15 @@ function MemberRow({
   familyId,
   canEdit,
   readOnly,
+  isHead,
 }: {
   m: Member;
   familyId: string;
   canEdit: boolean;
   /** The family has left the register, so its people are shown but not edited. */
   readOnly: boolean;
+  /** The head cannot be moved off the card; someone else must be made head first. */
+  isHead: boolean;
 }) {
   const remove = useRemoveMember(familyId);
   const age = ageFrom(m.date_of_birth);
@@ -100,6 +104,24 @@ function MemberRow({
             </Link>
           </PermissionGate>
         )}
+        {!readOnly && !isHead && m.status === "active" && (
+          <PermissionGate permission={P.member.move}>
+            <Link
+              href={`/families/${familyId}/members/${m._id}/move`}
+              className="text-xs font-bold"
+              style={{ color: "#0D5C63" }}
+            >
+              Move
+            </Link>
+            <Link
+              href={`/families/${familyId}/members/${m._id}/move-out`}
+              className="text-xs font-bold"
+              style={{ color: "#92400e" }}
+            >
+              Left parish
+            </Link>
+          </PermissionGate>
+        )}
         {canEdit && !readOnly && (
           <ConfirmDialog
             trigger={<button className="text-xs font-bold" style={{ color: "#dc2626" }}>Remove</button>}
@@ -144,6 +166,8 @@ export default function FamilyPage({ params }: { params: Promise<{ id: string }>
     family.merged_into && typeof family.merged_into !== "string" ? family.merged_into : null;
   /** Left the register: kept for reference, never edited again. */
   const isHistorical = family.status !== "active";
+  const headId =
+    typeof family.head_member_id === "string" ? family.head_member_id : family.head_member_id?._id;
 
   return (
     <PageShell
@@ -241,7 +265,13 @@ export default function FamilyPage({ params }: { params: Promise<{ id: string }>
             ) : (
               <ul>
                 {members.map((m) => (
-                  <PermissionGateMemberRow key={m._id} m={m} familyId={id} readOnly={isHistorical} />
+                  <PermissionGateMemberRow
+                    key={m._id}
+                    m={m}
+                    familyId={id}
+                    readOnly={isHistorical}
+                    isHead={m._id === headId}
+                  />
                 ))}
               </ul>
             )}
@@ -275,18 +305,37 @@ export default function FamilyPage({ params }: { params: Promise<{ id: string }>
 
           {(family.married_out ?? []).length > 0 && (
             <FormCard
-              title={`Married out (${family.married_out.length})`}
-              description="Born into this family, now belonging to another household. Still listed on the parents' card."
+              title={`Moved away (${family.married_out.length})`}
+              description="Born into this family, or once on its card, and now on another card or in another parish. Still listed here."
             >
               <ul className="space-y-2 text-sm">
-                {family.married_out.map((m) => (
-                  <li key={m._id} className="flex items-center justify-between gap-3">
-                    <span>{m.name_ta || m.name}</span>
-                    <span className="text-xs text-slate-400">
-                      {m.transferred_to_parish_name ?? "Within the parish"}
-                    </span>
-                  </li>
-                ))}
+                {family.married_out.map((m) => {
+                  const now = typeof m.family_id === "string" ? null : m.family_id;
+                  const leftParish = m.status === "transferred_out";
+                  return (
+                    <li key={m._id} className="flex items-center justify-between gap-3">
+                      <span>{m.name_ta || m.name}</span>
+                      <span className="text-xs text-slate-400 text-right">
+                        {leftParish ? (
+                          <>
+                            {m.transferred_to_parish_name ?? "Another parish"}
+                            {m.transferred_out_on && ` · ${formatDate(m.transferred_out_on)}`}
+                          </>
+                        ) : now && now._id !== id ? (
+                          <Link
+                            href={`/families/${now._id}`}
+                            className="font-mono font-bold hover:underline"
+                            style={{ color: "#0D5C63" }}
+                          >
+                            {now.family_code}
+                          </Link>
+                        ) : (
+                          "Within the parish"
+                        )}
+                      </span>
+                    </li>
+                  );
+                })}
               </ul>
             </FormCard>
           )}
@@ -381,17 +430,19 @@ function PermissionGateMemberRow({
   m,
   familyId,
   readOnly,
+  isHead,
 }: {
   m: Member;
   familyId: string;
   readOnly: boolean;
+  isHead: boolean;
 }) {
   return (
     <PermissionGate
       permission={P.member.delete}
-      fallback={<MemberRow m={m} familyId={familyId} canEdit={false} readOnly={readOnly} />}
+      fallback={<MemberRow m={m} familyId={familyId} canEdit={false} readOnly={readOnly} isHead={isHead} />}
     >
-      <MemberRow m={m} familyId={familyId} canEdit readOnly={readOnly} />
+      <MemberRow m={m} familyId={familyId} canEdit readOnly={readOnly} isHead={isHead} />
     </PermissionGate>
   );
 }

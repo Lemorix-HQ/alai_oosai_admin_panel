@@ -10,6 +10,8 @@ import {
   getMemberAction,
   listFamiliesAction,
   listMembersAction,
+  moveMemberOutAction,
+  moveMembersAction,
   removeMemberAction,
   transferFamilyAction,
   updateFamilyAction,
@@ -18,6 +20,8 @@ import {
   type CreateFamilyPayload,
   type FamilyQuery,
   type MemberPayload,
+  type MoveMembersPayload,
+  type MoveOutPayload,
   type TransferFamilyPayload,
   type UpdateFamilyPayload,
 } from '@/actions/families.actions';
@@ -164,5 +168,35 @@ export function useRemoveMember(familyId?: string) {
       if (familyId) qc.invalidateQueries({ queryKey: ['family', familyId] });
       qc.invalidateQueries({ queryKey: ['members'] });
     },
+  });
+}
+
+/**
+ * Every family card, not just one: a move changes the card people leave, the
+ * card they join (perhaps a new one), and the Anbiyam's counts.
+ */
+function invalidateAfterMove(qc: ReturnType<typeof useQueryClient>) {
+  qc.invalidateQueries({ queryKey: ['family'] });
+  qc.invalidateQueries({ queryKey: ['member'] });
+  qc.invalidateQueries({ queryKey: ['members'] });
+  qc.invalidateQueries({ queryKey: ['families'] });
+  qc.invalidateQueries({ queryKey: ['anbiyams'] });
+  qc.invalidateQueries({ queryKey: ['structure'] });
+}
+
+export function useMoveMembers() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: MoveMembersPayload) => moveMembersAction(payload),
+    onSuccess: () => invalidateAfterMove(qc),
+  });
+}
+
+export function useMoveMemberOut() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ memberId, payload }: { memberId: string; payload: MoveOutPayload }) =>
+      moveMemberOutAction(memberId, payload),
+    onSuccess: () => invalidateAfterMove(qc),
   });
 }

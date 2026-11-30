@@ -187,3 +187,54 @@ export async function updateMemberAction(
 export async function removeMemberAction(id: string) {
   return deleteRequest<{ _id: string }>(`/members/${id}`);
 }
+
+// ------------------------------------------------------------------- moves
+
+export interface MoveMemberItem {
+  member_id: string;
+  relationship_to_head: MemberRelationship;
+  marital_status?: Member['marital_status'];
+}
+
+/**
+ * Where the people go: an existing card, or a new one. A new card's head is
+ * someone already in the parish (who moves too, as head — named here only,
+ * not again in `members`) or a person not on any card yet.
+ */
+export type MoveDestination =
+  | { family_id: string }
+  | {
+      new_family: {
+        anbiyam_id: string;
+        serial_in_anbiyam?: number;
+        primary_phone?: string;
+        head: { member_id: string } | { person: MemberPayload };
+      };
+    };
+
+export interface MoveMembersPayload {
+  members: MoveMemberItem[];
+  to: MoveDestination;
+  /** ISO yyyy-mm-dd. */
+  effective_on?: string;
+  reason?: string;
+}
+
+export async function moveMembersAction(payload: MoveMembersPayload) {
+  return postRequest<MoveMembersPayload, { family: Family; moved: { _id: string; name?: string }[] }>(
+    '/members/move',
+    payload,
+  );
+}
+
+export interface MoveOutPayload {
+  to_parish_name: string;
+  reason: 'marriage' | 'migration' | 'other';
+  /** ISO yyyy-mm-dd. */
+  effective_on?: string;
+  note?: string;
+}
+
+export async function moveMemberOutAction(memberId: string, payload: MoveOutPayload) {
+  return postRequest<MoveOutPayload, Member>(`/members/${memberId}/move-out`, payload);
+}

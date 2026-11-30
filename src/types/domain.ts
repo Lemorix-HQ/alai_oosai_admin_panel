@@ -236,6 +236,8 @@ export interface Member {
   family_id: Ref<{ _id: string; family_code: string }>;
   origin_family_id?: string | null;
   transferred_to_parish_name?: string | null;
+  /** When she left the parish. ISO; shown dd/mm/yyyy. */
+  transferred_out_on?: string | null;
   name: string;
   name_ta?: string;
   baptismal_name?: string;
@@ -288,7 +290,10 @@ export interface FamilyEvent {
     | 'family.close'
     | 'family.merge'
     | 'member.add'
-    | 'member.remove';
+    | 'member.remove'
+    | 'member.move_in'
+    | 'member.move_out'
+    | 'member.left_parish';
   recorded: boolean;
   actor: { _id: string; name?: string } | null;
   members: TimelineMember[];
@@ -298,6 +303,10 @@ export interface FamilyEvent {
   old_family_code?: string;
   new_family_code?: string;
   to_family?: { _id: string; family_code: string };
+  /** member.move_in: the cards the arrivals came from. */
+  from_families?: { _id: string; family_code: string }[];
+  /** member.left_parish: the parish she went to. */
+  to_parish_name?: string;
 }
 
 export interface FamilyTransfer {
@@ -345,11 +354,15 @@ export interface Family {
 /** GET /families/:id — the family with everything shown on its card. */
 export interface FamilyDetail extends Family {
   members: Member[];
-  /** Born here, belonging elsewhere. Still listed on the parents' card. */
+  /**
+   * Moved away: born here and now on another card, or left the parish. Still
+   * listed on this card. `family_id` is the card they are on now.
+   */
   married_out: Array<
     Pick<Member, '_id' | 'name' | 'name_ta' | 'relationship_to_head' | 'status'> & {
       transferred_to_parish_name?: string | null;
-      family_id: string;
+      transferred_out_on?: string | null;
+      family_id: Ref<{ _id: string; family_code: string }>;
     }
   >;
   transfers: FamilyTransfer[];
