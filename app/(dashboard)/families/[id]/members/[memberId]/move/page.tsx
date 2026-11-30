@@ -115,7 +115,9 @@ export default function MoveMemberPage({
   function add(m: Member) {
     setMovers([
       ...list,
-      { member: m, relationship_to_head: suggest(m, mode === "new"), marital_status: "married" },
+      // Only the first person is assumed to be marrying; a child moving with
+      // a parent keeps whatever status they have.
+      { member: m, relationship_to_head: suggest(m, mode === "new"), marital_status: "" },
     ]);
     setPersonSearch("");
   }
