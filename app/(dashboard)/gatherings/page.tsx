@@ -171,7 +171,7 @@ function GatheringsList() {
             >
               {canRecord && markable ? (held ? "Edit" : "Mark") : "View"}
             </Link>
-            {canSchedule && !held && markable && (
+            {canSchedule && !held && (
               <>
                 <button
                   className={btn}
@@ -180,13 +180,15 @@ function GatheringsList() {
                 >
                   Move
                 </button>
-                <button
-                  className={btn}
-                  style={{ borderColor: "#fecaca", color: "#991b1b" }}
-                  onClick={() => setDialog({ row: r, mode: "cancel" })}
-                >
-                  Cancel
-                </button>
+                {r.status !== "cancelled" && (
+                  <button
+                    className={btn}
+                    style={{ borderColor: "#fecaca", color: "#991b1b" }}
+                    onClick={() => setDialog({ row: r, mode: "cancel" })}
+                  >
+                    Cancel
+                  </button>
+                )}
               </>
             )}
           </span>
@@ -252,6 +254,7 @@ function GatheringsList() {
         <ResourceTable
           rows={rows}
           columns={columns}
+          rowHref={(r) => `/gatherings/${r.anbiyam._id}/${r.period}`}
           empty={{
             icon: "groups",
             title: "No gatherings this month",
