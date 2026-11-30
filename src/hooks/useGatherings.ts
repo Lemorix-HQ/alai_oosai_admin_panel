@@ -1,6 +1,6 @@
 'use client';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   getGatheringRosterAction,
   getGatheringStatsAction,
@@ -63,6 +63,8 @@ export function useGatheringStats(q: GatheringStatsQuery = {}) {
   return useQuery({
     queryKey: ['gatherings', 'stats', q],
     queryFn: () => getGatheringStatsAction(q),
+    // A filter change keeps the old charts on screen while the new slice loads.
+    placeholderData: keepPreviousData,
   });
 }
 

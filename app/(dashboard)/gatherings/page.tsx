@@ -14,6 +14,12 @@ import { P } from "@/src/session/permissions";
 import { useGatheringMonth } from "@/hooks/useGatherings";
 import { useMandalams } from "@/hooks/useStructure";
 import { formatDate } from "@/lib/utils";
+import {
+  PERIOD_RE,
+  currentPeriod,
+  periodLabel,
+  shiftPeriod,
+} from "@/components/gatherings/period";
 import type {
   GatheringRow as ApiRow,
   GatheringStatus,
@@ -41,32 +47,6 @@ const LABEL: Record<GatheringStatus, string> = {
   unscheduled: "Unscheduled",
 };
 
-/** Current month in Asia/Kolkata, as 'YYYY-MM' — the backend's notion of today. */
-function currentPeriod(): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Kolkata",
-    year: "numeric",
-    month: "2-digit",
-  })
-    .format(new Date())
-    .slice(0, 7);
-}
-
-function shiftPeriod(period: string, by: number): string {
-  const [y, m] = period.split("-").map(Number);
-  const d = new Date(Date.UTC(y, m - 1 + by, 1));
-  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
-}
-
-function periodLabel(period: string): string {
-  const [y, m] = period.split("-").map(Number);
-  return new Intl.DateTimeFormat("en-GB", {
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(Date.UTC(y, m - 1, 1)));
-}
-
 const btn = "px-2.5 py-1 rounded-md border bg-white text-xs font-semibold";
 
 function GatheringsList() {
@@ -77,7 +57,7 @@ function GatheringsList() {
 
   const raw = params.get("period");
   const period =
-    raw && /^\d{4}-(0[1-9]|1[0-2])$/.test(raw) ? raw : currentPeriod();
+    raw && PERIOD_RE.test(raw) ? raw : currentPeriod();
   const mandalamId = params.get("mandalam_id") ?? undefined;
 
   const { data, isLoading } = useGatheringMonth({
