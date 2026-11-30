@@ -9,6 +9,7 @@ import EmptyState from "@/components/ui/EmptyState";
 import SearchInput from "@/components/ui/SearchInput";
 import FamilyCard, { type RosterFamily } from "@/components/gatherings/FamilyCard";
 import RescheduleDialog from "@/components/gatherings/RescheduleDialog";
+import { memberName } from "@/components/gatherings/memberName";
 import { useRecordAttendance } from "@/hooks/useGatherings";
 import type { GatheringRoster } from "@/src/types";
 
@@ -62,6 +63,9 @@ export default function AttendanceSheet({
   const readOnly = !canRecord;
 
   const initialDate = (row.meeting_date ?? row.scheduled_date ?? "").slice(0, 10);
+  // People recorded at a held gathering who have since left the Anbiyam. They
+  // cannot be ticked here, but a re-save must carry them or history changes.
+  const former = roster.former_attendees ?? [];
   const initialPresent = useMemo(
     () =>
       new Set(roster.families.flatMap((f) => f.members.filter((m) => m.present).map((m) => m._id))),
@@ -95,6 +99,9 @@ export default function AttendanceSheet({
   }, [dirty]);
 
   const total = roster.families.reduce((n, f) => n + f.members.length, 0);
+  const presentCount = present.size + former.length;
+  // A held month keeps the roll it was first saved against; the backend does too.
+  const outOf = row.status === "held" && row.eligible != null ? row.eligible : total;
   const today = todayIst();
 
   const dateProblem = !date
@@ -141,7 +148,7 @@ export default function AttendanceSheet({
       period: row.period,
       payload: {
         meeting_date: date,
-        attendee_ids: [...present],
+        attendee_ids: [...present, ...former.map((m) => m._id)],
         ...(roster.host_family_id ? { host_family_id: roster.host_family_id } : {}),
         ...(roster.notes ? { notes: roster.notes } : {}),
       },
@@ -246,6 +253,18 @@ export default function AttendanceSheet({
         </div>
       )}
 
+      {former.length > 0 && (
+        <p className="mt-4 text-xs text-slate-600">
+          Also present then, no longer in this Anbiyam:{" "}
+          {former
+            .map((m) => {
+              const { primary, secondary } = memberName(m);
+              return secondary ? `${primary} (${secondary})` : primary || "Unknown member";
+            })
+            .join(", ")}
+        </p>
+      )}
+
       <div
         className="sticky bottom-0 -mx-4 sm:mx-0 mt-4 px-4 py-3 border-t bg-white sm:rounded-xl sm:border shadow-[0_-4px_12px_rgba(0,0,0,0.06)]"
         style={{ borderColor: "#dce3e9" }}
@@ -262,7 +281,7 @@ export default function AttendanceSheet({
         )}
         <div className="flex items-center gap-3">
           <span className="font-bold tabular-nums" style={{ color: "#0D5C63" }}>
-            Present {present.size} / {total}
+            Present {presentCount} / {outOf}
           </span>
           {canRecord ? (
             <button

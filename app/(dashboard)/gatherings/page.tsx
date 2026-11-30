@@ -6,8 +6,9 @@ import { Suspense, useState } from "react";
 import PageShell from "@/components/ui/PageShell";
 import FilterBar from "@/components/ui/FilterBar";
 import ResourceTable, { type Column } from "@/components/ui/ResourceTable";
-import StatusPill, { type Tone } from "@/components/ui/StatusPill";
+import StatusPill from "@/components/ui/StatusPill";
 import RescheduleDialog from "@/components/gatherings/RescheduleDialog";
+import { GATHERING_STATUS } from "@/components/gatherings/status";
 import { PermissionGate } from "@/src/session/PermissionGate";
 import { useSession } from "@/src/session/SessionProvider";
 import { P } from "@/src/session/permissions";
@@ -20,32 +21,10 @@ import {
   periodLabel,
   shiftPeriod,
 } from "@/components/gatherings/period";
-import type {
-  GatheringRow as ApiRow,
-  GatheringStatus,
-  Mandalam,
-} from "@/src/types";
+import type { GatheringRow as ApiRow, Mandalam } from "@/src/types";
 
 /** ResourceTable keys rows by `_id`; a gathering row has none, so the Anbiyam's id stands in. */
 type GatheringRow = ApiRow & { _id: string };
-
-const TONE: Record<GatheringStatus, Tone> = {
-  held: "success",
-  missed: "danger",
-  due: "warning",
-  upcoming: "info",
-  cancelled: "neutral",
-  unscheduled: "neutral",
-};
-
-const LABEL: Record<GatheringStatus, string> = {
-  held: "Held",
-  missed: "Missed",
-  due: "Due",
-  upcoming: "Upcoming",
-  cancelled: "Cancelled",
-  unscheduled: "Unscheduled",
-};
 
 const btn = "px-2.5 py-1 rounded-md border bg-white text-xs font-semibold";
 
@@ -81,9 +60,15 @@ function GatheringsList() {
     router.replace(`${pathname}?${next.toString()}`, { scroll: false });
   }
 
-  const rows: GatheringRow[] = data?.success
-    ? (data.data ?? []).map((r) => ({ ...r, _id: r.anbiyam._id }))
-    : [];
+  // The month list is one Anbiyam per row, so the search box filters here.
+  const q = (params.get("q") ?? "").trim().toLowerCase();
+  const hit = (s?: string | null) => (s ?? "").toLowerCase().includes(q);
+  const rows: GatheringRow[] = (data?.success ? data.data ?? [] : [])
+    .filter(
+      (r) =>
+        !q || hit(r.anbiyam.code) || hit(r.anbiyam.name) || hit(r.anbiyam.name_ta),
+    )
+    .map((r) => ({ ...r, _id: r.anbiyam._id }));
 
   const columns: Column<GatheringRow>[] = [
     {
@@ -117,7 +102,10 @@ function GatheringsList() {
       key: "status",
       header: "Status",
       render: (r) => (
-        <StatusPill label={LABEL[r.status]} tone={TONE[r.status]} />
+        <StatusPill
+          label={GATHERING_STATUS[r.status].label}
+          tone={GATHERING_STATUS[r.status].tone}
+        />
       ),
     },
     {
@@ -141,7 +129,6 @@ function GatheringsList() {
       tableOnly: true,
       render: (r) => {
         const held = r.status === "held";
-        const markable = r.status !== "unscheduled" && r.status !== "cancelled";
         return (
           <span className="inline-flex flex-wrap gap-1.5 justify-end">
             <Link
@@ -149,7 +136,7 @@ function GatheringsList() {
               className={btn}
               style={{ borderColor: "#dce3e9", color: "#0D5C63" }}
             >
-              {canRecord && markable ? (held ? "Edit" : "Mark") : "View"}
+              {canRecord ? (held ? "Edit" : "Mark") : "View"}
             </Link>
             {canSchedule && !held && (
               <>

@@ -28,7 +28,8 @@ const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 function scheduleLabel(s?: MeetingSchedule | null) {
   if (!s) return "No fixed day";
   const week = WEEK_OPTIONS.find((w) => w.value === s.week_of_month)?.label ?? "";
-  return `${week} ${WEEKDAYS[s.weekday] ?? ""}${s.time ? ` at ${s.time}` : ""}`;
+  // Same wording as the API's `meeting_day`: "1st Monday, 18:30".
+  return `${week} ${WEEKDAYS[s.weekday] ?? ""}${s.time ? `, ${s.time}` : ""}`;
 }
 
 export function MandalamForm({

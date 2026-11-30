@@ -77,7 +77,9 @@ function Dashboard() {
   const stats = useGatheringStats({ from, to, mandalam_id: mandalamId, anbiyam_id: anbiyamId });
   const absentees = useAbsentees(anbiyamId ? { anbiyam_id: anbiyamId, last } : undefined);
   const { data: mandalamRes } = useMandalams();
-  const { data: anbiyamRes } = useAnbiyams(mandalamId ? { mandalam_id: mandalamId } : {});
+  const { data: anbiyamRes } = useAnbiyams(
+    mandalamId ? { mandalam_id: mandalamId, status: "active" } : { status: "active" },
+  );
   const mandalams = (mandalamRes?.data ?? []) as Mandalam[];
   const anbiyams = (anbiyamRes?.data ?? []) as Anbiyam[];
 

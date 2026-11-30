@@ -2,22 +2,13 @@
 
 import { use } from "react";
 import PageShell from "@/components/ui/PageShell";
-import StatusPill, { type Tone } from "@/components/ui/StatusPill";
+import StatusPill from "@/components/ui/StatusPill";
 import AttendanceSheet from "@/components/gatherings/AttendanceSheet";
 import { useSession } from "@/src/session/SessionProvider";
 import { P } from "@/src/session/permissions";
 import { useGatheringRoster } from "@/hooks/useGatherings";
 import { formatDate } from "@/lib/utils";
-import type { GatheringStatus } from "@/src/types";
-
-const STATUS: Record<GatheringStatus, { label: string; tone: Tone }> = {
-  held: { label: "Held", tone: "success" },
-  missed: { label: "Missed", tone: "danger" },
-  due: { label: "Due", tone: "warning" },
-  upcoming: { label: "Upcoming", tone: "info" },
-  cancelled: { label: "Cancelled", tone: "neutral" },
-  unscheduled: { label: "Unscheduled", tone: "neutral" },
-};
+import { GATHERING_STATUS as STATUS } from "@/components/gatherings/status";
 
 function periodLabel(period: string): string {
   const [y, m] = period.split("-").map(Number);

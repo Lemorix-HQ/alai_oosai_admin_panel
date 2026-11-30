@@ -979,6 +979,8 @@ export interface GatheringRoster {
   }[];
   host_family_id: string | null;
   notes: string | null;
+  /** A held month's attendees no longer on the roll. Sent back unchanged on save; empty otherwise. */
+  former_attendees: { _id: string; name: string; name_ta?: string | null }[];
 }
 
 export interface GatheringStats {
