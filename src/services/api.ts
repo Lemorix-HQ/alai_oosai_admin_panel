@@ -46,7 +46,7 @@ const COOKIE_FOR: Record<Exclude<AuthMode, 'none'>, string> = {
 
 async function request<TPayload, TResponse>(
   endpoint: string,
-  method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
   data?: TPayload,
   tags?: string[],
   auth: AuthMode = 'session'
@@ -123,6 +123,13 @@ export async function postRequest<P, R>(
   auth?: AuthMode
 ): Promise<ApiResponse<R>> {
   return request<P, R>(endpoint, 'POST', data, undefined, auth);
+}
+
+export async function putRequest<P, R>(
+  endpoint: string,
+  data?: P
+): Promise<ApiResponse<R>> {
+  return request<P, R>(endpoint, 'PUT', data);
 }
 
 export async function patchRequest<P, R>(
