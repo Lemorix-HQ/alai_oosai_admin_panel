@@ -140,7 +140,6 @@ function Dashboard() {
     { key: "missed", header: "Missed", render: (r) => `${r.missed} of ${last}` },
   ];
 
-  const selectedHeld = ranking.find((r) => r.anbiyam_id === anbiyamId)?.held;
   const refetching = stats.isFetching && stats.isPlaceholderData;
 
   return (
@@ -300,26 +299,21 @@ function Dashboard() {
               )}
               {absentees.isLoading ? (
                 <p className="text-sm text-slate-500">Loading absentees…</p>
-              ) : (
+              ) : absentees.data?.success ? (
+                // The API looks back over the Anbiyam's last N gatherings of all
+                // time and answers [] when fewer than N were ever held, so an
+                // empty list cannot say which of the two it means.
                 <ResourceTable
                   rows={absenteeRows}
                   columns={absenteeColumns}
                   rowHref={(r) => `/families/${r.family_id}`}
-                  empty={
-                    selectedHeld !== undefined && selectedHeld < last
-                      ? {
-                          icon: "hourglass_empty",
-                          title: `Needs ${last} gatherings held`,
-                          description: `This Anbiyam has held ${selectedHeld} in the range shown. The list fills in once ${last} gatherings have been marked.`,
-                        }
-                      : {
-                          icon: "how_to_reg",
-                          title: "No regular absentees",
-                          description: `Nobody missed all of the last ${last} gatherings — or fewer than ${last} have been held so far.`,
-                        }
-                  }
+                  empty={{
+                    icon: "how_to_reg",
+                    title: "No regular absentees",
+                    description: `Nobody missed all of the last ${last} gatherings, or fewer than ${last} have been held yet.`,
+                  }}
                 />
-              )}
+              ) : null}
             </Section>
           )}
         </div>
