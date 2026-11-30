@@ -30,6 +30,7 @@ export const P = {
     create: 'member.create',
     update: 'member.update',
     delete: 'member.delete',
+    move: 'member.move',
   },
   visit: { read: 'visit.read', record: 'visit.record', roundManage: 'visit.round.manage' },
   request: {
