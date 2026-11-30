@@ -68,11 +68,13 @@ export function useMember(id: string) {
   });
 }
 
-export function useMembers(query: FamilyQuery = {}) {
+/** `enabled: false` holds the request back — used by search boxes with nothing typed yet. */
+export function useMembers(query: FamilyQuery = {}, options: { enabled?: boolean } = {}) {
   return useQuery({
     queryKey: ['members', query],
     queryFn: () => listMembersAction(query),
     staleTime: 30 * 1000,
+    enabled: options.enabled ?? true,
   });
 }
 
