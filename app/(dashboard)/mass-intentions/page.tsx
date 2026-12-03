@@ -5,8 +5,9 @@ import PageShell from "@/components/ui/PageShell";
 import EmptyState from "@/components/ui/EmptyState";
 import Bi from "@/components/liturgy/Bi";
 import AffectedBanner from "@/components/liturgy/AffectedBanner";
-import MassDrawer, { type DrawerTarget } from "@/components/liturgy/MassDrawer";
+import MassDrawer, { type MassRef } from "@/components/liturgy/MassDrawer";
 import MonthCalendar, { isoDay } from "@/components/liturgy/MonthCalendar";
+import { affectedByDate } from "@/components/liturgy/affected";
 import OfficeBookingForm from "@/components/liturgy/OfficeBookingForm";
 import { FormError } from "@/components/liturgy/shared";
 import { useIntentionCalendar } from "@/hooks/useLiturgy";
@@ -18,14 +19,23 @@ export default function MassIntentionCalendarPage() {
   const { can } = useSession();
   const now = new Date();
   const [ym, setYm] = useState({ year: now.getFullYear(), month: now.getMonth() });
-  const [drawer, setDrawer] = useState<DrawerTarget | null>(null);
-  const [office, setOffice] = useState<CalendarMass | null>(null);
+  const [drawer, setDrawer] = useState<MassRef | null>(null);
+  const [office, setOffice] = useState<MassRef | null>(null);
 
   const from = isoDay(ym.year, ym.month, 1);
   const to = isoDay(ym.year, ym.month, new Date(ym.year, ym.month + 1, 0).getDate());
   const allowed = can(P.liturgy.manage);
   const { data: res, isLoading } = useIntentionCalendar(allowed ? from : undefined, allowed ? to : undefined);
   const calendar = res?.data;
+  const affected = affectedByDate(calendar, from, to);
+  // The drawer keeps only a key; the Mass itself is read from live data so counts never go stale.
+  const liveMass = (r: MassRef | null): CalendarMass | null =>
+    r && (r.slot_id || r.exception_id)
+      ? (calendar?.days.find((d) => d.date.slice(0, 10) === r.date)?.masses.find((m) => (r.slot_id ? m.slot_id === r.slot_id : m.exception_id === r.exception_id)) ?? null)
+      : null;
+  const drawerMass = liveMass(drawer);
+  const officeMass = liveMass(office);
+  const refOf = (m: CalendarMass): MassRef => ({ date: m.date.slice(0, 10), slot_id: m.slot_id, exception_id: m.slot_id ? null : m.exception_id });
 
   if (!allowed) {
     return (
@@ -62,24 +72,27 @@ export default function MassIntentionCalendarPage() {
       </div>
 
       {res && !res.success && <FormError message={res.message || "ஏற்ற இயலவில்லை / Could not load"} />}
-      <AffectedBanner bookings={calendar?.affected ?? []} onOpenDay={(date) => setDrawer({ date, mass: null })} />
+      <AffectedBanner byDate={affected} onOpenDay={(date) => setDrawer({ date, slot_id: null, exception_id: null })} />
       <MonthCalendar
         year={ym.year}
         month={ym.month}
         calendar={calendar}
-        onOpenMass={(m) => setDrawer({ date: m.date.slice(0, 10), mass: m })}
-        onOpenDay={(date) => setDrawer({ date, mass: null })}
+        affected={affected}
+        onOpenMass={(m) => setDrawer(refOf(m))}
+        onOpenDay={(date) => setDrawer({ date, slot_id: null, exception_id: null })}
       />
 
-      {drawer && (
+      {/* A Mass that disappears from the calendar (cancelled meanwhile) closes its drawer. */}
+      {drawer && (!(drawer.slot_id || drawer.exception_id) || drawerMass) && (
         <MassDrawer
-          target={drawer}
-          affected={calendar?.affected ?? []}
+          date={drawer.date}
+          mass={drawerMass}
+          affected={affected.get(drawer.date) ?? []}
           onClose={() => setDrawer(null)}
-          onOffice={(m) => setOffice(m)}
+          onOffice={(m) => setOffice(refOf(m))}
         />
       )}
-      {office && <OfficeBookingForm mass={office} onClose={() => setOffice(null)} />}
+      {office && officeMass && <OfficeBookingForm mass={officeMass} onClose={() => setOffice(null)} />}
     </PageShell>
   );
 }

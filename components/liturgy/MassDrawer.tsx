@@ -12,11 +12,14 @@ import AffectedBanner from "./AffectedBanner";
 import Bi from "./Bi";
 import { FormError } from "./shared";
 
-/** `mass` null means the day itself (opened from an affected-bookings mark). */
-export interface DrawerTarget {
+/** Which Mass: date plus slot or exception id. Both ids null means the day itself (affected bookings). */
+export interface MassRef {
   date: string;
-  mass: CalendarMass | null;
+  slot_id: string | null;
+  exception_id: string | null;
 }
+
+const LIMIT = 100;
 
 const STATUS: Record<BookingStatus, { ta: string; en: string; bg: string; fg: string }> = {
   confirmed: { ta: "உறுதி", en: "Confirmed", bg: "#e6f4f1", fg: "#0D5C63" },
@@ -29,23 +32,25 @@ function Badge({ bg, fg, children }: { bg: string; fg: string; children: React.R
 }
 
 export default function MassDrawer({
-  target, affected, onClose, onOffice,
+  date, mass, affected, onClose, onOffice,
 }: {
-  target: DrawerTarget;
+  date: string;
+  /** Read from the live calendar by the page; null for the day-only view. */
+  mass: CalendarMass | null;
   affected: IntentionBooking[];
   onClose: () => void;
   onOffice: (m: CalendarMass) => void;
 }) {
-  const { date, mass } = target;
   const mark = useMarkIntentionsOffered();
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const { data: res, isLoading } = useIntentionList(
-    mass ? { date, slot_id: mass.slot_id ?? undefined, exception_id: mass.slot_id ? undefined : mass.exception_id ?? undefined, limit: 100 } : {},
+    mass ? { date, slot_id: mass.slot_id ?? undefined, exception_id: mass.slot_id ? undefined : mass.exception_id ?? undefined, limit: LIMIT } : {},
     !!mass,
   );
   const list = res?.data?.items ?? [];
-  const dayAffected = affected.filter((b) => b.occurrences.some((o) => o.date.slice(0, 10) === date));
+  const dayAffected = affected;
+  const total = res?.data?.total ?? 0;
 
   const massQuery = mass ? new URLSearchParams({ date, ...(mass.slot_id ? { slot_id: mass.slot_id } : mass.exception_id ? { exception_id: mass.exception_id } : {}) }).toString() : "";
 
@@ -54,7 +59,8 @@ export default function MassDrawer({
     setError(null);
     setNotice(null);
     const r = await mark.mutateAsync({ date, slot_id: mass.slot_id ?? undefined, exception_id: mass.slot_id ? undefined : mass.exception_id ?? undefined });
-    if (r.success) setNotice(`நிறைவேற்றப்பட்டது: ${r.data?.updated ?? 0} / Marked offered: ${r.data?.updated ?? 0}`);
+    if (r.success && (r.data?.updated ?? 0) === 0) setNotice("குறிக்க எதுவும் இல்லை / Nothing to mark");
+    else if (r.success) setNotice(`நிறைவேற்றப்பட்டது: ${r.data?.updated ?? 0} / Marked offered: ${r.data?.updated ?? 0}`);
     else setError(r.message || "செய்ய இயலவில்லை / Could not mark offered");
   }
 
@@ -63,7 +69,7 @@ export default function MassDrawer({
   return (
     <SlideOver open title={title} description={mass?.name_en ?? undefined} onClose={onClose}>
       <div className="space-y-4">
-        <AffectedBanner bookings={dayAffected} />
+        <AffectedBanner byDate={new Map(dayAffected.length ? [[date, dayAffected]] : [])} />
         {dayAffected.length > 0 && (
           <ul className="space-y-3">
             {dayAffected.map((b) => <BookingRow key={b.id} b={b} />)}
@@ -106,9 +112,12 @@ export default function MassDrawer({
             ) : list.length === 0 ? (
               <p className="text-sm text-slate-500">பதிவுகள் இல்லை / No bookings</p>
             ) : (
-              <ul className="space-y-3">
-                {list.map((b) => <BookingRow key={b.id} b={b} />)}
-              </ul>
+              <>
+                {total > list.length && <p className="text-xs text-slate-500">முதல் {list.length} / மொத்தம் {total} காட்டப்படுகிறது / Showing first {list.length} of {total}</p>}
+                <ul className="space-y-3">
+                  {list.map((b) => <BookingRow key={b.id} b={b} />)}
+                </ul>
+              </>
             )}
           </>
         )}

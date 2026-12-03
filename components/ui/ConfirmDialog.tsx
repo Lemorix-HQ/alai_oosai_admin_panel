@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useEscapeLayer } from "./escapeStack";
 
 /**
  * Destructive confirmation. `requireTyping` asks the user to type a
@@ -32,6 +33,7 @@ export default function ConfirmDialog({
   // case and runs of spaces, so what the reader sees is what satisfies it.
   const same = (a: string, b: string) =>
     a.trim().replace(/\s+/g, " ").toLowerCase() === b.trim().replace(/\s+/g, " ").toLowerCase();
+  useEscapeLayer(open, () => setOpen(false));
   const blocked = requireTyping ? !same(typed, requireTyping) : false;
 
   async function run() {

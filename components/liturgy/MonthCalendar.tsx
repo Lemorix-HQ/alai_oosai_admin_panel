@@ -10,23 +10,18 @@ export const isoDay = (y: number, m: number, d: number) => `${y}-${pad(m + 1)}-$
 
 /** Sunday-first month grid. `month` is 0-based. */
 export default function MonthCalendar({
-  year, month, calendar, onOpenMass, onOpenDay,
+  year, month, calendar, affected, onOpenMass, onOpenDay,
 }: {
   year: number;
   month: number;
   calendar: IntentionCalendar | undefined;
+  affected: Map<string, IntentionBooking[]>;
   onOpenMass: (m: CalendarMass) => void;
   onOpenDay: (date: string) => void;
 }) {
   const first = new Date(year, month, 1).getDay();
   const count = new Date(year, month + 1, 0).getDate();
   const byDate = new Map((calendar?.days ?? []).map((d) => [d.date.slice(0, 10), d.masses]));
-  const affectedBy = new Map<string, number>();
-  for (const b of calendar?.affected ?? []) {
-    for (const d of new Set((b as IntentionBooking).occurrences.map((o) => o.date.slice(0, 10)))) {
-      affectedBy.set(d, (affectedBy.get(d) ?? 0) + 1);
-    }
-  }
   const now = new Date();
   const today = isoDay(now.getFullYear(), now.getMonth(), now.getDate());
   const cells: (number | null)[] = [...Array(first).fill(null), ...Array.from({ length: count }, (_, i) => i + 1)];
@@ -50,7 +45,7 @@ export default function MonthCalendar({
                 day={d}
                 date={date}
                 masses={byDate.get(date) ?? []}
-                affectedCount={affectedBy.get(date) ?? 0}
+                affectedCount={affected.get(date)?.length ?? 0}
                 isToday={date === today}
                 onOpenMass={onOpenMass}
                 onOpenDay={onOpenDay}

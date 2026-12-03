@@ -154,10 +154,10 @@ function NameSlot({ index, slot, error, onChange }: { index: number; slot: Slot;
   return (
     <div className="space-y-1.5 rounded-lg border p-2.5" style={{ borderColor: "#e2e8f0" }}>
       <BField ta={`பெயர் ${index + 1}`} en="Name in Tamil" required lang="tamil" error={error}>
-        <TamilTextInput value={slot.name_ta} disabled={linked} onChange={(e) => onChange({ ...slot, name_ta: e.target.value })} />
+        <TamilTextInput value={slot.name_ta} disabled={linked && TAMIL_RE.test(slot.name_ta)} onChange={(e) => onChange({ ...slot, name_ta: e.target.value })} />
       </BField>
       <BField ta="ஆங்கிலப் பெயர்" en="Name in English" lang="english">
-        <TextInput value={slot.name_en} disabled={linked} onChange={(e) => onChange({ ...slot, name_en: e.target.value })} />
+        <TextInput value={slot.name_en} disabled={linked && !!slot.name_en} onChange={(e) => onChange({ ...slot, name_en: e.target.value })} />
       </BField>
       {linked ? (
         <button type="button" onClick={() => onChange(blank())} className="text-xs font-semibold" style={{ color: "#991b1b" }}>
@@ -212,6 +212,7 @@ function FamilyPicker({ value, onChange }: { value: { id: string; label: string 
         <div className="space-y-1">
           <TextInput value={q} onChange={(e) => setQ(e.target.value)} placeholder="குடும்பக் குறியீடு அல்லது பெயர் / Family code or name" />
           {isFetching && <p className="text-xs text-slate-500">…</p>}
+          {data && !data.success && <p className="text-xs" style={{ color: "#b45309" }}>{data.message || "தேட இயலவில்லை / Search unavailable"}</p>}
           {rows.length > 0 && (
             <ul className="divide-y border rounded-lg" style={{ borderColor: "#e2e8f0" }}>
               {rows.map((f) => {
