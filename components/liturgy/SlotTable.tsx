@@ -13,12 +13,18 @@ export default function SlotTable() {
   const update = useUpdateMassSlot();
   const [editing, setEditing] = useState<{ slot: MassSlot | null; weekday: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [togglingId, setTogglingId] = useState<string | null>(null);
   const slots = data?.data ?? [];
 
   async function toggle(s: MassSlot) {
     setError(null);
-    const res = await update.mutateAsync({ id: s._id, payload: { is_active: !s.is_active } });
-    if (!res.success) setError(res.message);
+    setTogglingId(s._id);
+    try {
+      const res = await update.mutateAsync({ id: s._id, payload: { is_active: !s.is_active } });
+      if (!res.success) setError(res.message);
+    } finally {
+      setTogglingId(null);
+    }
   }
 
   if (isLoading) return <p className="text-sm text-slate-500">Loading…</p>;
@@ -50,7 +56,7 @@ export default function SlotTable() {
                       {s.is_active ? "" : " · செயலற்றது / Inactive"}
                     </span>
                     <EditButton onClick={() => setEditing({ slot: s, weekday: wd })} />
-                    <ActiveToggleButton active={s.is_active} busy={update.isPending} onClick={() => toggle(s)} />
+                    <ActiveToggleButton active={s.is_active} busy={togglingId === s._id} onClick={() => toggle(s)} />
                   </li>
                 ))}
               </ul>

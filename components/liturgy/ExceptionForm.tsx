@@ -5,7 +5,7 @@ import SlideOver from "@/components/ui/SlideOver";
 import { DateInput, Select, TamilTextInput, TextInput } from "@/components/ui/Field";
 import { useCreateSlotException, useMassSlots, useUpdateSlotException } from "@/hooks/useLiturgy";
 import type { MassSlotException } from "@/src/types/liturgy";
-import { BField, FormButtons, FormError, NOT_TAMIL, TAMIL_RE, TIME_RE, WEEKDAYS_EN, WEEKDAYS_TA, opt, optInt, weekdayOf } from "./shared";
+import { BField, FormButtons, FormError, NOT_TAMIL, TAMIL_RE, TIME_RE, WEEKDAYS_EN, WEEKDAYS_TA, optEdit, optInt, weekdayOf } from "./shared";
 
 /** One-off change to the timetable: an extra Mass, or a regular Mass cancelled for a date. */
 export default function ExceptionForm({
@@ -51,19 +51,19 @@ function Inner({ exception, onClose }: { exception: MassSlotException | null; on
     if (Object.keys(errs).length) return;
     setError(null);
 
-    const notes = { note_ta: opt(noteTa), note_en: opt(noteEn) };
+    const notes = { note_ta: optEdit(noteTa, editing), note_en: optEdit(noteEn, editing) };
     let res;
     if (exception) {
       res = await update.mutateAsync({
         id: exception._id,
         payload: kind === "extra"
-          ? { date, time: time.trim(), name_ta: nameTa.trim(), name_en: opt(nameEn), accepts_intentions: accepts, max_names: optInt(maxNames), ...notes }
+          ? { date, time: time.trim(), name_ta: nameTa.trim(), name_en: optEdit(nameEn, editing), accepts_intentions: accepts, max_names: optInt(maxNames), ...notes }
           : { date, ...notes },
       });
     } else {
       res = await create.mutateAsync(
         kind === "extra"
-          ? { date, kind, time: time.trim(), name_ta: nameTa.trim(), name_en: opt(nameEn), accepts_intentions: accepts, max_names: optInt(maxNames), ...notes }
+          ? { date, kind, time: time.trim(), name_ta: nameTa.trim(), name_en: optEdit(nameEn, editing), accepts_intentions: accepts, max_names: optInt(maxNames), ...notes }
           : { date, kind, slot_id: slotId, ...notes },
       );
     }

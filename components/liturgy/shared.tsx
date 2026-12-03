@@ -1,5 +1,6 @@
 "use client";
 
+import { Children, cloneElement, isValidElement, useId } from "react";
 import { LangBadge, type FieldLang } from "@/components/ui/Field";
 import Bi from "./Bi";
 
@@ -25,13 +26,17 @@ export function BField({
 }: {
   ta: string; en: string; required?: boolean; error?: string | null; hint?: string; lang?: FieldLang; children: React.ReactNode;
 }) {
+  const id = useId();
+  // Wire the label to the one input it names; a plain wrapper (a checkbox list) has no single target.
+  const only = Children.count(children) === 1 && isValidElement<{ id?: string }>(children) && typeof children.type !== "string" ? children : null;
+  const inputId = only ? only.props.id ?? id : undefined;
   return (
     <div className="space-y-1.5">
-      <label className="flex items-start gap-1.5 text-xs font-bold tracking-wider" style={{ color: "#596065" }}>
+      <label htmlFor={inputId} className="flex items-start gap-1.5 text-xs font-bold tracking-wider" style={{ color: "#596065" }}>
         <Bi ta={ta + (required ? " *" : "")} en={en} />
         {lang && <LangBadge lang={lang} />}
       </label>
-      {children}
+      {only ? cloneElement(only, { id: inputId }) : children}
       {hint && !error && <p className="text-xs text-slate-500">{hint}</p>}
       {error && <p className="text-xs font-medium" style={{ color: "#dc2626" }}>{error}</p>}
     </div>
@@ -40,6 +45,7 @@ export function BField({
 
 /** Active / inactive pill text, bilingual. */
 export function ActiveToggleButton({ active, busy, onClick }: { active: boolean; busy?: boolean; onClick: () => void }) {
+  // `busy` is for the row being toggled only; callers pass their own row's state.
   return (
     <button
       type="button"
@@ -85,6 +91,8 @@ export function FormError({ message }: { message: string | null }) {
 }
 
 /** Empty string → undefined; otherwise a trimmed value. */
+/** On edit an emptied box must send "" so the server clears the field; on create it is simply left out. */
+export const optEdit = (s: string, editing: boolean) => (s.trim() ? s.trim() : editing ? "" : undefined);
 export const opt = (s: string) => (s.trim() ? s.trim() : undefined);
 /** "" → null (unlimited), otherwise an integer. */
 export const optInt = (s: string) => (s.trim() === "" ? null : Number(s));

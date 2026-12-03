@@ -12,12 +12,18 @@ export default function ReasonTable() {
   const update = useUpdateIntentionReason();
   const [editing, setEditing] = useState<{ r: IntentionReason | null } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [togglingId, setTogglingId] = useState<string | null>(null);
   const rows = [...(data?.data ?? [])].sort((a, b) => a.sort_order - b.sort_order);
 
   async function toggle(r: IntentionReason) {
     setError(null);
-    const res = await update.mutateAsync({ id: r._id, payload: { is_active: !r.is_active } });
-    if (!res.success) setError(res.message);
+    setTogglingId(r._id);
+    try {
+      const res = await update.mutateAsync({ id: r._id, payload: { is_active: !r.is_active } });
+      if (!res.success) setError(res.message);
+    } finally {
+      setTogglingId(null);
+    }
   }
 
   return (
@@ -41,7 +47,7 @@ export default function ReasonTable() {
               <span className="flex-1 min-w-[10rem]"><Bi ta={r.name_ta} en={r.name_en} /></span>
               {!r.is_active && <span className="text-xs text-slate-500">செயலற்றது / Inactive</span>}
               <EditButton onClick={() => setEditing({ r })} />
-              <ActiveToggleButton active={r.is_active} busy={update.isPending} onClick={() => toggle(r)} />
+              <ActiveToggleButton active={r.is_active} busy={togglingId === r._id} onClick={() => toggle(r)} />
             </li>
           ))}
         </ul>

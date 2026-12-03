@@ -63,6 +63,8 @@ export interface MassOccurrence {
 
 export interface CalendarMass extends MassOccurrence {
   booked_names: number;
+  /** Names in fresh unpaid app bookings: not yet counted as booked, but holding places. */
+  held_names?: number;
   bookings_count: number;
 }
 

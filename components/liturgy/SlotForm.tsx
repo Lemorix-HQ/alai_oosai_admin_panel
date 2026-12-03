@@ -5,7 +5,7 @@ import SlideOver from "@/components/ui/SlideOver";
 import { Select, TamilTextInput, TextInput } from "@/components/ui/Field";
 import { useCreateMassSlot, useUpdateMassSlot } from "@/hooks/useLiturgy";
 import type { MassSlot } from "@/src/types/liturgy";
-import { BField, FormButtons, FormError, NOT_TAMIL, TAMIL_RE, TIME_RE, WEEKDAYS_EN, WEEKDAYS_TA, opt, optInt } from "./shared";
+import { BField, FormButtons, FormError, NOT_TAMIL, TAMIL_RE, TIME_RE, WEEKDAYS_EN, WEEKDAYS_TA, optEdit, optInt } from "./shared";
 
 /** Create or edit one weekly Mass. `slot` null means create; `defaultWeekday` pre-fills a new one. */
 export default function SlotForm({
@@ -41,7 +41,7 @@ function Inner({ slot, defaultWeekday, onClose }: { slot: MassSlot | null; defau
       weekday: Number(weekday),
       time: time.trim(),
       name_ta: nameTa.trim(),
-      name_en: opt(nameEn),
+      name_en: optEdit(nameEn, !!slot),
       accepts_intentions: accepts,
       max_names: optInt(maxNames),
     };

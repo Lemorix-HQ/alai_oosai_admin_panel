@@ -5,7 +5,7 @@ import SlideOver from "@/components/ui/SlideOver";
 import { TamilTextInput, TextInput } from "@/components/ui/Field";
 import { useCreateIntentionTemplate, useIntentionReasons, useUpdateIntentionTemplate } from "@/hooks/useLiturgy";
 import type { IntentionTemplate } from "@/src/types/liturgy";
-import { BField, FormButtons, FormError, NOT_TAMIL, NO_REASON_WARNING, TAMIL_RE, opt } from "./shared";
+import { BField, FormButtons, FormError, NOT_TAMIL, NO_REASON_WARNING, TAMIL_RE, optEdit } from "./shared";
 
 /** Money is integer paise in the API; the box takes rupees and converts once, on submit. */
 const toPaise = (rupees: string) => Math.round(Number(rupees) * 100);
@@ -43,7 +43,7 @@ function Inner({ template, onClose }: { template: IntentionTemplate | null; onCl
     const errs: Record<string, string> = {};
     if (!TAMIL_RE.test(nameTa)) errs.name_ta = NOT_TAMIL;
     if (!isWhole(names, 1)) errs.names = "1 அல்லது அதற்கு மேல் / 1 or more";
-    if (price.trim() === "" || !(Number(price) >= 0) || !Number.isInteger(toPaise(price))) errs.price = "சரியான தொகை / Valid amount";
+    if (!/^\d+(\.\d{1,2})?$/.test(price.trim()) || Number(price) < 0.01) errs.price = "சரியான தொகை (குறைந்தது ₹0.01, இரண்டு தசமம் வரை) / Valid amount, at least 0.01, up to 2 decimals";
     if (!isWhole(maxSets, 1)) errs.maxSets = "1 அல்லது அதற்கு மேல் / 1 or more";
     if (!isWhole(masses, 1, 60)) errs.masses = "1 முதல் 60 / 1 to 60";
     if (!isWhole(cutoff, 0)) errs.cutoff = "0 அல்லது அதற்கு மேல் / 0 or more";
@@ -52,7 +52,7 @@ function Inner({ template, onClose }: { template: IntentionTemplate | null; onCl
     setError(null);
     const payload = {
       name_ta: nameTa.trim(),
-      name_en: opt(nameEn),
+      name_en: optEdit(nameEn, !!template),
       names_per_set: Number(names),
       price_per_set: toPaise(price),
       max_sets: Number(maxSets),

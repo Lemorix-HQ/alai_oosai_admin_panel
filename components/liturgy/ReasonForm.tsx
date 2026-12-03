@@ -5,7 +5,7 @@ import SlideOver from "@/components/ui/SlideOver";
 import { TamilTextInput, TextInput } from "@/components/ui/Field";
 import { useCreateIntentionReason, useUpdateIntentionReason } from "@/hooks/useLiturgy";
 import type { IntentionReason } from "@/src/types/liturgy";
-import { BField, FormButtons, FormError, NOT_TAMIL, TAMIL_RE, opt } from "./shared";
+import { BField, FormButtons, FormError, NOT_TAMIL, TAMIL_RE, optEdit } from "./shared";
 
 export default function ReasonForm({ open, reason, onClose }: { open: boolean; reason: IntentionReason | null; onClose: () => void }) {
   if (!open) return null;
@@ -31,7 +31,7 @@ function Inner({ reason, onClose }: { reason: IntentionReason | null; onClose: (
     setErrors(errs);
     if (Object.keys(errs).length) return;
     setError(null);
-    const payload = { name_ta: nameTa.trim(), name_en: opt(nameEn), sort_order: Number(order), is_active: active };
+    const payload = { name_ta: nameTa.trim(), name_en: optEdit(nameEn, !!reason), sort_order: Number(order), is_active: active };
     const res = reason ? await update.mutateAsync({ id: reason._id, payload }) : await create.mutateAsync(payload);
     if (res.success) onClose();
     else setError(res.message || "சேமிக்க இயலவில்லை / Could not save");

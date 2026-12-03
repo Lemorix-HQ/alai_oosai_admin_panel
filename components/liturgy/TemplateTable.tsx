@@ -14,13 +14,19 @@ export default function TemplateTable() {
   const update = useUpdateIntentionTemplate();
   const [editing, setEditing] = useState<{ t: IntentionTemplate | null } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [togglingId, setTogglingId] = useState<string | null>(null);
   const rows = data?.data ?? [];
   const reasonName = new Map((reasonsRes?.data ?? []).map((r) => [r._id, r.name_ta]));
 
   async function toggle(t: IntentionTemplate) {
     setError(null);
-    const res = await update.mutateAsync({ id: t._id, payload: { is_active: !t.is_active } });
-    if (!res.success) setError(res.message);
+    setTogglingId(t._id);
+    try {
+      const res = await update.mutateAsync({ id: t._id, payload: { is_active: !t.is_active } });
+      if (!res.success) setError(res.message);
+    } finally {
+      setTogglingId(null);
+    }
   }
 
   return (
@@ -53,7 +59,7 @@ export default function TemplateTable() {
               </span>
               {!t.is_active && <span className="text-xs text-slate-500">செயலற்றது / Inactive</span>}
               <EditButton onClick={() => setEditing({ t })} />
-              <ActiveToggleButton active={t.is_active} busy={update.isPending} onClick={() => toggle(t)} />
+              <ActiveToggleButton active={t.is_active} busy={togglingId === t._id} onClick={() => toggle(t)} />
             </li>
           ))}
         </ul>
