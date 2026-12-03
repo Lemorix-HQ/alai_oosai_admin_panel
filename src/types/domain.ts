@@ -65,6 +65,16 @@ export interface Mandalam {
   anbiyam_count?: number;
 }
 
+/** 1-4 = first to fourth, -1 = last. Weekday 0 = Sunday. */
+export type WeekOfMonth = 1 | 2 | 3 | 4 | -1;
+
+export interface MeetingSchedule {
+  week_of_month: WeekOfMonth;
+  weekday: number;
+  /** HH:mm, 24h. */
+  time?: string;
+}
+
 export interface Anbiyam {
   _id: string;
   parish_id: string;
@@ -75,7 +85,9 @@ export interface Anbiyam {
   code: string;
   sequence?: number | null;
   patron_saint?: string;
+  /** Derived by the API from `meeting_schedule`; read-only. */
   meeting_day?: string;
+  meeting_schedule?: MeetingSchedule | null;
   meeting_place?: string;
   status: 'active' | 'inactive' | 'merged';
   family_count?: number;
@@ -951,4 +963,52 @@ export interface SubmissionDecisionResult {
   submission_id: string;
   status: SubmissionStatus;
   outcomes: SubmissionOutcome[];
+}
+
+// ------------------------------------------------------------------ gatherings
+
+export type GatheringStatus = 'unscheduled' | 'upcoming' | 'due' | 'held' | 'cancelled' | 'missed';
+
+export interface GatheringRow {
+  anbiyam: { _id: string; code: string; name: string; name_ta?: string; mandalam_id: string | null };
+  period: string;
+  scheduled_date: string | null;
+  meeting_date: string | null;
+  status: GatheringStatus;
+  present: number | null;
+  eligible: number | null;
+  percent: number | null;
+  meeting_id: string | null;
+  schedule_label: string | null;
+}
+
+export interface GatheringRoster {
+  row: GatheringRow;
+  families: {
+    _id: string;
+    family_code: string;
+    serial_in_anbiyam: number;
+    members: { _id: string; name: string; name_ta?: string; present: boolean }[];
+  }[];
+  host_family_id: string | null;
+  notes: string | null;
+  /** A held month's attendees no longer on the roll. Sent back unchanged on save; empty otherwise. */
+  former_attendees: { _id: string; name: string; name_ta?: string | null }[];
+}
+
+export interface GatheringStats {
+  /** Ascending by period. Percent is pooled: sum(present) / sum(eligible), 1 decimal. */
+  monthly: { period: string; held: number; present: number; eligible: number; percent: number | null }[];
+  /** Percent descending; Anbiyams with nothing held come last. */
+  ranking: { anbiyam_id: string; code: string; name: string; held: number; percent: number | null }[];
+  missed: { anbiyam_id: string; code: string; name: string; period: string; date: string }[];
+}
+
+export interface Absentee {
+  member_id: string;
+  name: string;
+  name_ta?: string;
+  family_id: string;
+  family_code: string;
+  missed: number;
 }

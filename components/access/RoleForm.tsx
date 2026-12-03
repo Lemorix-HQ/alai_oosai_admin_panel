@@ -39,6 +39,7 @@ const AREA_LABEL: Record<string, string> = {
   comms: "Communication",
   access: "Roles and users",
   sodality: "Sodalities",
+  gathering: "Gatherings",
 };
 
 /**

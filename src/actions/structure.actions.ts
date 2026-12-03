@@ -75,7 +75,6 @@ export interface AnbiyamPayload {
   mandalam_id?: string;
   substation_id?: string;
   patron_saint?: string;
-  meeting_day?: string;
   meeting_place?: string;
   sequence?: number;
 }
