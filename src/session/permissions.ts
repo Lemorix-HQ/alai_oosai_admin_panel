@@ -53,7 +53,12 @@ export const P = {
     offeringReadOwn: 'offering.read.own',
     report: 'finance.report',
   },
-  liturgy: { manage: 'mass_intention.manage', read: 'mass_intention.read' },
+  liturgy: {
+    manage: 'mass_intention.manage',
+    read: 'mass_intention.read',
+    configure: 'mass_intention.configure',
+    bookOwn: 'mass_intention.book.own',
+  },
   comms: {
     announcement: 'announcement.manage',
     event: 'event.manage',

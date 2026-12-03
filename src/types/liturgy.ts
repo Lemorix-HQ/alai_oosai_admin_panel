@@ -1,0 +1,153 @@
+/** Mass intentions. Money is integer paise; dates are yyyy-mm-dd; times are HH:mm. */
+
+export interface MassSlot {
+  _id: string;
+  weekday: number;
+  time: string;
+  substation_id?: string | null;
+  name_ta: string;
+  name_en?: string;
+  accepts_intentions: boolean;
+  max_names?: number | null;
+  is_active: boolean;
+}
+
+export interface MassSlotException {
+  _id: string;
+  date: string;
+  kind: 'extra' | 'cancelled';
+  slot_id?: string | null;
+  time?: string;
+  substation_id?: string | null;
+  name_ta?: string;
+  name_en?: string;
+  accepts_intentions?: boolean;
+  max_names?: number | null;
+  note_ta?: string;
+  note_en?: string;
+}
+
+export interface IntentionReason {
+  _id: string;
+  name_ta: string;
+  name_en?: string;
+  sort_order: number;
+  is_active: boolean;
+}
+
+export interface IntentionTemplate {
+  _id: string;
+  name_ta: string;
+  name_en?: string;
+  names_per_set: number;
+  /** Integer paise. */
+  price_per_set: number;
+  max_sets: number;
+  masses_count: number;
+  reason_ids: string[];
+  cutoff_hours: number;
+  is_active: boolean;
+}
+
+export interface MassOccurrence {
+  date: string;
+  time: string;
+  slot_id: string | null;
+  exception_id: string | null;
+  substation_id: string | null;
+  name_ta: string;
+  name_en: string | null;
+  accepts_intentions: boolean;
+  max_names: number | null;
+}
+
+export interface CalendarMass extends MassOccurrence {
+  booked_names: number;
+  bookings_count: number;
+}
+
+export interface BookingName {
+  member_id?: string | null;
+  name_ta: string;
+  name_en?: string | null;
+}
+
+export interface Labelled {
+  name_ta: string | null;
+  name_en: string | null;
+}
+
+export type BookingStatus = 'confirmed' | 'offered' | 'cancelled';
+
+export interface IntentionBooking {
+  id: string;
+  status: BookingStatus;
+  source: 'app' | 'office';
+  template_id: string | null;
+  template: Labelled | null;
+  reason_id: string | null;
+  reason: Labelled | null;
+  sets: number;
+  /** Integer paise. */
+  amount: number;
+  names: BookingName[];
+  occurrences: {
+    date: string;
+    time: string;
+    slot_id: string | null;
+    exception_id: string | null;
+    substation_id: string | null;
+    status: string;
+  }[];
+  payment: {
+    status: string;
+    method: string | null;
+    receipt_number: string | null;
+    paid_at: string | null;
+  };
+  expired: boolean;
+  created_at: string | null;
+  family_id: string | null;
+  requested_by_name_ta: string | null;
+  requested_by_phone: string | null;
+  cancel_reason: string | null;
+  refund_due: boolean;
+}
+
+export interface IntentionCalendar {
+  days: { date: string; masses: CalendarMass[] }[];
+  /** Bookings whose Mass is no longer held (cancelled date, removed slot). */
+  affected: IntentionBooking[];
+}
+
+export interface IntentionList {
+  items: IntentionBooking[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+export interface ReadingSheet {
+  mass: MassOccurrence | null;
+  groups: {
+    reason_ta: string | null;
+    reason_en: string | null;
+    names: { name_ta: string; name_en: string | null }[];
+  }[];
+}
+
+export interface Tally {
+  bookings: number;
+  names: number;
+  /** Integer paise. */
+  amount: number;
+}
+
+export interface IntentionReport {
+  totals: Tally;
+  by_source: (Tally & { source: string })[];
+  by_template: (Tally & Labelled)[];
+  by_reason: (Tally & Labelled)[];
+  by_day: (Tally & { date: string })[];
+  cancelled: { bookings: number; amount: number };
+}

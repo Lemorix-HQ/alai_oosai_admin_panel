@@ -8,6 +8,8 @@ export interface NavItem {
   anyOf?: string[];
   /** Super admin only — a user with no parish binding. */
   systemOnly?: boolean;
+  /** Active only on this exact path — for a section whose index page is a prefix of its siblings. */
+  exact?: boolean;
 }
 
 export interface NavSection {
@@ -38,6 +40,14 @@ export const NAVIGATION: NavSection[] = [
       { href: '/gatherings', icon: 'event_available', label: 'Gatherings', anyOf: [P.gathering.read] },
       { href: '/sodalities', icon: 'diversity_3', label: 'Sodalities', anyOf: [P.sodality.read, P.sodality.manage] },
       { href: '/requests', icon: 'how_to_reg', label: 'Change Requests', anyOf: [P.request.read] },
+    ],
+  },
+  {
+    title: 'திருப்பலி கருத்துகள் / Mass intentions',
+    items: [
+      { href: '/mass-intentions', icon: 'calendar_month', label: 'Calendar', anyOf: [P.liturgy.manage], exact: true },
+      { href: '/mass-intentions/report', icon: 'summarize', label: 'Report', anyOf: [P.liturgy.manage] },
+      { href: '/mass-intentions/settings', icon: 'settings', label: 'Settings', anyOf: [P.liturgy.configure] },
     ],
   },
   {

@@ -213,6 +213,14 @@ export const PERMISSION_HELP: Record<string, PermissionHelp> = {
     title: "Manage Mass intentions",
     description: "Book a Mass a family has asked for, and change one.",
   },
+  "mass_intention.configure": {
+    title: "கருத்து அமைப்புகள் / Configure intentions",
+    description: "Set the Mass timetable, timetable changes, reasons and intention templates.",
+  },
+  "mass_intention.book.own": {
+    title: "கருத்து பதிவு (சொந்தம்) / Book own intentions",
+    description: "A parishioner books a Mass intention for their own family.",
+  },
 
   // ------------------------------------------------------------------- comms
   "announcement.manage": {
