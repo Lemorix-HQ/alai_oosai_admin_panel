@@ -15,6 +15,7 @@ export function useEscapeLayer(active: boolean, onEscape: () => void) {
     const id = Symbol("layer");
     stack.push(id);
     const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented) return;
       if (e.key === "Escape" && stack[stack.length - 1] === id) handler.current();
     };
     window.addEventListener("keydown", onKey);

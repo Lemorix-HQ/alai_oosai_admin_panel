@@ -36,7 +36,7 @@ export default function ReasonTable() {
       </header>
       <div className="px-4 pt-3"><FormError message={error} /></div>
       {isLoading ? (
-        <p className="px-4 py-3 text-sm text-slate-500">Loading…</p>
+        <p className="px-4 py-3 text-sm text-slate-500">ஏற்றுகிறது… / Loading…</p>
       ) : rows.length === 0 ? (
         <p className="px-4 py-3 text-sm text-slate-500">கருத்து வகைகள் இல்லை / No reasons yet</p>
       ) : (

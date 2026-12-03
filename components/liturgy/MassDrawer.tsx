@@ -11,6 +11,8 @@ import type { BookingStatus, CalendarMass, IntentionBooking } from "@/src/types/
 import AffectedBanner from "./AffectedBanner";
 import Bi from "./Bi";
 import { FormError } from "./shared";
+import { NameSlot, type Slot } from "./OfficeBookingForm";
+import { TAMIL_RE, NOT_TAMIL, opt } from "./shared";
 
 /** Which Mass: date plus slot or exception id. Both ids null means the day itself (affected bookings). */
 export interface MassRef {
@@ -20,6 +22,11 @@ export interface MassRef {
 }
 
 const LIMIT = 100;
+
+/** "HH:mm" on a date is Asia/Kolkata wall time, whatever the browser's zone. */
+function startOf(date: string, time: string): number {
+  return new Date(`${date.slice(0, 10)}T${time}:00+05:30`).getTime();
+}
 
 const STATUS: Record<BookingStatus, { ta: string; en: string; bg: string; fg: string }> = {
   confirmed: { ta: "உறுதி", en: "Confirmed", bg: "#e6f4f1", fg: "#0D5C63" },
@@ -64,6 +71,8 @@ export default function MassDrawer({
     else setError(r.message || "செய்ய இயலவில்லை / Could not mark offered");
   }
 
+  // eslint-disable-next-line react-hooks/purity -- a one-off read at render; the button re-checks on each open
+  const notStarted = mass ? Date.now() < startOf(date, mass.time) : false;
   const title = mass ? `${mass.time} · ${mass.name_ta} — ${formatDate(date)}` : `${formatDate(date)}`;
 
   return (
@@ -87,16 +96,23 @@ export default function MassDrawer({
                 <Bi ta="+ அலுவலகப் பதிவு" en="Office booking" />
               </button>
               <Link href={`/mass-intentions/reading-sheet?${massQuery}`} className="px-3 py-2 rounded-lg border text-xs font-bold" style={{ borderColor: "#dce3e9", color: "#0D5C63" }}>
-                <Bi ta="வாசிப்புப் பட்டியல்" en="Reading sheet" />
+                <Bi ta="வாசிப்புத் தாள்" en="Reading sheet" />
               </Link>
               <ConfirmDialog
                 tone="primary"
                 title="நிறைவேற்றப்பட்டது? / Mark offered?"
                 message="இந்தத் திருப்பலியின் உறுதியான பதிவுகள் அனைத்தும் நிறைவேற்றப்பட்டதாகக் குறிக்கப்படும். / Every confirmed booking on this Mass will be marked as offered."
-                confirmLabel="Mark offered"
+                confirmLabel="நிறைவேற்றப்பட்டது / Mark offered"
+                cancelLabel="வேண்டாம் / Cancel"
                 onConfirm={markOffered}
                 trigger={
-                  <button type="button" className="px-3 py-2 rounded-lg border text-xs font-bold" style={{ borderColor: "#dce3e9", color: "#0D5C63" }}>
+                  <button
+                    type="button"
+                    disabled={notStarted}
+                    title={notStarted ? "திருப்பலி தொடங்கும் முன் குறிக்க முடியாது / Cannot mark before the Mass starts" : undefined}
+                    className="px-3 py-2 rounded-lg border text-xs font-bold disabled:opacity-50"
+                    style={{ borderColor: "#dce3e9", color: "#0D5C63" }}
+                  >
                     <Bi ta="நிறைவேற்றப்பட்டது" en="Mark offered" />
                   </button>
                 }
@@ -106,7 +122,7 @@ export default function MassDrawer({
             {notice && <p role="status" className="text-sm px-3 py-2 rounded-lg" style={{ backgroundColor: "#e6f4f1", color: "#0D5C63" }}>{notice}</p>}
 
             {isLoading ? (
-              <p className="text-sm text-slate-500">Loading…</p>
+              <p className="text-sm text-slate-500">ஏற்றுகிறது… / Loading…</p>
             ) : res && !res.success ? (
               <FormError message={res.message || "ஏற்ற இயலவில்லை / Could not load"} />
             ) : list.length === 0 ? (
@@ -129,6 +145,11 @@ export default function MassDrawer({
 function BookingRow({ b }: { b: IntentionBooking }) {
   const update = useUpdateIntention();
   const [cancelling, setCancelling] = useState(false);
+  const [editingNames, setEditingNames] = useState(false);
+  const [slots, setSlots] = useState<Slot[]>([]);
+  const [nameErrors, setNameErrors] = useState<Record<number, string>>({});
+  // eslint-disable-next-line react-hooks/purity -- read once per render
+  const started = b.occurrences.length > 0 && Date.now() >= Math.min(...b.occurrences.map((o) => startOf(o.date, o.time)));
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
   const st = STATUS[b.status];
@@ -139,6 +160,30 @@ function BookingRow({ b }: { b: IntentionBooking }) {
     const r = await update.mutateAsync({ id: b.id, payload: { cancel_reason: reason.trim() } });
     if (r.success) { setCancelling(false); setReason(""); }
     else setError(r.message || "ரத்து செய்ய இயலவில்லை / Could not cancel");
+  }
+
+  function beginEdit() {
+    setSlots(b.names.map((n) => ({ member_id: n.member_id ?? undefined, name_ta: n.name_ta, name_en: n.name_en ?? "" })));
+    setNameErrors({});
+    setError(null);
+    setEditingNames(true);
+  }
+  async function saveNames() {
+    const errs: Record<number, string> = {};
+    const filled = slots.filter((s, i) => {
+      const used = i === 0 || s.name_ta.trim() || s.name_en.trim() || s.member_id;
+      if (used && !TAMIL_RE.test(s.name_ta)) errs[i] = NOT_TAMIL;
+      return used;
+    });
+    setNameErrors(errs);
+    if (Object.keys(errs).length) return;
+    setError(null);
+    const r = await update.mutateAsync({
+      id: b.id,
+      payload: { names: filled.map((s) => ({ member_id: s.member_id, name_ta: s.name_ta.trim(), name_en: opt(s.name_en) })) },
+    });
+    if (r.success) setEditingNames(false);
+    else setError(r.message || "சேமிக்க இயலவில்லை / Could not save");
   }
 
   return (
@@ -164,7 +209,28 @@ function BookingRow({ b }: { b: IntentionBooking }) {
       </p>
       {b.cancel_reason && <p className="text-xs" style={{ color: "#991b1b" }}>ரத்து காரணம் / Cancelled: {b.cancel_reason}</p>}
 
-      {b.status === "confirmed" && !cancelling && (
+      {b.status === "confirmed" && !cancelling && !editingNames && !started && (
+        <button type="button" onClick={beginEdit} className="mr-2 px-3 py-1.5 rounded-lg border text-xs font-semibold" style={{ borderColor: "#dce3e9", color: "#0D5C63" }}>
+          <Bi ta="பெயர்களைத் திருத்து" en="Edit names" />
+        </button>
+      )}
+      {editingNames && (
+        <div className="space-y-2">
+          {slots.map((s, i) => (
+            <NameSlot key={i} index={i} slot={s} error={nameErrors[i]} onChange={(v) => setSlots((cur) => cur.map((x, j) => (j === i ? v : x)))} />
+          ))}
+          <FormError message={error} />
+          <div className="flex gap-2">
+            <button type="button" onClick={() => { setEditingNames(false); setError(null); }} className="px-3 py-1.5 rounded-lg border text-xs font-medium" style={{ borderColor: "#dce3e9" }}>
+              <Bi ta="வேண்டாம்" en="Cancel" />
+            </button>
+            <button type="button" onClick={saveNames} disabled={update.isPending} className="px-3 py-1.5 rounded-lg text-xs font-bold disabled:opacity-50" style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}>
+              {update.isPending ? "…" : <Bi ta="சேமி" en="Save" />}
+            </button>
+          </div>
+        </div>
+      )}
+      {b.status === "confirmed" && !cancelling && !editingNames && (
         <button type="button" onClick={() => setCancelling(true)} className="px-3 py-1.5 rounded-lg border text-xs font-semibold" style={{ borderColor: "#fca5a5", color: "#991b1b" }}>
           <Bi ta="ரத்து செய்" en="Cancel booking" />
         </button>

@@ -111,6 +111,10 @@ export default function TamilInput({
         return;
       }
     }
+    if (e.key === "Escape" && showSuggestions) {
+      // Closing the list is all this Escape does; the form around it stays open.
+      e.preventDefault();
+    }
     if (e.key === "Escape" || e.key === " ") {
       setShowSuggestions(false);
       setActiveIndex(-1);

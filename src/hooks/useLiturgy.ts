@@ -40,6 +40,7 @@ type QC = ReturnType<typeof useQueryClient>;
 const invalidateConfig = (qc: QC, key: string) => {
   qc.invalidateQueries({ queryKey: ['liturgy', key] });
   qc.invalidateQueries({ queryKey: ['liturgy', 'calendar'] });
+  qc.invalidateQueries({ queryKey: ['liturgy', 'reading-sheet'] });
 };
 const invalidateBookings = (qc: QC) => {
   for (const k of ['calendar', 'list', 'reading-sheet', 'report']) {

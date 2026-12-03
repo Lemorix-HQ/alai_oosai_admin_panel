@@ -25,6 +25,8 @@ export interface MassSlotException {
   max_names?: number | null;
   note_ta?: string;
   note_en?: string;
+  /** Absent on older rows: treat as true. An inactive exception is ignored by the calendar. */
+  is_active?: boolean;
 }
 
 export interface IntentionReason {

@@ -99,5 +99,5 @@ export function truncate(str: string, maxLength: number): string {
 export function formatPaise(paise: number | null | undefined): string {
   if (paise === null || paise === undefined) return "—";
   const rupees = paise / 100;
-  return "₹" + rupees.toLocaleString("en-IN", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  return "₹" + rupees.toLocaleString("en-IN", { minimumFractionDigits: paise % 100 !== 0 ? 2 : 0, maximumFractionDigits: 2 });
 }

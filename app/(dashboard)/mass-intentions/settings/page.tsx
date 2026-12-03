@@ -33,7 +33,7 @@ export default function MassIntentionSettingsPage() {
   }
 
   return (
-    <PageShell title="திருப்பலி அமைப்புகள் / Mass settings" subtitle="Timetable, reasons and prices for Mass intentions">
+    <PageShell title="திருப்பலி அமைப்புகள் / Mass settings" subtitle="நேரசூசி, கருத்து வகைகள், விலைகள் / Timetable, reasons and prices for Mass intentions">
       <div role="tablist" className="flex gap-1 border-b mb-5 overflow-x-auto" style={{ borderColor: "#e2e8f0" }}>
         {TABS.map((t) => (
           <button

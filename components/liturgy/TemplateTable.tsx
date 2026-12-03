@@ -39,7 +39,7 @@ export default function TemplateTable() {
       </header>
       <div className="px-4 pt-3"><FormError message={error} /></div>
       {isLoading ? (
-        <p className="px-4 py-3 text-sm text-slate-500">Loading…</p>
+        <p className="px-4 py-3 text-sm text-slate-500">ஏற்றுகிறது… / Loading…</p>
       ) : rows.length === 0 ? (
         <p className="px-4 py-3 text-sm text-slate-500">வார்ப்புருக்கள் இல்லை / No templates yet</p>
       ) : (

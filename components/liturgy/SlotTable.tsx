@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useMassSlots, useUpdateMassSlot } from "@/hooks/useLiturgy";
 import type { MassSlot } from "@/src/types/liturgy";
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import Bi from "./Bi";
 import SlotForm from "./SlotForm";
 import { ActiveToggleButton, EditButton, FormError, WEEKDAYS_EN, WEEKDAYS_TA } from "./shared";
@@ -27,7 +28,7 @@ export default function SlotTable() {
     }
   }
 
-  if (isLoading) return <p className="text-sm text-slate-500">Loading…</p>;
+  if (isLoading) return <p className="text-sm text-slate-500">ஏற்றுகிறது… / Loading…</p>;
 
   return (
     <div className="space-y-4">
@@ -56,7 +57,17 @@ export default function SlotTable() {
                       {s.is_active ? "" : " · செயலற்றது / Inactive"}
                     </span>
                     <EditButton onClick={() => setEditing({ slot: s, weekday: wd })} />
-                    <ActiveToggleButton active={s.is_active} busy={togglingId === s._id} onClick={() => toggle(s)} />
+                    {s.is_active ? (
+                      <ConfirmDialog
+                        title="இந்தத் திருப்பலியை நிறுத்தவா? / Stop this Mass?"
+                        message="எதிர்காலப் பதிவுகள் பாதிக்கப்படும். / Future bookings will be affected."
+                        confirmLabel="நிறுத்து / Stop"
+                        onConfirm={() => toggle(s)}
+                        trigger={<ActiveToggleButton active busy={togglingId === s._id} onClick={() => {}} />}
+                      />
+                    ) : (
+                      <ActiveToggleButton active={false} busy={togglingId === s._id} onClick={() => toggle(s)} />
+                    )}
                   </li>
                 ))}
               </ul>

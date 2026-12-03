@@ -50,7 +50,7 @@ export default function MassIntentionReportPage() {
   return (
     <PageShell
       title="அறிக்கை / Report"
-      subtitle="Mass intention bookings in a date range"
+      subtitle="தேதி வரம்பிலான பதிவுகள் / Mass intention bookings in a date range"
       breadcrumb={[{ href: "/mass-intentions", label: "திருப்பலி கருத்துகள் / Mass intentions" }, { label: "அறிக்கை / Report" }]}
     >
       <div className="flex flex-wrap gap-4 mb-4 items-start">

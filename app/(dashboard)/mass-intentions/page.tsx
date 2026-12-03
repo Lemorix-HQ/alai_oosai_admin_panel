@@ -56,7 +56,7 @@ export default function MassIntentionCalendarPage() {
   const monthEn = when.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
 
   return (
-    <PageShell title="திருப்பலி கருத்துகள் / Mass intentions" subtitle="Calendar of Masses with booked names">
+    <PageShell title="திருப்பலி கருத்துகள் / Mass intentions" subtitle="திருப்பலிகளும் பதிவான பெயர்களும் / Calendar of Masses with booked names">
       <div className="flex items-center gap-2 mb-4">
         <button type="button" onClick={() => step(-1)} aria-label="Previous month" className="px-3 py-2 rounded-lg border bg-white" style={{ borderColor: "#dce3e9" }}>
           <span className="material-symbols-outlined text-base align-middle">chevron_left</span>
@@ -68,7 +68,7 @@ export default function MassIntentionCalendarPage() {
         <button type="button" onClick={() => setYm({ year: now.getFullYear(), month: now.getMonth() })} className="px-3 py-2 rounded-lg border bg-white text-xs font-semibold" style={{ borderColor: "#dce3e9", color: "#0D5C63" }}>
           <Bi ta="இன்று" en="Today" />
         </button>
-        {isLoading && <span className="text-sm text-slate-500">Loading…</span>}
+        {isLoading && <span className="text-sm text-slate-500">ஏற்றுகிறது… / Loading…</span>}
       </div>
 
       {res && !res.success && <FormError message={res.message || "ஏற்ற இயலவில்லை / Could not load"} />}

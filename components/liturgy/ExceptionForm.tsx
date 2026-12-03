@@ -35,6 +35,12 @@ function Inner({ exception, onClose }: { exception: MassSlotException | null; on
   const busy = create.isPending || update.isPending;
 
   const wd = weekdayOf(date);
+  const lockDate = editing && kind === "cancelled";
+  function changeDate(v: string) {
+    setDate(v);
+    // A Mass chosen for another weekday would cancel nothing.
+    setSlotId("");
+  }
   const daySlots = (slotsRes?.data ?? []).filter((s) => s.weekday === wd && (s.is_active || s._id === slotId));
 
   async function submit(e: React.FormEvent) {
@@ -45,6 +51,10 @@ function Inner({ exception, onClose }: { exception: MassSlotException | null; on
       if (!TIME_RE.test(time.trim())) errs.time = "24 மணி HH:mm / 24-hour HH:mm";
       if (!TAMIL_RE.test(nameTa)) errs.name_ta = NOT_TAMIL;
     } else if (!slotId) errs.slot = "திருப்பலியைத் தேர்ந்தெடுக்கவும் / Choose the Mass to cancel";
+    else {
+      const chosen = (slotsRes?.data ?? []).find((s) => s._id === slotId);
+      if (chosen && chosen.weekday !== wd) errs.slot = "இந்தத் திருப்பலி அந்த நாளில் இல்லை / This Mass is not held on that weekday";
+    }
     if (noteTa.trim() && !TAMIL_RE.test(noteTa)) errs.note_ta = NOT_TAMIL;
     if (maxNames.trim() !== "" && (!Number.isInteger(Number(maxNames)) || Number(maxNames) < 1)) errs.max = "1 அல்லது அதற்கு மேல் / 1 or more";
     setErrors(errs);
@@ -81,7 +91,7 @@ function Inner({ exception, onClose }: { exception: MassSlotException | null; on
           </Select>
         </BField>
         <BField ta="தேதி" en="Date" required error={errors.date}>
-          <DateInput value={date} onValueChange={setDate} />
+          <DateInput value={date} onValueChange={changeDate} disabled={lockDate} />
         </BField>
 
         {kind === "cancelled" ? (

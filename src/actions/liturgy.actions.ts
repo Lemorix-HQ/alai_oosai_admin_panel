@@ -50,7 +50,7 @@ export interface MassSlotExceptionPayload {
 }
 
 /** The kind and the slot are fixed once made. */
-export type MassSlotExceptionUpdate = Partial<Omit<MassSlotExceptionPayload, 'kind' | 'slot_id'>>;
+export type MassSlotExceptionUpdate = Partial<Omit<MassSlotExceptionPayload, 'kind' | 'slot_id'>> & { is_active?: boolean };
 
 export interface IntentionReasonPayload {
   name_ta: string;

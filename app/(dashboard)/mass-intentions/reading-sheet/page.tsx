@@ -10,7 +10,7 @@ import { FormError } from "@/components/liturgy/shared";
 import { useReadingSheet } from "@/hooks/useLiturgy";
 import { useSession } from "@/src/session/SessionProvider";
 import { P } from "@/src/session/permissions";
-import { getParishNameAction } from "@/src/actions/parishes.actions";
+import { getParishNamesAction } from "@/src/actions/parishes.actions";
 import { formatDate } from "@/lib/utils";
 
 /** Printing hides the sidebar and header (the shell's aside and header), and lets names flow across pages. */
@@ -41,7 +41,7 @@ function ReadingSheetView() {
   const { data: res, isLoading, isError, error } = useReadingSheet(allowed && valid ? { date, slot_id: slotId, exception_id: exceptionId } : undefined);
   const { data: parish } = useQuery({
     queryKey: ["parish-name", user?.parish_id],
-    queryFn: () => getParishNameAction(user!.parish_id as string),
+    queryFn: () => getParishNamesAction(user!.parish_id as string),
     enabled: Boolean(user?.parish_id) && allowed,
   });
 
@@ -93,7 +93,12 @@ function ReadingSheetView() {
       {mass && sheet && (
         <article className="sheet bg-white rounded-xl border p-8 max-w-3xl mx-auto" style={{ borderColor: "#e2e8f0" }}>
           <div className="sheet-title text-center border-b pb-4 mb-5" style={{ borderColor: "#cbd5e1" }}>
-            {parish && <p className="text-lg font-bold">{parish}</p>}
+            {parish && (
+              <>
+                <p className="text-lg font-bold">{parish.name_ta || parish.name}</p>
+                {parish.name_ta && parish.name_ta !== parish.name && <p className="text-sm text-slate-600">{parish.name}</p>}
+              </>
+            )}
             <h2 className="text-2xl font-bold mt-1">{mass.name_ta}</h2>
             {mass.name_en && <p className="text-sm text-slate-600">{mass.name_en}</p>}
             <p className="mt-1 text-base">{formatDate(date)} · {mass.time}</p>

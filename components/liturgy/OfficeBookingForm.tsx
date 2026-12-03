@@ -10,8 +10,8 @@ import type { Family, Member } from "@/src/types";
 import type { CalendarMass } from "@/src/types/liturgy";
 import { BField, FormButtons, FormError, NOT_TAMIL, TAMIL_RE, opt } from "./shared";
 
-interface Slot { member_id?: string; name_ta: string; name_en: string }
-const blank = (): Slot => ({ name_ta: "", name_en: "" });
+export interface Slot { member_id?: string; name_ta: string; name_en: string }
+export const blank = (): Slot => ({ name_ta: "", name_en: "" });
 
 /** The census keeps a member's Tamil name in `name` for most people, so pick by script, not by column. */
 function namesOf(m: Member): { ta: string; en: string } {
@@ -63,7 +63,15 @@ function Inner({ mass, onClose }: { mass: CalendarMass; onClose: () => void }) {
     if (!template) return setErrors({ template: "வார்ப்புருவைத் தேர்ந்தெடுக்கவும் / Choose a template" });
     const errs: Record<string, string> = {};
     if (!reasonId) errs.reason = "கருத்து வகை தேவை / Choose a reason";
-    for (let i = 0; i < count; i++) if (!TAMIL_RE.test(slotAt(i).name_ta)) errs[`name${i}`] = NOT_TAMIL;
+    // The backend takes 1 to `count` names, so only the first is mandatory.
+    const filled: Slot[] = [];
+    for (let i = 0; i < count; i++) {
+      const s = slotAt(i);
+      if (i === 0 || s.name_ta.trim() || s.name_en.trim() || s.member_id) {
+        if (!TAMIL_RE.test(s.name_ta)) errs[`name${i}`] = NOT_TAMIL;
+        filled.push(s);
+      }
+    }
     if (!TAMIL_RE.test(requester)) errs.requester = NOT_TAMIL;
     if (!receipt.trim()) errs.receipt = "ரசீது எண் தேவை / Paper receipt number required";
     setErrors(errs);
@@ -76,16 +84,14 @@ function Inner({ mass, onClose }: { mass: CalendarMass; onClose: () => void }) {
       template_id: template._id,
       reason_id: reasonId,
       sets,
-      names: Array.from({ length: count }, (_, i) => {
-        const s = slotAt(i);
-        return { member_id: s.member_id, name_ta: s.name_ta.trim(), name_en: opt(s.name_en) };
-      }),
+      names: filled.map((s) => ({ member_id: s.member_id, name_ta: s.name_ta.trim(), name_en: opt(s.name_en) })),
       requested_by_name_ta: requester.trim(),
       requested_by_phone: opt(phone),
       family_id: family?.id,
       receipt_number: receipt.trim(),
     });
     if (res.success) onClose();
+    else if (res.message?.startsWith("Duplicate value")) setError("இந்த ரசீது எண் ஏற்கனவே பயன்படுத்தப்பட்டது / This receipt number is already used");
     else setError(res.message || "பதிவு செய்ய இயலவில்லை / Could not book");
   }
 
@@ -114,6 +120,11 @@ function Inner({ mass, onClose }: { mass: CalendarMass; onClose: () => void }) {
                 </Select>
               </BField>
             </div>
+            {template.masses_count > 1 && (
+              <p className="text-xs font-semibold" style={{ color: "#0D5C63" }}>
+                {template.masses_count} நாட்கள் தொடர்ந்து / {template.masses_count} consecutive days from {formatDate(mass.date)}
+              </p>
+            )}
             {reasons.length === 0 && <p className="text-xs" style={{ color: "#b45309" }}>இந்த வார்ப்புருவுக்கு கருத்து வகை இல்லை / This template has no reasons</p>}
 
             <fieldset className="space-y-3">
@@ -144,7 +155,7 @@ function Inner({ mass, onClose }: { mass: CalendarMass; onClose: () => void }) {
 }
 
 /** One name: typed (Tamil, optional English) or taken from the parish register. */
-function NameSlot({ index, slot, error, onChange }: { index: number; slot: Slot; error?: string; onChange: (s: Slot) => void }) {
+export function NameSlot({ index, slot, error, onChange }: { index: number; slot: Slot; error?: string; onChange: (s: Slot) => void }) {
   const [q, setQ] = useState("");
   const [searching, setSearching] = useState(false);
   const { data, isFetching } = useMembers({ q, limit: "6" }, { enabled: searching && q.trim().length >= 2 });
@@ -179,7 +190,7 @@ function NameSlot({ index, slot, error, onChange }: { index: number; slot: Slot;
                     className="w-full text-left px-2.5 py-1.5 text-sm hover:bg-slate-50"
                     onClick={() => { onChange({ member_id: m._id, name_ta: n.ta, name_en: n.en }); setSearching(false); setQ(""); }}
                   >
-                    {n.ta || m.name} {n.en && <span className="text-xs text-slate-500">{n.en}</span>} <span className="text-xs text-slate-400">{fam}</span>
+                    {n.ta || m.name}{m.status === "deceased" && <span className="ml-1 text-xs font-semibold" style={{ color: "#991b1b" }}>† இறந்தவர் / deceased</span>} {n.en && <span className="text-xs text-slate-500">{n.en}</span>} <span className="text-xs text-slate-400">{fam}</span>
                   </button>
                 </li>
               );
