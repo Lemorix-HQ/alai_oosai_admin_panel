@@ -25,7 +25,8 @@ export default function MassIntentionReportPage() {
 
   // The API takes at most 366 days; say so here instead of showing its 400.
   const days = from && to ? Math.round((Date.parse(to) - Date.parse(from)) / MS_DAY) + 1 : 0;
-  const rangeError = !from || !to ? null : days < 1 ? "முடிவு தேதி தொடக்கத்திற்குப் பின் இருக்க வேண்டும் / End must not be before start" : days > 366 ? "அதிகபட்சம் 366 நாள்கள் / At most 366 days" : null;
+  const badDays = !Number.isFinite(days);
+  const rangeError = !from || !to ? null : badDays ? "தேதி சரியில்லை / Not a valid date" : days < 1 ? "முடிவு தேதி தொடக்கத்திற்குப் பின் இருக்க வேண்டும் / End must not be before start" : days > 366 ? "அதிகபட்சம் 366 நாள்கள் / At most 366 days" : null;
   const ready = Boolean(from && to) && !rangeError;
   const { data: res, isLoading } = useIntentionReport(allowed && ready ? from : undefined, allowed && ready ? to : undefined);
   const report = res?.data;

@@ -19,11 +19,12 @@ const PRINT_CSS = `
 @media print {
   @page { size: A4; margin: 15mm; }
   aside, header, .no-print { display: none !important; }
+  main > div > :not(.sheet) { display: none !important; }
   main { margin: 0 !important; padding: 0 !important; min-height: 0 !important; }
   body, main > div { background: #fff !important; }
   main > div { padding: 0 !important; min-height: 0 !important; }
   .sheet { border: 0 !important; box-shadow: none !important; padding: 0 !important; }
-  .sheet-group { break-inside: avoid; }
+  .sheet-group h3 { break-after: avoid; }
   .sheet-title { break-after: avoid; }
   .sheet li { break-inside: avoid; }
 }
@@ -37,7 +38,7 @@ function ReadingSheetView() {
   const exceptionId = sp.get("exception_id") ?? undefined;
   const allowed = can(P.liturgy.manage);
   const valid = /^\d{4}-\d{2}-\d{2}$/.test(date) && Boolean(slotId || exceptionId);
-  const { data: res, isLoading } = useReadingSheet(allowed && valid ? { date, slot_id: slotId, exception_id: exceptionId } : undefined);
+  const { data: res, isLoading, isError, error } = useReadingSheet(allowed && valid ? { date, slot_id: slotId, exception_id: exceptionId } : undefined);
   const { data: parish } = useQuery({
     queryKey: ["parish-name", user?.parish_id],
     queryFn: () => getParishNameAction(user!.parish_id as string),
@@ -64,7 +65,8 @@ function ReadingSheetView() {
 
   const sheet = res?.data;
   const mass = sheet?.mass ?? null;
-  const missing = !isLoading && res && (!res.success || !sheet || !mass);
+  const gone = !isLoading && !isError && res?.success && !mass;
+  const failed = !isLoading && !isError && res && !res.success;
 
   return (
     <PageShell
@@ -72,7 +74,7 @@ function ReadingSheetView() {
       breadcrumb={[{ href: "/mass-intentions", label: "திருப்பலி கருத்துகள் / Mass intentions" }, { label: "வாசிப்புத் தாள் / Reading sheet" }]}
       action={
         mass ? (
-          <button type="button" onClick={() => window.print()} className="no-print px-5 py-2.5 rounded-lg text-sm font-bold" style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}>
+          <button type="button" aria-label="அச்சிடு / Print" onClick={() => window.print()} className="no-print px-5 py-2.5 rounded-lg text-sm font-bold" style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}>
             <Bi ta="அச்சிடு" en="Print" />
           </button>
         ) : undefined
@@ -80,7 +82,9 @@ function ReadingSheetView() {
     >
       <style>{PRINT_CSS}</style>
       {isLoading && <p className="text-sm text-slate-500">…</p>}
-      {missing && (
+      {isError && <FormError message={error instanceof Error ? error.message : "ஏற்ற முடியவில்லை / Could not load"} />}
+      {failed && <FormError message={res?.message || "ஏற்ற முடியவில்லை / Could not load"} />}
+      {gone && (
         <div className="bg-white rounded-xl border p-6" style={{ borderColor: "#e2e8f0" }}>
           <p className="font-bold" style={{ color: "#991b1b" }}>இந்தத் திருப்பலி இனி இல்லை (ரத்து செய்யப்பட்டது அல்லது நீக்கப்பட்டது)</p>
           <p className="text-sm text-slate-500">This Mass is no longer held (cancelled or removed). Nothing to print.</p>
@@ -88,12 +92,12 @@ function ReadingSheetView() {
       )}
       {mass && sheet && (
         <article className="sheet bg-white rounded-xl border p-8 max-w-3xl mx-auto" style={{ borderColor: "#e2e8f0" }}>
-          <header className="sheet-title text-center border-b pb-4 mb-5" style={{ borderColor: "#cbd5e1" }}>
+          <div className="sheet-title text-center border-b pb-4 mb-5" style={{ borderColor: "#cbd5e1" }}>
             {parish && <p className="text-lg font-bold">{parish}</p>}
             <h2 className="text-2xl font-bold mt-1">{mass.name_ta}</h2>
             {mass.name_en && <p className="text-sm text-slate-600">{mass.name_en}</p>}
             <p className="mt-1 text-base">{formatDate(date)} · {mass.time}</p>
-          </header>
+          </div>
           {sheet.groups.length === 0 ? (
             <p className="text-center text-slate-500"><Bi ta="பெயர்கள் இல்லை" en="No names booked" className="items-center" /></p>
           ) : (
