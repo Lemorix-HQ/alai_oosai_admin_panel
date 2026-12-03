@@ -6,6 +6,8 @@ export interface NavItem {
   label: string;
   /** Shown when the user holds ANY of these. Empty means always shown. */
   anyOf?: string[];
+  /** Shown only when the user holds ALL of these. Combined with `anyOf` by AND. */
+  allOf?: string[];
   /** Super admin only — a user with no parish binding. */
   systemOnly?: boolean;
   /** Active only on this exact path — for a section whose index page is a prefix of its siblings. */
@@ -47,7 +49,7 @@ export const NAVIGATION: NavSection[] = [
     items: [
       { href: '/mass-intentions', icon: 'calendar_month', label: 'Calendar', anyOf: [P.liturgy.manage], exact: true },
       { href: '/mass-intentions/report', icon: 'summarize', label: 'Report', anyOf: [P.liturgy.manage] },
-      { href: '/mass-intentions/settings', icon: 'settings', label: 'Settings', anyOf: [P.liturgy.configure] },
+      { href: '/mass-intentions/settings', icon: 'settings', label: 'Settings', allOf: [P.liturgy.manage, P.liturgy.configure] },
     ],
   },
   {
@@ -98,6 +100,7 @@ export function visibleSections(
     ...section,
     items: section.items.filter((item) => {
       if (item.systemOnly && !isSuperAdmin) return false;
+      if (item.allOf && !item.allOf.every(can)) return false;
       if (!item.anyOf || item.anyOf.length === 0) return true;
       return item.anyOf.some(can);
     }),

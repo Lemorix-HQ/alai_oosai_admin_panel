@@ -1,0 +1,61 @@
+"use client";
+
+import { useState } from "react";
+import PageShell from "@/components/ui/PageShell";
+import EmptyState from "@/components/ui/EmptyState";
+import Bi from "@/components/liturgy/Bi";
+import SlotTable from "@/components/liturgy/SlotTable";
+import ExceptionList from "@/components/liturgy/ExceptionList";
+import ReasonTable from "@/components/liturgy/ReasonTable";
+import TemplateTable from "@/components/liturgy/TemplateTable";
+import { useSession } from "@/src/session/SessionProvider";
+import { P } from "@/src/session/permissions";
+
+const TABS = [
+  { key: "timetable", ta: "திருப்பலி நேர அட்டவணை", en: "Mass timetable" },
+  { key: "reasons", ta: "கருத்து வகைகள்", en: "Reasons" },
+  { key: "templates", ta: "கட்டண வார்ப்புருக்கள்", en: "Templates" },
+] as const;
+
+export default function MassIntentionSettingsPage() {
+  const { can } = useSession();
+  const [tab, setTab] = useState<(typeof TABS)[number]["key"]>("timetable");
+
+  // The config GETs need `manage` as well as `configure`, so both are required.
+  if (!can(P.liturgy.manage) || !can(P.liturgy.configure)) {
+    return (
+      <PageShell title="திருப்பலி அமைப்புகள் / Mass settings">
+        <div className="bg-white rounded-xl border" style={{ borderColor: "#e2e8f0" }}>
+          <EmptyState icon="lock" title="அனுமதி இல்லை / You do not have permission" description="இந்தப் பக்கத்தைப் பார்க்க அனுமதி இல்லை. / You are not allowed to view this page." />
+        </div>
+      </PageShell>
+    );
+  }
+
+  return (
+    <PageShell title="திருப்பலி அமைப்புகள் / Mass settings" subtitle="Timetable, reasons and prices for Mass intentions">
+      <div role="tablist" className="flex gap-1 border-b mb-5 overflow-x-auto" style={{ borderColor: "#e2e8f0" }}>
+        {TABS.map((t) => (
+          <button
+            key={t.key}
+            role="tab"
+            aria-selected={tab === t.key}
+            onClick={() => setTab(t.key)}
+            className="px-4 py-2.5 text-sm font-bold whitespace-nowrap border-b-2 -mb-px"
+            style={tab === t.key ? { borderColor: "#F59E0B", color: "#0D5C63" } : { borderColor: "transparent", color: "#64748b" }}
+          >
+            <Bi ta={t.ta} en={t.en} />
+          </button>
+        ))}
+      </div>
+      {tab === "timetable" && (
+        <div className="space-y-6">
+          <SlotTable />
+          <ExceptionList />
+        </div>
+      )}
+      {tab === "reasons" && <ReasonTable />}
+      {tab === "templates" && <TemplateTable />}
+    </PageShell>
+  );
+}

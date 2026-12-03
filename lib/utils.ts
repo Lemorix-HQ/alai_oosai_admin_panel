@@ -94,3 +94,10 @@ export function truncate(str: string, maxLength: number): string {
   if (str.length <= maxLength) return str;
   return str.slice(0, maxLength) + "...";
 }
+
+/** Integer paise → "₹150" (or "₹150.50"). Money is never a float in storage; this is display only. */
+export function formatPaise(paise: number | null | undefined): string {
+  if (paise === null || paise === undefined) return "—";
+  const rupees = paise / 100;
+  return "₹" + rupees.toLocaleString("en-IN", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+}
