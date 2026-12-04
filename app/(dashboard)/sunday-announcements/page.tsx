@@ -123,7 +123,7 @@ export default function SundayAnnouncementsPage() {
         {valid && sheetQ.isLoading && <p className="text-sm text-slate-500">…</p>}
         {valid && missing && !sheet && <p className="text-sm text-slate-500"><Bi ta="இந்த ஞாயிறுக்கு இன்னும் தாள் இல்லை; உருவாக்கவும்." en="No sheet for this Sunday yet; generate one." /></p>}
         {notice && <p role="status" className="text-sm px-3 py-2 rounded-lg" style={{ backgroundColor: "#dcfce7", color: "#166534" }}>{notice}</p>}
-        {sheet && <SheetEditor key={`${sheet.sunday}-${sheet.status}-${generation}`} sheet={sheet} onDirtyChange={onDirtyChange} onNotice={setNotice} />}
+        {sheet && <SheetEditor key={`${sheet.sunday}-${sheet.status}-${sheet.generated_at ?? ""}-${generation}`} sheet={sheet} onDirtyChange={onDirtyChange} onNotice={setNotice} />}
       </div>
     </PageShell>
   );

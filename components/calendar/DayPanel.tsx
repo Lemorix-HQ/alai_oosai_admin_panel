@@ -29,7 +29,8 @@ export default function DayPanel({
   const placeOf = (id?: string | null) => {
     if (!id) return "பங்குக் கோயில் / Main church";
     const s = subs.find((x) => x._id === id);
-    return s ? s.name_ta || s.name : "நீக்கப்பட்ட இடம் / retired place";
+    if (s) return s.name_ta || s.name;
+    return subRes?.success ? "நீக்கப்பட்ட இடம் / retired place" : "…";
   };
   const [error, setError] = useState<string | null>(null);
   const entries = content?.entries ?? [];

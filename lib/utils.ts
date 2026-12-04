@@ -95,7 +95,7 @@ export function todayIST(): string {
 /** dd/mm/yyyy hh:mm in Asia/Kolkata, whatever the browser's zone. */
 export function formatDateTimeIST(date: string | Date): string {
   return new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Asia/Kolkata", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false,
+    timeZone: "Asia/Kolkata", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
   }).format(new Date(date)).replace(",", "");
 }
 

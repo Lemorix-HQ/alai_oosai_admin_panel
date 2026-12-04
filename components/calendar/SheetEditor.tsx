@@ -51,7 +51,7 @@ export default function SheetEditor({
     setError(null); onNotice(null);
     const res = await update.mutateAsync({ sunday: sheet.sunday, payload });
     if (res.success) {
-      if (payload.sections) setSections(payload.sections);
+      if (payload.sections) setSections(res.data?.sections ?? payload.sections);
       onNotice(done);
     } else setError(res.message || "சேமிக்க முடியவில்லை / Could not save");
   }

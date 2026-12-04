@@ -59,7 +59,7 @@ function useSheetMutation<V, R>(fn: (v: V) => Promise<ApiResponse<R>>) {
   return useMutation({
     mutationFn: fn,
     // Success or not, the server's copy is the truth: a refused write often means the sheet moved on.
-    onSettled: () => { qc.invalidateQueries({ queryKey: ['announcement-sheet'] }); },
+    onSettled: () => qc.invalidateQueries({ queryKey: ['announcement-sheet'] }),
   });
 }
 export function useGenerateSheet() {
