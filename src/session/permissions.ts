@@ -59,6 +59,14 @@ export const P = {
     configure: 'mass_intention.configure',
     bookOwn: 'mass_intention.book.own',
   },
+  service: {
+    read: 'service_request.read',
+    manage: 'service_request.manage',
+    approve: 'service_request.approve',
+    raiseOwn: 'service_request.raise.own',
+    raiseBehalf: 'service_request.raise.behalf',
+  },
+  letter: { canonicalIssue: 'letter.canonical.issue' },
   calendar: { read: 'calendar.read', manage: 'calendar.manage', readOwn: 'calendar.read.own' },
   comms: {
     announcement: 'announcement.manage',

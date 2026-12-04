@@ -19,6 +19,12 @@ export const categoryOf = (key: string) => CATEGORIES.find((c) => c.key === key)
 export const READING_TA = ["முதல் அறிவிப்பு", "இரண்டாம் அறிவிப்பு", "மூன்றாம் அறிவிப்பு"];
 export const READING_EN = ["1st reading", "2nd reading", "3rd reading"];
 
+/** A single reading is just "Marriage banns"; with several, which one it is. */
+export function readingLabel(reading: number, total: number | undefined): { ta: string; en: string } {
+  if (total === 1) return { ta: "திருமண அறிவிப்பு", en: "Marriage banns" };
+  return { ta: READING_TA[reading - 1] ?? "", en: READING_EN[reading - 1] ?? "" };
+}
+
 /**
  * The three Sundays strictly before a wedding date, earliest first (1st, 2nd, 3rd).
  * Same rule as the backend's bannsSundays; the server is the authority, this is a preview.

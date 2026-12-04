@@ -5,7 +5,7 @@ import type { CalendarEntry } from "@/src/types/calendar";
 import { WEEKDAYS_EN, WEEKDAYS_TA } from "@/components/liturgy/shared";
 import Bi from "@/components/liturgy/Bi";
 import { todayIST } from "@/lib/utils";
-import { categoryOf } from "./categories";
+import { categoryOf, readingLabel } from "./categories";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 export const isoDay = (y: number, m: number, d: number) => `${y}-${pad(m + 1)}-${pad(d)}`;
@@ -65,7 +65,7 @@ export default function CalendarMonth({
                   const cat = categoryOf(e.category);
                   return (
                     <div key={`${e._id}-${e.date}`} className="rounded px-1.5 py-0.5 text-[11px] leading-tight truncate" style={{ backgroundColor: cat.bg, color: cat.fg }} title={e.title_ta}>
-                      {e.time ? <span className="font-mono">{e.time} </span> : null}{e.title_ta}
+                      {e.time ? <span className="font-mono">{e.time} </span> : null}{e.banns_reading ? `${readingLabel(e.banns_reading, e.banns_total).ta} · ` : ""}{e.title_ta}
                     </div>
                   );
                 })}

@@ -55,6 +55,15 @@ export const NAVIGATION: NavSection[] = [
     ],
   },
   {
+    title: 'அலுவலக சேவைகள் / Office services',
+    items: [
+      { href: '/office', icon: 'inbox', label: 'கோரிக்கைகள் / Queue', anyOf: [P.service.read], exact: true },
+      { href: '/office/counter', icon: 'point_of_sale', label: 'கவுண்டர் / Counter', anyOf: [P.service.manage] },
+      { href: '/office/fees', icon: 'payments', label: 'கட்டணங்கள் / Fees', anyOf: [P.service.manage] },
+      { href: '/office/verify', icon: 'verified', label: 'சரிபார்ப்பு / Verify', anyOf: [P.service.read] },
+    ],
+  },
+  {
     title: 'Family Self-Service',
     items: [
       { href: '/code-issue-management', icon: 'key', label: 'Code Issue Management', anyOf: [P.family.accessCodeManage] },

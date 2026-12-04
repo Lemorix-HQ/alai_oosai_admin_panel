@@ -7,7 +7,7 @@ import { useSubstations } from "@/hooks/useStructure";
 import { useCreateCalendarEntry, useUpdateCalendarEntry } from "@/hooks/useParishCalendar";
 import type { CalendarEntry } from "@/src/types/calendar";
 import { BField, FormButtons, FormError, NOT_TAMIL, TAMIL_RE, TIME_RE, optEdit } from "@/components/liturgy/shared";
-import BannsFields, { EMPTY_BANNS, validateBanns, type BannsValues } from "./BannsFields";
+import BannsFields, { EMPTY_BANNS, sameDates, validateBanns, validateReadingDates, type BannsValues } from "./BannsFields";
 import { formatDate, todayIST } from "@/lib/utils";
 import { CATEGORIES, bannsSundays } from "./categories";
 
@@ -51,6 +51,12 @@ function Inner({ entry, defaultDate, onClose }: { entry: CalendarEntry | null; d
       bride_name_ta: b.bride_name_ta ?? "", bride_parents_ta: b.bride_parents_ta ?? "", bride_parish_ta: b.bride_parish_ta ?? "",
     } : EMPTY_BANNS;
   });
+  // The reading dates follow the wedding date until the office edits one; a saved set is kept as saved.
+  const [readingDates, setReadingDates] = useState<string[]>(() => {
+    const saved = entry?.banns?.reading_dates;
+    return saved && saved.length ? saved : bannsSundays(isBannsRow ? entry?.banns?.wedding_date ?? "" : "");
+  });
+  const [readingsTouched, setReadingsTouched] = useState(Boolean(entry?.banns?.reading_dates?.length));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const busy = create.isPending || update.isPending;
@@ -63,7 +69,11 @@ function Inner({ entry, defaultDate, onClose }: { entry: CalendarEntry | null; d
     if (endDate && date && endDate < date) errs.end_date = "முடிவு தேதி முன்னதாக உள்ளது / End is before start";
     if (time.trim() && !TIME_RE.test(time.trim())) errs.time = "24 மணி HH:mm / 24-hour HH:mm";
     if (!TAMIL_RE.test(titleTa)) errs.title_ta = NOT_TAMIL;
-    if (isBanns) Object.assign(errs, validateBanns(banns));
+    if (isBanns) {
+      Object.assign(errs, validateBanns(banns));
+      const bad = validateReadingDates(readingDates, date);
+      if (bad) errs.reading_dates = bad;
+    }
     setErrors(errs);
     if (Object.keys(errs).length) return;
     setError(null);
@@ -80,11 +90,27 @@ function Inner({ entry, defaultDate, onClose }: { entry: CalendarEntry | null; d
       details_en: optEdit(detailsEn, editing),
       announce_on_sunday: announce,
       show_in_app: showInApp,
-      ...(isBanns ? { banns: { ...banns, wedding_date: date } } : {}),
+      ...(isBanns ? {
+        banns: {
+          ...banns,
+          wedding_date: date,
+          reading_dates: [...readingDates].sort(),
+          reading_dates_custom: !sameDates([...readingDates].sort(), bannsSundays(date)),
+        },
+      } : {}),
     };
     const res = entry ? await update.mutateAsync({ id: entry._id, payload }) : await create.mutateAsync(payload);
     if (res.success) onClose();
     else setError(res.message || "சேமிக்க இயலவில்லை / Could not save");
+  }
+
+  function changeWedding(v: string) {
+    setDate(v);
+    if (isBanns && !readingsTouched) setReadingDates(bannsSundays(v));
+  }
+  function changeReadings(d: string[]) {
+    setReadingsTouched(true);
+    setReadingDates(d);
   }
 
   function changeCategory(next: string) {
@@ -92,9 +118,9 @@ function Inner({ entry, defaultDate, onClose }: { entry: CalendarEntry | null; d
     if (editing) return;
     if (!showTouched) setShowInApp(showByDefault(next));
     // The wedding day must be chosen on purpose, not inherited from the day that was clicked.
-    if (next === "banns") setDate("");
+    if (next === "banns") { setDate(""); setReadingDates([]); setReadingsTouched(false); }
   }
-  const firstReading = isBanns ? bannsSundays(date)[0] : undefined;
+  const firstReading = isBanns ? [...readingDates].filter(Boolean).sort()[0] : undefined;
   const lateBanns = Boolean(firstReading && firstReading < todayIST());
 
   const check = (label: React.ReactNode, on: boolean, set: (v: boolean) => void) => (
@@ -114,7 +140,7 @@ function Inner({ entry, defaultDate, onClose }: { entry: CalendarEntry | null; d
         </BField>
         <div className="grid grid-cols-2 gap-3">
           <BField ta={isBanns ? "திருமண நாள்" : "தேதி"} en={isBanns ? "Wedding date" : "Date"} required error={errors.date}>
-            <DateInput value={date} onValueChange={setDate} />
+            <DateInput value={date} onValueChange={changeWedding} />
           </BField>
           {!isBanns && (
             <BField ta="முடிவு தேதி" en="End date (several days)" error={errors.end_date}>
@@ -151,7 +177,7 @@ function Inner({ entry, defaultDate, onClose }: { entry: CalendarEntry | null; d
         <BField ta="ஆங்கில விவரம்" en="Details in English" lang="english">
           <TextArea rows={2} value={detailsEn} onChange={(e) => setDetailsEn(e.target.value)} />
         </BField>
-        {isBanns && <BannsFields values={banns} errors={errors} wedding={date} onChange={setBanns} />}
+        {isBanns && <BannsFields values={banns} errors={errors} wedding={date} onChange={setBanns} readingDates={readingDates} onReadingDates={changeReadings} />}
         {lateBanns && (
           <p role="alert" className="text-xs rounded-lg px-3 py-2" style={{ backgroundColor: "#fef3c7", color: "#92400e" }}>
             முதல் அறிவிப்பு ஞாயிறு ({formatDate(firstReading as string)}) கடந்துவிட்டது. / The first reading Sunday ({formatDate(firstReading as string)}) has already passed.

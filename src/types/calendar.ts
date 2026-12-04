@@ -12,6 +12,10 @@ export interface BannsDetails {
   bride_parish_ta: string;
   /** The wedding day. A banns row's own `date` is the reading Sunday, not this. */
   wedding_date: string | null;
+  /** 1-3 reading Sundays, yyyy-mm-dd, each before the wedding. Absent on rows made before flexible banns. */
+  reading_dates?: string[];
+  /** True when the office chose the Sundays instead of taking the suggested ones. */
+  reading_dates_custom?: boolean;
 }
 
 export interface CalendarEntry {
@@ -31,6 +35,8 @@ export interface CalendarEntry {
   banns?: BannsDetails;
   /** Banns only: which of the three readings this row is. */
   banns_reading?: 1 | 2 | 3;
+  /** Banns only: how many readings this wedding has (1-3). */
+  banns_total?: 1 | 2 | 3;
 }
 
 /** Mirrors the backend's announcement sheet (parish-calendar/schemas/announcement-sheet.schema.ts). */

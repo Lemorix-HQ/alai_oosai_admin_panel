@@ -10,7 +10,7 @@ import type { CalendarEntry } from "@/src/types/calendar";
 import Bi from "@/components/liturgy/Bi";
 import { EditButton, FormError } from "@/components/liturgy/shared";
 import type { DayContent } from "./CalendarMonth";
-import { READING_EN, READING_TA, categoryOf } from "./categories";
+import { categoryOf, readingLabel } from "./categories";
 
 /** Everything on one day: entries (editable with calendar.manage), Masses with intention counts, Anbiyam gatherings. */
 export default function DayPanel({
@@ -64,7 +64,7 @@ export default function DayPanel({
                   <li key={`${e._id}-${e.date}`} className="rounded-lg border p-3 space-y-1" style={{ borderColor: "#dce3e9" }}>
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="px-2 py-0.5 rounded text-[11px] font-bold" style={{ backgroundColor: cat.bg, color: cat.fg }}>{cat.ta}</span>
-                      {e.banns_reading && <span className="text-[11px] text-slate-600">{READING_TA[e.banns_reading - 1]} / {READING_EN[e.banns_reading - 1]}</span>}
+                      {e.banns_reading && <span className="text-[11px] text-slate-600">{readingLabel(e.banns_reading, e.banns_total).ta} / {readingLabel(e.banns_reading, e.banns_total).en}</span>}
                       {e.time && <span className="font-mono text-xs">{e.time}</span>}
                     </div>
                     <p className="font-semibold text-sm">{e.title_ta}</p>
@@ -82,7 +82,7 @@ export default function DayPanel({
                         <ConfirmDialog
                           trigger={<button type="button" className="px-3 py-1.5 rounded-lg border text-xs font-semibold" style={{ borderColor: "#fecaca", color: "#b91c1c" }}><Bi ta="நீக்கு" en="Delete" /></button>}
                           title="பதிவை நீக்கவா? / Delete this entry?"
-                          message={e.category === "banns" ? "மூன்று அறிவிப்புகளும் நீங்கும். / All three readings will be removed." : e.title_ta}
+                          message={e.category === "banns" ? "எல்லா அறிவிப்புகளும் நீங்கும். / All of its readings will be removed." : e.title_ta}
                           confirmLabel="நீக்கு / Delete"
                           cancelLabel="ரத்து / Cancel"
                           onConfirm={() => remove(e._id)}

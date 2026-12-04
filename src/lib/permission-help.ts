@@ -235,6 +235,32 @@ export const PERMISSION_HELP: Record<string, PermissionHelp> = {
     description: "A parishioner sees the entries the parish has chosen to show in the app.",
   },
 
+  // ---------------------------------------------------------- office services
+  "service_request.read": {
+    title: "அலுவலக கோரிக்கைகள் பார்வை / See office requests",
+    description: "View certificate, letter and meeting requests. Staff who can only read see the family's view, without internal notes.",
+  },
+  "service_request.manage": {
+    title: "அலுவலக கோரிக்கைகள் நிர்வாகம் / Manage office requests",
+    description: "Take a request at the counter, record cash, change a request's status, link register entries, print documents and set the fees.",
+  },
+  "service_request.approve": {
+    title: "சான்றிதழ் / கடிதம் வழங்கு / Issue certificates and letters",
+    description: "Issue a certificate or an ordinary letter. Nobody may issue one for a request they raised themselves.",
+  },
+  "service_request.raise.own": {
+    title: "சொந்தக் கோரிக்கை / Raise own requests",
+    description: "A parishioner asks the office for a certificate, letter or meeting for their own family.",
+  },
+  "service_request.raise.behalf": {
+    title: "குடும்பத்திற்காகக் கோரிக்கை / Raise a request for a family",
+    description: "An Anbiyam head raises a request on behalf of a family in their Anbiyam.",
+  },
+  "letter.canonical.issue": {
+    title: "திருச்சபை கடிதம் வழங்கு / Issue canonical letters",
+    description: "Complete a meeting with the priest and issue a free-status or no-objection letter, and revoke one.",
+  },
+
   // ------------------------------------------------------------------- comms
   "announcement.manage": {
     title: "Manage announcements",
