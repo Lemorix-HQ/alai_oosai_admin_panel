@@ -1,7 +1,7 @@
 "use client";
 
 import StatusPill, { type Tone } from "@/components/ui/StatusPill";
-import { isStaffView, type OfficeRequest, type ServiceKind, type ServiceStatus } from "@/types/office";
+import { isStaffView, type OfficeRequest, type RegisterType, type ServiceKind, type ServiceStatus } from "@/types/office";
 
 /** Used only when the server did not send `status_ta` (the staff row may lack it). */
 const STATUS_TA_FALLBACK: Record<ServiceStatus, string> = {
@@ -77,3 +77,15 @@ export const VIA: Record<string, { ta: string; en: string }> = {
 
 export const requestNo = (id: string) => id.slice(-8).toUpperCase();
 export { isStaffView };
+
+/** The register a certificate type is copied from. The request says `first_communion`; the register says `communion`. */
+export const REGISTER_OF: Record<string, RegisterType> = {
+  baptism: "baptism", first_communion: "communion", confirmation: "confirmation", marriage: "marriage", death: "death",
+};
+export const REGISTER_LABEL: Record<RegisterType, { ta: string; en: string }> = {
+  baptism: { ta: "திருமுழுக்கு", en: "Baptism" },
+  communion: { ta: "முதல் நற்கருணை", en: "First Communion" },
+  confirmation: { ta: "உறுதிப்பூசுதல்", en: "Confirmation" },
+  marriage: { ta: "திருமணம்", en: "Marriage" },
+  death: { ta: "இறப்பு", en: "Death" },
+};

@@ -61,6 +61,7 @@ export const NAVIGATION: NavSection[] = [
       { href: '/office/counter', icon: 'point_of_sale', label: 'கவுண்டர் / Counter', anyOf: [P.service.manage] },
       { href: '/office/fees', icon: 'payments', label: 'கட்டணங்கள் / Fees', anyOf: [P.service.manage] },
       { href: '/office/verify', icon: 'verified', label: 'சரிபார்ப்பு / Verify', anyOf: [P.service.read] },
+      { href: '/office/registers', icon: 'menu_book', label: 'பதிவேடுகள் / Registers', anyOf: [P.register.read] },
     ],
   },
   {

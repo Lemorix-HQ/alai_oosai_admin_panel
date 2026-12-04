@@ -14,6 +14,11 @@ const PUBLIC_PATHS = [
    */
   "/family-update",
   /**
+   * The page a printed certificate or letter points at. Anyone holding the paper
+   * may check it, signed in or not; it answers valid/invalid and names nobody.
+   */
+  "/verify",
+  /**
    * Tamil transliteration, which the form above needs and which sits inside
    * this proxy's matcher. Without it a parishioner typing their own name is
    * redirected to /login mid-word. It has never bitten before because the
@@ -41,6 +46,8 @@ const TOKEN_PATHS = [
   "/accept-invite",
   "/reset-password",
   "/family-update",
+  /** Same as above for /verify: the paper belongs to whoever holds it, not to whoever is signed in. */
+  "/verify",
   /**
    * Staff use Tamil typing throughout the dashboard, signed in. Without this,
    * "token && isPublic && !carriesToken" below redirects every authenticated

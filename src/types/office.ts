@@ -3,7 +3,7 @@
 export type ServiceKind = 'certificate' | 'letter' | 'meeting';
 export type ServiceStatus = 'submitted' | 'in_review' | 'approved' | 'ready' | 'completed' | 'rejected' | 'cancelled';
 export type FeeStatus = 'none' | 'due' | 'paid' | 'waived';
-export type RegisterType = 'baptism' | 'first_communion' | 'confirmation' | 'marriage' | 'death';
+export type RegisterType = 'baptism' | 'communion' | 'confirmation' | 'marriage' | 'death';
 export type CertificateType = 'baptism' | 'first_communion' | 'confirmation' | 'marriage' | 'death';
 export type CertificatePurpose = 'marriage' | 'school' | 'job' | 'visa' | 'other';
 export type LetterType = 'school_admission' | 'parish_membership' | 'recommendation';

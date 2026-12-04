@@ -9,6 +9,7 @@ import NoAccess from "@/components/office/NoAccess";
 import PaymentPanel from "@/components/office/PaymentPanel";
 import RequestFiles from "@/components/office/RequestFiles";
 import RequestWorkflow from "@/components/office/RequestWorkflow";
+import { CanonicalLetterIssue } from "@/components/office/LetterIssue";
 import { CERT_TYPE, KIND_LABEL, LETTER_TYPE, OfficeStatusPill, PURPOSE, STATUS_EN, VIA, requestNo, statusTa } from "@/components/office/labels";
 import { useServiceRequest } from "@/hooks/useOffice";
 import { useSession } from "@/src/session/SessionProvider";
@@ -112,6 +113,9 @@ export default function OfficeRequestPage() {
               <Card ta="செயல்கள்" en="Actions"><RequestWorkflow request={staff} /></Card>
             ) : (
               <Card ta="செயல்கள்" en="Actions"><p className="text-sm text-slate-500">பார்வை மட்டும் / Read only</p></Card>
+            )}
+            {staff && canManage && r.kind === "meeting" && can(P.letter.canonicalIssue) && (
+              <Card ta="சுதந்திரச் சான்று / தடையின்மைக் கடிதம்" en="Free-status / no-objection letter"><CanonicalLetterIssue r={staff} /></Card>
             )}
             <Card ta="நிகழ்வுகள்" en="Timeline">
               <ol className="space-y-2 text-sm">

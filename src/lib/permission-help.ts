@@ -15,7 +15,7 @@
  * tick one believing they had restricted something. The two cases are not the
  * same and do not share a wording:
  *
- *   - the feature has no screens yet (registers, certificates, finance) —
+ *   - the feature has no screens yet (certificates, finance, and register editing and correction) —
  *     ticking it changes nothing because there is nothing to do;
  *   - the screens exist and simply are not checked (announcements, events,
  *     reports) — everyone who can sign in can already do it, with or without
@@ -147,12 +147,10 @@ export const PERMISSION_HELP: Record<string, PermissionHelp> = {
   "register.read": {
     title: "See sacramental registers",
     description: "View baptism, communion, confirmation, marriage and death entries.",
-    note: NOT_BUILT,
   },
   "register.create": {
     title: "Add a register entry",
     description: "Record a baptism, marriage, death or other sacrament.",
-    note: NOT_BUILT,
   },
   "register.update": {
     title: "Edit a register entry",
