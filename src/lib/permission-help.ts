@@ -222,6 +222,19 @@ export const PERMISSION_HELP: Record<string, PermissionHelp> = {
     description: "A parishioner books a Mass intention for their own family.",
   },
 
+  "calendar.read": {
+    title: "பங்கு நாட்காட்டி பார்வை / See the parish calendar",
+    description: "View calendar entries, banns, funerals and the Sunday announcements.",
+  },
+  "calendar.manage": {
+    title: "பங்கு நாட்காட்டி நிர்வாகம் / Manage the parish calendar",
+    description: "Add, change and remove calendar entries and banns.",
+  },
+  "calendar.read.own": {
+    title: "நாட்காட்டி (பங்கு பார்வை) / See the parish calendar in the app",
+    description: "A parishioner sees the entries the parish has chosen to show in the app.",
+  },
+
   // ------------------------------------------------------------------- comms
   "announcement.manage": {
     title: "Manage announcements",

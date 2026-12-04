@@ -1,0 +1,34 @@
+/** Mirrors the backend's EntryView (parish-calendar/entries.service.ts). Dates are yyyy-mm-dd. */
+export type CalendarCategory =
+  | 'feast' | 'banns' | 'funeral' | 'sacrament' | 'sodality'
+  | 'collection' | 'diocese' | 'council' | 'office' | 'general';
+
+export interface BannsDetails {
+  groom_name_ta: string;
+  groom_parents_ta: string;
+  groom_parish_ta: string;
+  bride_name_ta: string;
+  bride_parents_ta: string;
+  bride_parish_ta: string;
+  /** The wedding day. A banns row's own `date` is the reading Sunday, not this. */
+  wedding_date: string | null;
+}
+
+export interface CalendarEntry {
+  _id: string;
+  date: string;
+  end_date: string | null;
+  time?: string | null;
+  substation_id?: string | null;
+  category: CalendarCategory;
+  title_ta: string;
+  title_en?: string | null;
+  details_ta?: string | null;
+  details_en?: string | null;
+  announce_on_sunday: boolean;
+  show_in_app: boolean;
+  sodality_id?: string | null;
+  banns?: BannsDetails;
+  /** Banns only: which of the three readings this row is. */
+  banns_reading?: 1 | 2 | 3;
+}

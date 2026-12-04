@@ -1,0 +1,92 @@
+"use client";
+
+import type { CalendarMass } from "@/src/types/liturgy";
+import type { CalendarEntry } from "@/src/types/calendar";
+import { WEEKDAYS_EN, WEEKDAYS_TA } from "@/components/liturgy/shared";
+import Bi from "@/components/liturgy/Bi";
+import { categoryOf } from "./categories";
+
+const pad = (n: number) => String(n).padStart(2, "0");
+export const isoDay = (y: number, m: number, d: number) => `${y}-${pad(m + 1)}-${pad(d)}`;
+
+const MAX_CHIPS = 3;
+
+/** One merged day: what the grid shows and the day panel lists. */
+export interface DayContent {
+  entries: CalendarEntry[];
+  masses: CalendarMass[];
+  gatherings: { code: string; name: string }[];
+}
+
+/** Sunday-first month grid of parish entries, Masses (with intention counts) and Anbiyam gatherings. `month` is 0-based. */
+export default function CalendarMonth({
+  year, month, byDate, onOpenDay,
+}: {
+  year: number;
+  month: number;
+  byDate: Map<string, DayContent>;
+  onOpenDay: (date: string) => void;
+}) {
+  const first = new Date(year, month, 1).getDay();
+  const count = new Date(year, month + 1, 0).getDate();
+  const now = new Date();
+  const today = isoDay(now.getFullYear(), now.getMonth(), now.getDate());
+  const cells: (number | null)[] = [...Array(first).fill(null), ...Array.from({ length: count }, (_, i) => i + 1)];
+  while (cells.length % 7) cells.push(null);
+
+  return (
+    <div className="bg-white rounded-xl border overflow-x-auto" style={{ borderColor: "#e2e8f0" }}>
+      <div className="min-w-[48rem]">
+        <div className="grid grid-cols-7 border-b" style={{ borderColor: "#e2e8f0", backgroundColor: "#f8fafc" }}>
+          {WEEKDAYS_TA.map((d, i) => (
+            <div key={d} className="px-2 py-2 text-xs font-bold" style={{ color: "#0D5C63" }}><Bi ta={d} en={WEEKDAYS_EN[i]} /></div>
+          ))}
+        </div>
+        <div className="grid grid-cols-7 border-l" style={{ borderColor: "#e2e8f0" }}>
+          {cells.map((d, i) => {
+            if (d === null) return <div key={`b${i}`} className="min-h-[7rem] border-b border-r" style={{ borderColor: "#e2e8f0", backgroundColor: "#f8fafc" }} />;
+            const date = isoDay(year, month, d);
+            const c = byDate.get(date);
+            const isToday = date === today;
+            const entries = c?.entries ?? [];
+            const extra = entries.length - MAX_CHIPS;
+            return (
+              <div
+                key={date}
+                role="button"
+                tabIndex={0}
+                onClick={() => onOpenDay(date)}
+                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpenDay(date); } }}
+                className="min-h-[7rem] border-b border-r p-1.5 space-y-1 cursor-pointer hover:bg-slate-50"
+                style={{ borderColor: "#e2e8f0", backgroundColor: isToday ? "#fffbeb" : undefined }}
+              >
+                <span className={`text-xs font-bold ${isToday ? "px-1.5 rounded-full" : ""}`} style={isToday ? { backgroundColor: "#F59E0B", color: "#0D5C63" } : { color: "#596065" }}>{d}</span>
+                {entries.slice(0, MAX_CHIPS).map((e) => {
+                  const cat = categoryOf(e.category);
+                  return (
+                    <div key={`${e._id}-${e.date}`} className="rounded px-1.5 py-0.5 text-[11px] leading-tight truncate" style={{ backgroundColor: cat.bg, color: cat.fg }} title={e.title_ta}>
+                      {e.time ? <span className="font-mono">{e.time} </span> : null}{e.title_ta}
+                    </div>
+                  );
+                })}
+                {extra > 0 && <div className="text-[11px] text-slate-500">+{extra} மேலும் / more</div>}
+                {c && c.masses.length > 0 && (
+                  <div className="text-[11px] text-slate-600">
+                    <span className="material-symbols-outlined align-middle" style={{ fontSize: 12 }}>church</span>{" "}
+                    {c.masses.length} திருப்பலி / Mass · {c.masses.reduce((n, m) => n + m.booked_names, 0)} பெயர்கள் / names
+                  </div>
+                )}
+                {c && c.gatherings.length > 0 && (
+                  <div className="text-[11px]" style={{ color: "#0D5C63" }}>
+                    <span className="material-symbols-outlined align-middle" style={{ fontSize: 12 }}>groups</span>{" "}
+                    {c.gatherings.length} அன்பியம் / Anbiyam
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -59,6 +59,7 @@ export const P = {
     configure: 'mass_intention.configure',
     bookOwn: 'mass_intention.book.own',
   },
+  calendar: { read: 'calendar.read', manage: 'calendar.manage', readOwn: 'calendar.read.own' },
   comms: {
     announcement: 'announcement.manage',
     event: 'event.manage',

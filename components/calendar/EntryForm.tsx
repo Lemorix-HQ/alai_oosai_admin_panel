@@ -1,0 +1,141 @@
+"use client";
+
+import { useState } from "react";
+import SlideOver from "@/components/ui/SlideOver";
+import { DateInput, Select, TamilTextArea, TamilTextInput, TextArea, TextInput } from "@/components/ui/Field";
+import { useSubstations } from "@/hooks/useStructure";
+import { useCreateCalendarEntry, useUpdateCalendarEntry } from "@/hooks/useParishCalendar";
+import type { CalendarEntry } from "@/src/types/calendar";
+import { BField, FormButtons, FormError, NOT_TAMIL, TAMIL_RE, TIME_RE, optEdit } from "@/components/liturgy/shared";
+import BannsFields, { EMPTY_BANNS, validateBanns, type BannsValues } from "./BannsFields";
+import { CATEGORIES } from "./categories";
+
+/** Create or edit one calendar entry. `entry` null means create on `defaultDate`. */
+export default function EntryForm({
+  entry, defaultDate, onClose,
+}: { entry: CalendarEntry | null; defaultDate: string; onClose: () => void }) {
+  return <Inner key={entry?._id ?? `new-${defaultDate}`} entry={entry} defaultDate={defaultDate} onClose={onClose} />;
+}
+
+function Inner({ entry, defaultDate, onClose }: { entry: CalendarEntry | null; defaultDate: string; onClose: () => void }) {
+  const create = useCreateCalendarEntry();
+  const update = useUpdateCalendarEntry();
+  const { data: subRes } = useSubstations();
+  const substations = (subRes?.data ?? []).filter((s) => s.status === "active");
+  const editing = !!entry;
+  const isBannsRow = entry?.category === "banns";
+
+  const [category, setCategory] = useState<string>(entry?.category ?? "general");
+  // A banns row sits on its reading Sunday; the form edits the wedding day, which the server keeps in banns.wedding_date.
+  const [date, setDate] = useState(isBannsRow ? entry?.banns?.wedding_date ?? "" : entry?.date ?? defaultDate);
+  const [endDate, setEndDate] = useState(entry?.end_date ?? "");
+  const [time, setTime] = useState(entry?.time ?? "");
+  const [place, setPlace] = useState(entry?.substation_id ?? "");
+  const [titleTa, setTitleTa] = useState(entry?.title_ta ?? "");
+  const [titleEn, setTitleEn] = useState(entry?.title_en ?? "");
+  const [detailsTa, setDetailsTa] = useState(entry?.details_ta ?? "");
+  const [detailsEn, setDetailsEn] = useState(entry?.details_en ?? "");
+  const [announce, setAnnounce] = useState(entry?.announce_on_sunday ?? true);
+  const [showInApp, setShowInApp] = useState(entry?.show_in_app ?? true);
+  const [banns, setBanns] = useState<BannsValues>(() => {
+    const b = entry?.banns;
+    return b ? {
+      groom_name_ta: b.groom_name_ta ?? "", groom_parents_ta: b.groom_parents_ta ?? "", groom_parish_ta: b.groom_parish_ta ?? "",
+      bride_name_ta: b.bride_name_ta ?? "", bride_parents_ta: b.bride_parents_ta ?? "", bride_parish_ta: b.bride_parish_ta ?? "",
+    } : EMPTY_BANNS;
+  });
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [error, setError] = useState<string | null>(null);
+  const busy = create.isPending || update.isPending;
+  const isBanns = category === "banns";
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    const errs: Record<string, string> = {};
+    if (!date) errs.date = "தேதி தேவை / Date is required";
+    if (endDate && date && endDate < date) errs.end_date = "முடிவு தேதி முன்னதாக உள்ளது / End is before start";
+    if (time.trim() && !TIME_RE.test(time.trim())) errs.time = "24 மணி HH:mm / 24-hour HH:mm";
+    if (!TAMIL_RE.test(titleTa)) errs.title_ta = NOT_TAMIL;
+    if (isBanns) Object.assign(errs, validateBanns(banns));
+    setErrors(errs);
+    if (Object.keys(errs).length) return;
+    setError(null);
+
+    const payload = {
+      date,
+      end_date: isBanns ? null : endDate || (editing ? null : undefined),
+      time: optEdit(time, editing),
+      substation_id: place || (editing ? null : undefined),
+      category,
+      title_ta: titleTa.trim(),
+      title_en: optEdit(titleEn, editing),
+      details_ta: optEdit(detailsTa, editing),
+      details_en: optEdit(detailsEn, editing),
+      announce_on_sunday: announce,
+      show_in_app: showInApp,
+      ...(isBanns ? { banns: { ...banns, wedding_date: date } } : {}),
+    };
+    const res = entry ? await update.mutateAsync({ id: entry._id, payload }) : await create.mutateAsync(payload);
+    if (res.success) onClose();
+    else setError(res.message || "சேமிக்க இயலவில்லை / Could not save");
+  }
+
+  const check = (label: React.ReactNode, on: boolean, set: (v: boolean) => void) => (
+    <label className="flex items-center gap-2 text-sm">
+      <input type="checkbox" checked={on} onChange={(e) => set(e.target.checked)} />
+      <span>{label}</span>
+    </label>
+  );
+
+  return (
+    <SlideOver open title={entry ? "பதிவு திருத்து / Edit entry" : "புதிய பதிவு / New entry"} onClose={onClose}>
+      <form onSubmit={submit} className="space-y-4">
+        <BField ta="வகை" en="Category" required>
+          <Select value={category} onChange={(e) => setCategory(e.target.value)} disabled={editing && isBannsRow}>
+            {CATEGORIES.map((c) => <option key={c.key} value={c.key}>{c.ta} / {c.en}</option>)}
+          </Select>
+        </BField>
+        <div className="grid grid-cols-2 gap-3">
+          <BField ta={isBanns ? "திருமண நாள்" : "தேதி"} en={isBanns ? "Wedding date" : "Date"} required error={errors.date}>
+            <DateInput value={date} onValueChange={setDate} />
+          </BField>
+          {!isBanns && (
+            <BField ta="முடிவு தேதி" en="End date (several days)" error={errors.end_date}>
+              <DateInput value={endDate} onValueChange={setEndDate} />
+            </BField>
+          )}
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <BField ta="நேரம்" en="Time (24-hour)" error={errors.time}>
+            <TextInput value={time} onChange={(e) => setTime(e.target.value)} placeholder="18:30" maxLength={5} inputMode="numeric" />
+          </BField>
+          <BField ta="இடம்" en="Place">
+            <Select value={place} onChange={(e) => setPlace(e.target.value)}>
+              <option value="">பங்குக் கோயில் / Main church</option>
+              {substations.map((s) => <option key={s._id} value={s._id}>{s.name_ta || s.name}</option>)}
+            </Select>
+          </BField>
+        </div>
+        <BField ta="தலைப்பு" en="Title in Tamil" required lang="tamil" error={errors.title_ta}>
+          <TamilTextInput value={titleTa} onChange={(e) => setTitleTa(e.target.value)} />
+        </BField>
+        <BField ta="ஆங்கிலத் தலைப்பு" en="Title in English" lang="english">
+          <TextInput value={titleEn} onChange={(e) => setTitleEn(e.target.value)} />
+        </BField>
+        <BField ta="விவரம்" en="Details in Tamil" lang="tamil">
+          <TamilTextArea rows={3} value={detailsTa} onChange={(e) => setDetailsTa(e.target.value)} />
+        </BField>
+        <BField ta="ஆங்கில விவரம்" en="Details in English" lang="english">
+          <TextArea rows={2} value={detailsEn} onChange={(e) => setDetailsEn(e.target.value)} />
+        </BField>
+        {isBanns && <BannsFields values={banns} errors={errors} wedding={date} onChange={setBanns} />}
+        <div className="space-y-2">
+          {check(<>ஞாயிறு அறிவிப்பில் <span className="text-[11px] text-slate-500">/ Announce on Sunday</span></>, announce, setAnnounce)}
+          {check(<>செயலியில் காட்டு <span className="text-[11px] text-slate-500">/ Show in app</span></>, showInApp, setShowInApp)}
+        </div>
+        <FormError message={error} />
+        <FormButtons busy={busy} onClose={onClose} />
+      </form>
+    </SlideOver>
+  );
+}
