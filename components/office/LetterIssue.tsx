@@ -26,7 +26,8 @@ function IssuedLetter({ r, canonical }: { r: RequestStaffView; canonical: boolea
   const l = q.data?.data?.letter;
   const certId = r.details.certificate_issue_id as string;
   const number = (r.details as Record<string, unknown>).certificate_number as string | undefined;
-  const canRevoke = canonical ? can(P.letter.canonicalIssue) : can(P.service.approve);
+  // Revoking a canonical letter needs both: the priest's letter permission and the approver's.
+  const canRevoke = canonical ? can(P.letter.canonicalIssue) && can(P.service.approve) : can(P.service.approve);
   return (
     <div className="space-y-3 text-sm">
       <p>எண் / Number: <b>{number ?? l?.number}</b></p>

@@ -8,7 +8,7 @@ import { FormError } from "@/components/liturgy/shared";
 import NoAccess from "@/components/office/NoAccess";
 import LetterWarnings from "@/components/office/LetterWarnings";
 import { DOC_PRINT_CSS, DocFooter, Letterhead } from "@/components/office/PrintDoc";
-import { useLetterPrint } from "@/hooks/useOffice";
+import { useLetterPrint, useServiceRequest } from "@/hooks/useOffice";
 import { useSession } from "@/src/session/SessionProvider";
 import { P } from "@/src/session/permissions";
 
@@ -20,6 +20,9 @@ export default function LetterPrintPage() {
   const { can } = useSession();
   const allowed = can(P.service.manage);
   const { data: res, isLoading } = useLetterPrint(id, allowed);
+  const { data: reqRes } = useServiceRequest(id, allowed);
+  const reqStatus = reqRes?.data?.status;
+  const closed = reqStatus === "cancelled" || reqStatus === "rejected";
   const title = "கடிதம் அச்சு / Letter print";
   if (!allowed) return <NoAccess title={title} />;
   const c = res?.data;
@@ -30,7 +33,7 @@ export default function LetterPrintPage() {
     <PageShell
       title={title}
       breadcrumb={[{ href: "/office", label: "கோரிக்கைகள் / Queue" }, { href: `/office/${id}/letter`, label: "கடிதம் / Letter" }, { label: "அச்சு / Print" }]}
-      action={l && !l.revoked ? (
+      action={l && !l.revoked && !closed ? (
         <button type="button" aria-label="அச்சிடு / Print" onClick={() => window.print()} className="no-print px-5 py-2.5 rounded-lg text-sm font-bold" style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}>
           <Bi ta="அச்சிடு" en="Print" />
         </button>
@@ -43,6 +46,12 @@ export default function LetterPrintPage() {
         <div className="no-print rounded-lg p-3 mb-4 text-sm" style={{ backgroundColor: "#fee2e2", color: "#991b1b" }}>
           <b><Bi ta="இந்தக் கடிதம் ரத்து செய்யப்பட்டது; அச்சிட வேண்டாம்" en="This letter is revoked; do not print it" /></b>
           {l.revoked_reason && <p>{l.revoked_reason}</p>}
+          <Link href={`/office/${id}/letter`} className="underline">பக்கத்துக்குத் திரும்பு / Back</Link>
+        </div>
+      )}
+      {l && closed && !l.revoked && (
+        <div className="no-print rounded-lg p-3 mb-4 text-sm" style={{ backgroundColor: "#fee2e2", color: "#991b1b" }}>
+          <b><Bi ta={reqStatus === "cancelled" ? "இந்தக் கோரிக்கை ரத்து செய்யப்பட்டது; அச்சிட வேண்டாம்" : "இந்தக் கோரிக்கை நிராகரிக்கப்பட்டது; அச்சிட வேண்டாம்"} en={reqStatus === "cancelled" ? "This request was cancelled; do not print it" : "This request was rejected; do not print it"} /></b>
           <Link href={`/office/${id}/letter`} className="underline">பக்கத்துக்குத் திரும்பு / Back</Link>
         </div>
       )}

@@ -86,6 +86,9 @@ export default function OfficeCounterPage() {
     if (!requester.trim() || !TAMIL_RE.test(requester)) return setError(`கோரியவர் பெயர்: ${NOT_TAMIL}`);
     if (!PHONE.test(phone.trim())) return setError("தொலைபேசி எண் சரியில்லை / Enter a valid phone number");
     if (paidHere && !receipt.trim()) return setError("ரசீது எண் தேவை / Receipt number is required");
+    // Only a certificate can be a walk-in: a letter speaks for a household member and a meeting
+    // is on a family's file, so both need a family; a letter also needs the member it is about.
+    if (kind !== "certificate" && !familyId) return setError("இதற்குக் குடும்பம் தேவை — முதலில் குடும்பத்தைத் தேர்ந்தெடுக்கவும் / This needs a family — choose the family first");
 
     let details: CounterRequestPayload["details"];
     if (kind === "certificate") {
@@ -101,7 +104,8 @@ export default function OfficeCounterPage() {
       }
     } else if (kind === "letter") {
       if (letterType === "recommendation" && !note.trim()) return setError("பரிந்துரைக்கு குறிப்பு தேவை / A recommendation needs a note");
-      details = { letter_type: letterType as never, ...(memberId ? { subject_member_id: memberId } : {}), ...(note.trim() ? { purpose_note: note.trim() } : {}) };
+      if (!memberId) return setError("உறுப்பினரைத் தேர்ந்தெடுக்கவும் / Choose the member");
+      details = { letter_type: letterType as never, subject_member_id: memberId, ...(note.trim() ? { purpose_note: note.trim() } : {}) };
     } else {
       const picked = dates.filter(Boolean);
       details = { topic: "free_status", ...(picked.length ? { preferred_dates: picked } : {}), ...(note.trim() ? { note: note.trim() } : {}) };
@@ -119,14 +123,14 @@ export default function OfficeCounterPage() {
 
   if (done) {
     return (
+      // The slip's print CSS hides every child of the shell except `.slip`, so the slip must be a
+      // direct child of PageShell — wrapped in a div, it was hidden with its wrapper and printed blank.
       <PageShell title={title}>
-        <div className="space-y-4">
-          <p className="no-print text-sm font-semibold" style={{ color: "#065f46" }}>கோரிக்கை பதிவாயிற்று / Request recorded</p>
-          <AckSlip request={done} parishName={parish ? (parish.name_ta || parish.name) : null} />
-          <div className="no-print flex gap-2">
-            <button type="button" onClick={() => window.print()} className={btn} style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}><Bi ta="அச்சிடு" en="Print" /></button>
-            <button type="button" onClick={reset} className={`${btn} border bg-white`} style={{ borderColor: "#dce3e9" }}><Bi ta="புதிய கோரிக்கை" en="New request" /></button>
-          </div>
+        <p className="no-print mb-4 text-sm font-semibold" style={{ color: "#065f46" }}>கோரிக்கை பதிவாயிற்று / Request recorded</p>
+        <AckSlip request={done} parishName={parish ? (parish.name_ta || parish.name) : null} />
+        <div className="no-print mt-4 flex gap-2">
+          <button type="button" onClick={() => window.print()} className={btn} style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}><Bi ta="அச்சிடு" en="Print" /></button>
+          <button type="button" onClick={reset} className={`${btn} border bg-white`} style={{ borderColor: "#dce3e9" }}><Bi ta="புதிய கோரிக்கை" en="New request" /></button>
         </div>
       </PageShell>
     );
@@ -155,7 +159,7 @@ export default function OfficeCounterPage() {
                   {found && (found.data?.rows ?? []).length === 0 && <li className="px-3 py-2 text-slate-500">கிடைக்கவில்லை / No match</li>}
                 </ul>
               )}
-              <p className="text-xs text-slate-500">குடும்பம் இல்லாமல் பதிந்தால் நேரில் வந்தவராகக் கருதப்படும் / Without a family this is a walk-in.</p>
+              <p className="text-xs text-slate-500">குடும்பம் இல்லாமல் சான்றிதழ் மட்டுமே பதிய முடியும் / Without a family only a certificate can be recorded (a walk-in).</p>
             </>
           )}
         </section>
@@ -205,8 +209,10 @@ export default function OfficeCounterPage() {
         {kind === "letter" && (
           <section className="space-y-4">
             <BField ta="கடிதம்" en="Letter" required><Select value={letterType} onChange={(e) => setLetterType(e.target.value)}>{Object.entries(LETTER_TYPE).map(([k, v]) => <option key={k} value={k}>{v.ta} / {v.en}</option>)}</Select></BField>
-            {!walkIn && (
-              <BField ta="உறுப்பினர்" en="Member"><Select value={memberId} onChange={(e) => setMemberId(e.target.value)}><option value="">—</option>{members.map((m) => <option key={m._id} value={m._id}>{m.name_ta || m.name}</option>)}</Select></BField>
+            {walkIn ? (
+              <p className="text-xs font-semibold" style={{ color: "#b45309" }}><Bi ta="கடிதத்திற்குக் குடும்பமும் உறுப்பினரும் தேவை" en="A letter needs a family and a member" /></p>
+            ) : (
+              <BField ta="உறுப்பினர்" en="Member" required><Select value={memberId} onChange={(e) => setMemberId(e.target.value)}><option value="">—</option>{members.map((m) => <option key={m._id} value={m._id}>{m.name_ta || m.name}</option>)}</Select></BField>
             )}
             <BField ta="குறிப்பு" en="Note" required={letterType === "recommendation"}><TextArea rows={3} value={note} onChange={(e) => setNote(e.target.value)} /></BField>
           </section>
@@ -215,6 +221,7 @@ export default function OfficeCounterPage() {
         {kind === "meeting" && (
           <section className="space-y-4">
             <p className="text-sm"><Bi ta="தலைப்பு: திருமண சுதந்திரச் சான்று" en="Topic: free status" /></p>
+            {walkIn && <p className="text-xs font-semibold" style={{ color: "#b45309" }}><Bi ta="சந்திப்புக்குக் குடும்பம் தேவை" en="A meeting needs a family" /></p>}
             <div className="space-y-2">
               <div className="text-xs font-bold text-slate-500"><Bi ta="விருப்பத் தேதிகள் (3 வரை)" en="Preferred dates (up to 3)" /></div>
               <div className="flex flex-wrap gap-2">

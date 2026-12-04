@@ -7,7 +7,7 @@ import { TextInput } from "@/components/ui/Field";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { useMarkRequestPaid, useRefundDone, useResetPayment } from "@/hooks/useOffice";
 import { formatDateTime, formatPaise } from "@/lib/utils";
-import { FEE_STATUS } from "./labels";
+import { FEE_STATUS, PAYMENT_STATUS } from "./labels";
 import type { RequestReaderView, RequestStaffView } from "@/types/office";
 
 const btn = "px-4 py-2.5 rounded-lg text-sm font-bold disabled:opacity-50";
@@ -47,7 +47,7 @@ export default function PaymentPanel({ request, canManage }: { request: RequestS
         {fee.paid_at && <span className="text-slate-500">{formatDateTime(fee.paid_at)}</span>}
       </div>
       {staff?.fee.waiver?.reason_ta && <p className="text-slate-600">விலக்கு காரணம் / Waiver reason: {staff.fee.waiver.reason_ta}</p>}
-      {pay && <p className="text-xs text-slate-500">இணையவழி நிலை / Online payment: {pay.status}{pay.failure_reason ? ` — ${pay.failure_reason}` : ""}</p>}
+      {pay && <p className="text-xs text-slate-500">இணையவழி நிலை / Online payment: {PAYMENT_STATUS[pay.status] ? `${PAYMENT_STATUS[pay.status].ta} / ${PAYMENT_STATUS[pay.status].en}` : pay.status}{pay.failure_reason ? ` — ${pay.failure_reason}` : ""}</p>}
 
       {staff?.refund_due && (
         <div className="rounded-lg p-3 space-y-2" style={{ backgroundColor: "#fee2e2", color: "#991b1b" }}>

@@ -10,6 +10,7 @@ import type {
   LetterPrint,
   LetterType,
   OfficeRequest,
+  RegisterEntryDetail,
   RegisterEntryRow,
   RegisterSearch,
   RegisterType,
@@ -141,6 +142,9 @@ export interface CreateRegisterEntryPayload {
   groom_parish?: string;
   bride_parish?: string;
   witnesses?: string[];
+  date_of_death?: string;
+  burial_date?: string;
+  burial_place?: string;
   [key: string]: unknown;
 }
 
@@ -234,13 +238,22 @@ export async function getLetterPrintAction(id: string) {
 export async function searchRegistersAction(q: RegisterSearchQuery) {
   return getRequest<Record<string, string>, RegisterSearch>('/registers/search', clean(q));
 }
+/** One entry by id (`register.read`), with its corrections applied. */
+export async function getRegisterEntryAction(id: string) {
+  return getRequest<undefined, RegisterEntryDetail>(`/registers/entries/${encodeURIComponent(id)}`);
+}
 export async function createRegisterEntryAction(payload: CreateRegisterEntryPayload) {
   return postRequest<CreateRegisterEntryPayload, RegisterEntryRow>('/registers/entries', payload);
 }
 
 // ---- public verification -------------------------------------------------------------------
 
-/** The public route needs no session; it is called with auth 'none'. */
+/**
+ * The public route needs no session; it is called with auth 'none'. The API throttles it per client
+ * IP, so the visitor's address is forwarded — otherwise every check arrives from the panel's server.
+ */
 export async function verifyCertificateAction(code: string) {
-  return getRequest<undefined, VerifyResult>(`/public/certificates/verify/${encodeURIComponent(code.trim())}`, undefined, undefined, 'none');
+  return getRequest<undefined, VerifyResult>(
+    `/public/certificates/verify/${encodeURIComponent(code.trim())}`, undefined, undefined, 'none', { forwardClientIp: true },
+  );
 }

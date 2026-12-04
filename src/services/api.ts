@@ -1,6 +1,6 @@
 'use server';
 import { AUTH_COOKIE, SITTING_COOKIE } from '@/src/session/cookie';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 
 /**
  * Where the API lives, as seen from THIS PROCESS.
@@ -44,12 +44,29 @@ const COOKIE_FOR: Record<Exclude<AuthMode, 'none'>, string> = {
   sitting: SITTING_COOKIE,
 };
 
+/**
+ * The browser's address as this server saw it. Every call here leaves from the panel's server, so
+ * the API sees the panel's IP for every visitor; a public route the API rate-limits per client
+ * (certificate verification) would otherwise throttle the whole world as one caller.
+ */
+async function clientIp(): Promise<string | undefined> {
+  const h = await headers();
+  const first = h.get('x-forwarded-for')?.split(',')[0]?.trim();
+  return first || h.get('x-real-ip')?.trim() || undefined;
+}
+
+export interface RequestOptions {
+  /** Send the visitor's IP on as `x-forwarded-for`. For public, per-client rate-limited routes. */
+  forwardClientIp?: boolean;
+}
+
 async function request<TPayload, TResponse>(
   endpoint: string,
   method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
   data?: TPayload,
   tags?: string[],
-  auth: AuthMode = 'session'
+  auth: AuthMode = 'session',
+  options?: RequestOptions
 ): Promise<ApiResponse<TResponse>> {
   const cookieStore = await cookies();
   const token = auth === 'none' ? undefined : cookieStore.get(COOKIE_FOR[auth])?.value;
@@ -57,6 +74,10 @@ async function request<TPayload, TResponse>(
   const isFormData = data instanceof FormData;
   const reqHeaders: Record<string, string> = {};
   if (token) reqHeaders['Authorization'] = `Bearer ${token}`;
+  if (options?.forwardClientIp) {
+    const ip = await clientIp();
+    if (ip) reqHeaders['x-forwarded-for'] = ip;
+  }
   if (!isFormData) reqHeaders['Content-Type'] = 'application/json';
 
   const url =
@@ -112,9 +133,10 @@ export async function getRequest<P, R>(
   endpoint: string,
   params?: P,
   tags?: string[],
-  auth?: AuthMode
+  auth?: AuthMode,
+  options?: RequestOptions
 ): Promise<ApiResponse<R>> {
-  return request<P, R>(endpoint, 'GET', params, tags, auth);
+  return request<P, R>(endpoint, 'GET', params, tags, auth, options);
 }
 
 export async function postRequest<P, R>(

@@ -8,17 +8,21 @@ import Bi from "@/components/liturgy/Bi";
 import { BField, FormError } from "@/components/liturgy/shared";
 import { Select } from "@/components/ui/Field";
 import NoAccess from "@/components/office/NoAccess";
-import { FEE_STATUS, KIND_LABEL, OfficeStatusPill, STATUSES, STATUS_EN, requestNo, statusTa } from "@/components/office/labels";
+import { CERT_TYPE, FEE_STATUS, KIND_LABEL, LETTER_TYPE, OfficeStatusPill, STATUSES, STATUS_EN, requestNo, statusTa } from "@/components/office/labels";
 import { useServiceRequests } from "@/hooks/useOffice";
 import { useSession } from "@/src/session/SessionProvider";
 import { P } from "@/src/session/permissions";
 import { formatDate, formatPaise } from "@/lib/utils";
 import { requestIdOf, isStaffView, type OfficeRequest, type ServiceKind } from "@/types/office";
 
-/** One line saying who or what a request is about, without opening it. */
-function subjectOf(r: OfficeRequest): string {
+/** One line saying who or what a request is about, without opening it: a typed name, else the document asked for. */
+function subjectOf(r: OfficeRequest): React.ReactNode {
   const d = r.details as Record<string, unknown> & { subject?: { name_ta?: string }; certificate_type?: string; letter_type?: string; topic?: string };
   if (d.subject?.name_ta) return d.subject.name_ta;
+  const label = d.certificate_type ? CERT_TYPE[d.certificate_type]
+    : d.letter_type ? LETTER_TYPE[d.letter_type]
+    : d.topic === "free_status" ? { ta: "திருமண சுதந்திரச் சான்று", en: "Free status" } : null;
+  if (label) return <Bi ta={label.ta} en={label.en} />;
   return d.certificate_type || d.letter_type || d.topic || "";
 }
 
@@ -57,7 +61,7 @@ export default function OfficeQueuePage() {
         <BField ta="நிலை" en="Status">
           <Select value={status} onChange={(e) => change(() => setStatus(e.target.value))}>
             <option value="">அனைத்தும் / All</option>
-            {STATUSES.map((s) => <option key={s} value={s}>{STATUS_EN[s]}</option>)}
+            {STATUSES.map((s) => <option key={s} value={s}>{statusTa({ status: s })} / {STATUS_EN[s]}</option>)}
           </Select>
         </BField>
         <label className="flex items-center gap-2 text-sm pb-2">

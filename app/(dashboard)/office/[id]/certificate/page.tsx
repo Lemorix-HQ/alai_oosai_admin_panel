@@ -10,10 +10,10 @@ import NoAccess from "@/components/office/NoAccess";
 import RegisterSearch from "@/components/office/RegisterSearch";
 import { RevokeControl, issueAmber, issueBtn, useWaiver } from "@/components/office/IssueControls";
 import { CERT_TYPE, OfficeStatusPill, PURPOSE, REGISTER_OF, requestNo } from "@/components/office/labels";
-import { useCertificatePrint, useIssueCertificate, useLinkRegisterEntry, useServiceRequest, useUpdateServiceRequest } from "@/hooks/useOffice";
+import { useCertificatePrint, useIssueCertificate, useRegisterEntry, useLinkRegisterEntry, useServiceRequest, useUpdateServiceRequest } from "@/hooks/useOffice";
 import { useSession } from "@/src/session/SessionProvider";
 import { P } from "@/src/session/permissions";
-import { formatDate } from "@/lib/utils";
+import { formatDate, formatIfDate } from "@/lib/utils";
 import { isStaffView, requestIdOf, type RequestStaffView } from "@/types/office";
 
 const SELF_APPROVE = "நீங்கள் எழுப்பிய கோரிக்கையை நீங்களே அங்கீகரிக்க முடியாது / You can't approve a request you raised";
@@ -24,6 +24,38 @@ function Card({ ta, en, children }: { ta: string; en: string; children: React.Re
       <h2 className="font-bold" style={{ color: "#0D5C63" }}><Bi ta={ta} en={en} /></h2>
       {children}
     </section>
+  );
+}
+
+/** The linked entry as the register holds it, so the office can see it is the right person before approving. */
+function LinkedEntry({ entryId }: { entryId: string }) {
+  const { can } = useSession();
+  const readable = can(P.register.read);
+  const q = useRegisterEntry(entryId, readable);
+  if (!readable) return <p className="text-xs text-slate-500">பதிவைப் பார்க்க அனுமதி இல்லை / You may not read the register</p>;
+  if (q.isLoading) return <p className="text-xs text-slate-500">ஏற்றுகிறது… / Loading…</p>;
+  if (q.data && !q.data.success) return <FormError message={q.data.message} />;
+  const e = q.data?.data?.entry;
+  if (!e) return null;
+  const name = e.register_type === "marriage"
+    ? [e.groom_name, e.bride_name].filter(Boolean).join(" / ")
+    : [e.person_name_ta, e.person_name].filter(Boolean).join(" / ");
+  const rows: [string, string, React.ReactNode][] = [
+    ["பெயர்", "Name", name || "—"],
+    ...(e.register_type !== "marriage" ? [["பெற்றோர்", "Parents", [e.father_name && `தந்தை / Father: ${e.father_name}`, e.mother_name && `தாய் / Mother: ${e.mother_name}`].filter(Boolean).join(" · ") || "—"] as [string, string, React.ReactNode]] : []),
+    ["தேதி", "Date", formatIfDate(e.event_date)],
+    ["இடம்", "Place", e.place || "—"],
+    ["தொகுதி-பக்கம்-எண்", "Vol-Page-No", [e.register_volume, e.register_page, e.entry_number].map((x) => x ?? "—").join(" · ")],
+  ];
+  const corrections = q.data?.data?.corrections ?? [];
+  return (
+    <dl className="grid grid-cols-[8rem_1fr] gap-x-3 gap-y-1 text-sm rounded-lg p-3" style={{ backgroundColor: "#f7f9fc" }}>
+      {rows.map(([ta, en, v]) => (
+        <div key={en} className="contents"><dt className="text-slate-500"><Bi ta={ta} en={en} /></dt><dd className="break-words">{v}</dd></div>
+      ))}
+      {e.authority !== "parish_register" && <div className="col-span-2 text-[11px] text-amber-700">{String(e.authority)}</div>}
+      {corrections.length > 0 && <div className="col-span-2 text-[11px] text-slate-500">திருத்தங்கள் / Corrections: {corrections.length} (மேலே சேர்க்கப்பட்டுள்ளன / already applied above)</div>}
+    </dl>
   );
 }
 
@@ -96,6 +128,7 @@ function CertificateWork({ r }: { r: RequestStaffView }) {
           {entryId && !relinking ? (
             <div className="space-y-2 text-sm">
               <p style={{ color: "#166534" }}><Bi ta="பதிவு இணைக்கப்பட்டது" en="An entry is linked" /> <span className="text-slate-500">· …{String(entryId).slice(-6)}</span></p>
+              <LinkedEntry entryId={String(entryId)} />
               {canLinkNow && <button type="button" className="text-sm underline" style={{ color: "#0D5C63" }} onClick={() => setRelinking(true)}><Bi ta="வேறு பதிவை இணை" en="Link a different entry" /></button>}
             </div>
           ) : canLinkNow ? (

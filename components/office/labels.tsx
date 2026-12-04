@@ -89,3 +89,11 @@ export const REGISTER_LABEL: Record<RegisterType, { ta: string; en: string }> = 
   marriage: { ta: "திருமணம்", en: "Marriage" },
   death: { ta: "இறப்பு", en: "Death" },
 };
+
+/** The online order's own state (`payment.status`), as the server stores it. */
+export const PAYMENT_STATUS: Record<string, { ta: string; en: string }> = {
+  pending: { ta: "நிலுவையில்", en: "Pending" },
+  paid: { ta: "செலுத்தப்பட்டது", en: "Paid" },
+  failed: { ta: "தோல்வி", en: "Failed" },
+  cancelled: { ta: "ரத்து", en: "Cancelled" },
+};

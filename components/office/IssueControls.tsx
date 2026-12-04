@@ -28,7 +28,7 @@ export function useWaiver(request: RequestStaffView) {
       </label>
       {waive && (
         <BField ta="தள்ளுபடிக்கான காரணம் (தமிழ்)" en="Waiver reason (Tamil)" required lang="tamil" error={reason && !TAMIL_RE.test(reason) ? NOT_TAMIL : null}>
-          <TamilTextInput value={reason} onChange={(e) => setReason(e.target.value)} />
+          <TamilTextInput maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} />
         </BField>
       )}
     </div>
@@ -47,7 +47,7 @@ export function RevokeControl({ certificateId, onlyPriest, allowed, onDone }: { 
   return (
     <div className="space-y-2">
       <BField ta="ரத்துக்கான காரணம் (தமிழ்)" en="Reason (Tamil)" required lang="tamil" error={reason && !TAMIL_RE.test(reason) ? NOT_TAMIL : null}>
-        <TamilTextInput value={reason} disabled={!allowed} onChange={(e) => setReason(e.target.value)} />
+        <TamilTextInput maxLength={500} value={reason} disabled={!allowed} onChange={(e) => setReason(e.target.value)} />
       </BField>
       {why && <p className="text-xs" style={{ color: "#991b1b" }}>{why}</p>}
       <ConfirmDialog

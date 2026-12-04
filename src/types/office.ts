@@ -37,7 +37,8 @@ export interface RequestReaderView {
   public_note_ta: string | null;
   fee?: RequestFee;
   files: RequestFileInfo[];
-  timeline: { status: ServiceStatus; at: string }[];
+  /** Each entry carries the server's Tamil word for its own status. */
+  timeline: { status: ServiceStatus; status_ta?: string; at: string }[];
   createdAt: string;
   requester_name_ta: string | null;
   requester_phone: string | null;
@@ -80,7 +81,7 @@ export interface RequestStaffView {
   assigned_to?: string | null;
   approved_by?: string | null;
   approved_at?: string | null;
-  timeline: { status: ServiceStatus; at: string; by?: string; note?: string }[];
+  timeline: { status: ServiceStatus; status_ta?: string; at: string; by?: string; note?: string }[];
   createdAt: string;
   updatedAt?: string;
 }
@@ -147,6 +148,12 @@ export interface RegisterEntryRow {
   bride_name?: string;
   corrections?: RegisterCorrection[];
   [key: string]: unknown;
+}
+
+/** `GET /registers/entries/:id`: the entry as a certificate would print it, corrections applied. */
+export interface RegisterEntryDetail {
+  entry: RegisterEntryRow;
+  corrections: RegisterCorrection[];
 }
 
 export interface RegisterSearch {

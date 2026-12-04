@@ -8,6 +8,7 @@ import {
   createRegisterEntryAction,
   getCertificatePrintAction,
   getLetterPrintAction,
+  getRegisterEntryAction,
   getServiceRequestAction,
   issueCanonicalLetterAction,
   issueCertificateAction,
@@ -147,6 +148,13 @@ export function useRegisterSearch(q: RegisterSearchQuery, enabled = true) {
     queryKey: ['office-register-search', q],
     queryFn: () => searchRegistersAction(q),
     enabled: enabled && Boolean(q.name?.trim() || q.member_id),
+  });
+}
+export function useRegisterEntry(id: string | undefined, enabled = true) {
+  return useQuery({
+    queryKey: ['office-register-entry', id],
+    queryFn: () => getRegisterEntryAction(id as string),
+    enabled: enabled && Boolean(id),
   });
 }
 export function useCreateRegisterEntry() {

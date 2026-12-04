@@ -8,7 +8,7 @@ import { FormError } from "@/components/liturgy/shared";
 import NoAccess from "@/components/office/NoAccess";
 import { DOC_PRINT_CSS, DocFooter, Letterhead } from "@/components/office/PrintDoc";
 import { CERT_TYPE } from "@/components/office/labels";
-import { useCertificatePrint } from "@/hooks/useOffice";
+import { useCertificatePrint, useServiceRequest } from "@/hooks/useOffice";
 import { useSession } from "@/src/session/SessionProvider";
 import { P } from "@/src/session/permissions";
 import { formatDate, formatIfDate } from "@/lib/utils";
@@ -30,6 +30,29 @@ const BOOK: [key: string, ta: string, en: string][] = [
   ["register_volume", "தொகுதி", "Volume"], ["register_page", "பக்கம்", "Page"], ["entry_number", "பதிவு எண்", "Entry no."],
 ];
 
+/** Every field a correction can name, so the printed list reads in words rather than column names. */
+const FIELD_LABEL: Record<string, { ta: string; en: string }> = Object.fromEntries([
+  ...FIELDS, ...BOOK,
+  ["person_name", "பெயர் (ஆங்கிலம்)", "Name (English)"], ["person_name_ta", "பெயர் (தமிழ்)", "Name (Tamil)"],
+  ["groom_parish", "மணமகன் பங்கு", "Groom's parish"], ["bride_parish", "மணமகள் பங்கு", "Bride's parish"],
+  ["is_convert", "மனம்மாறியவர்", "Convert"], ["batch_year", "தொகுப்பு ஆண்டு", "Batch year"], ["cause_note", "குறிப்பு", "Note"],
+].map(([k, ta, en]) => [k, { ta, en }]));
+const fieldLabel = (f: string) => (FIELD_LABEL[f] ? `${FIELD_LABEL[f].ta} / ${FIELD_LABEL[f].en}` : f);
+
+/** What a marginal note records — the server sends the annotation's `type` as stored. */
+const NOTE_TYPE: Record<string, { ta: string; en: string }> = {
+  confirmation: { ta: "உறுதிப்பூசுதல்", en: "Confirmation" },
+  marriage: { ta: "திருமணம்", en: "Marriage" },
+  ordination: { ta: "குருப்பட்டம்", en: "Ordination" },
+  religious_profession: { ta: "துறவற வார்த்தைப்பாடு", en: "Religious profession" },
+  death: { ta: "இறப்பு", en: "Death" },
+  nullity: { ta: "திருமண செல்லாமை அறிவிப்பு", en: "Declaration of nullity" },
+};
+const noteType = (t: string) => (NOTE_TYPE[t] ? `${NOTE_TYPE[t].ta} / ${NOTE_TYPE[t].en}` : t);
+
+const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
+const same = (a: string | null, b: string | null) => (a ?? "").replace(/\s+/g, " ").toLowerCase() === (b ?? "").replace(/\s+/g, " ").toLowerCase();
+
 const show = (v: unknown) => (Array.isArray(v) ? v.map(String).join(", ") : formatIfDate(v));
 
 export default function CertificatePrintPage() {
@@ -37,19 +60,33 @@ export default function CertificatePrintPage() {
   const { can } = useSession();
   const allowed = can(P.service.manage);
   const { data: res, isLoading } = useCertificatePrint(id, allowed);
+  const { data: reqRes } = useServiceRequest(id, allowed);
+  const reqStatus = reqRes?.data?.status;
+  const closed = reqStatus === "cancelled" || reqStatus === "rejected";
   const title = "சான்றிதழ் அச்சு / Certificate print";
   if (!allowed) return <NoAccess title={title} />;
   const c = res?.data;
   const failed = res && !res.success;
   const kind = c ? CERT_TYPE[c.certificate.type === "communion" ? "first_communion" : c.certificate.type] : null;
   const entry = (c?.entry ?? {}) as Record<string, unknown>;
+  // The certificate is copied from the register, so the register's own name is the name it certifies.
+  // The census name is printed only when it differs, labelled as such.
+  const regTa = str(entry.person_name_ta);
+  const regEn = str(entry.person_name);
+  const censusTa = c?.subject ? str(c.subject.name_ta) : null;
+  const censusEn = c?.subject ? str(c.subject.name) : null;
+  const censusDiffers = Boolean((censusTa || censusEn) && (regTa || regEn)) && !(
+    (censusTa && (same(censusTa, regTa) || same(censusTa, regEn))) || (censusEn && (same(censusEn, regEn) || same(censusEn, regTa)))
+  );
+  const nameTa = regTa ?? (regEn ? null : censusTa);
+  const nameEn = regEn ?? (regTa ? null : censusEn);
   const present = (rows: typeof FIELDS) => rows.filter(([k]) => entry[k] !== undefined && entry[k] !== null && entry[k] !== "" && !(Array.isArray(entry[k]) && (entry[k] as unknown[]).length === 0));
 
   return (
     <PageShell
       title={title}
       breadcrumb={[{ href: "/office", label: "கோரிக்கைகள் / Queue" }, { href: `/office/${id}/certificate`, label: "சான்றிதழ் / Certificate" }, { label: "அச்சு / Print" }]}
-      action={c && !c.certificate.revoked ? (
+      action={c && !c.certificate.revoked && !closed ? (
         <button type="button" aria-label="அச்சிடு / Print" onClick={() => window.print()} className="no-print px-5 py-2.5 rounded-lg text-sm font-bold" style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}>
           <Bi ta="அச்சிடு" en="Print" />
         </button>
@@ -65,6 +102,12 @@ export default function CertificatePrintPage() {
           <Link href={`/office/${id}/certificate`} className="underline">பக்கத்துக்குத் திரும்பு / Back</Link>
         </div>
       )}
+      {c && closed && !c.certificate.revoked && (
+        <div className="no-print rounded-lg p-3 mb-4 text-sm" style={{ backgroundColor: "#fee2e2", color: "#991b1b" }}>
+          <b><Bi ta={reqStatus === "cancelled" ? "இந்தக் கோரிக்கை ரத்து செய்யப்பட்டது; அச்சிட வேண்டாம்" : "இந்தக் கோரிக்கை நிராகரிக்கப்பட்டது; அச்சிட வேண்டாம்"} en={reqStatus === "cancelled" ? "This request was cancelled; do not print it" : "This request was rejected; do not print it"} /></b>
+          <Link href={`/office/${id}/certificate`} className="underline">பக்கத்துக்குத் திரும்பு / Back</Link>
+        </div>
+      )}
       {c && c.legacy && <p className="no-print text-xs text-amber-700 mb-3">பதிவின் தற்போதைய நிலையிலிருந்து மீளமைக்கப்பட்டது / Rebuilt from the live entry (issued before snapshots)</p>}
       {c && !c.certificate.revoked && (
         <article className="sheet bg-white rounded-xl border p-8 max-w-3xl mx-auto" style={{ borderColor: "#e2e8f0" }}>
@@ -75,10 +118,15 @@ export default function CertificatePrintPage() {
             <p className="mt-1 text-sm">எண் / No.: <b>{c.certificate.number}</b></p>
           </div>
 
-          {c.subject && (c.subject.name_ta || c.subject.name) && (
+          {(nameTa || nameEn) && (
             <div className="text-center mb-4">
-              {c.subject.name_ta && <p className="text-lg font-bold">{c.subject.name_ta}</p>}
-              {c.subject.name && <p className="text-base">{c.subject.name}</p>}
+              {nameTa && <p className="text-lg font-bold">{nameTa}</p>}
+              {nameEn && <p className="text-base">{nameEn}</p>}
+              {censusDiffers && (
+                <p className="text-xs text-slate-600 mt-1">
+                  பங்குப் பதிவேட்டில் (குடும்பக் கணக்கெடுப்பு) உள்ள பெயர் / Name in the parish census: {[censusTa, censusEn].filter(Boolean).join(" / ")}
+                </p>
+              )}
             </div>
           )}
           <dl className="grid grid-cols-[11rem_1fr] gap-x-4 gap-y-1.5 text-sm">
@@ -96,7 +144,7 @@ export default function CertificatePrintPage() {
               <h3 className="font-bold text-sm border-b pb-1 mb-1" style={{ borderColor: "#cbd5e1" }}>ஓரக் குறிப்புகள் / Marginal notes</h3>
               <ul className="text-sm space-y-1">
                 {c.marginal_notes.map((n, i) => (
-                  <li key={i}>{[n.type, n.date && formatDate(n.date), n.place, n.detail].filter(Boolean).join(" — ")}</li>
+                  <li key={i}>{[noteType(n.type), n.date && formatDate(n.date), n.place, n.detail].filter(Boolean).join(" — ")}</li>
                 ))}
               </ul>
             </section>
@@ -109,7 +157,7 @@ export default function CertificatePrintPage() {
               <ul className="text-sm space-y-1">
                 {c.corrections.map((x, i) => (
                   <li key={i}>
-                    {x.field}: {x.old_value != null ? `${show(x.old_value)} → ` : ""}{show(x.new_value ?? "—")}
+                    {fieldLabel(x.field)}: {x.old_value != null ? `${show(x.old_value)} → ` : ""}{show(x.new_value ?? "—")}
                     {x.reason ? ` (${x.reason})` : ""}{x.corrected_at ? ` · ${formatDate(x.corrected_at)}` : ""}
                   </li>
                 ))}

@@ -243,8 +243,8 @@ export const PERMISSION_HELP: Record<string, PermissionHelp> = {
     description: "Take a request at the counter, record cash, change a request's status, link register entries, print documents and set the fees.",
   },
   "service_request.approve": {
-    title: "சான்றிதழ் / கடிதம் வழங்கு / Issue certificates and letters",
-    description: "Issue a certificate or an ordinary letter. Nobody may issue one for a request they raised themselves.",
+    title: "கோரிக்கை அங்கீகாரம், சான்றிதழ் / கடிதம் வழங்கு / Approve requests, issue and revoke documents",
+    description: "Approve a certificate or letter request, issue the certificate or ordinary letter, and revoke an issued one. Nobody may approve a request they raised themselves. Revoking a canonical letter also needs letter.canonical.issue.",
   },
   "service_request.raise.own": {
     title: "சொந்தக் கோரிக்கை / Raise own requests",

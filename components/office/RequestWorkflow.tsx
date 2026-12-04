@@ -4,6 +4,7 @@ import { useState } from "react";
 import Bi from "@/components/liturgy/Bi";
 import { BField, FormError, NOT_TAMIL, TAMIL_RE } from "@/components/liturgy/shared";
 import { Select, TamilTextArea, TextArea } from "@/components/ui/Field";
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { useCompleteMeeting, useUpdateServiceRequest } from "@/hooks/useOffice";
 import { useStaff } from "@/hooks/useAccess";
 import { useSession } from "@/src/session/SessionProvider";
@@ -14,6 +15,9 @@ import type { RequestStaffView, ServiceStatus } from "@/types/office";
 
 const SELF_APPROVE = "நீங்கள் எழுப்பிய கோரிக்கையை நீங்களே அங்கீகரிக்க முடியாது / You can't approve a request you raised";
 const btn = "px-4 py-2.5 rounded-lg text-sm font-bold disabled:opacity-50";
+const PRINTED_WARNING = "அச்சிட்ட ஆவணம் இனி சரிபார்ப்பில் செல்லாது / The printed document will stop verifying.";
+/** The statuses the server's complete-meeting accepts (its OPEN_STATUSES). */
+const MEETING_OPEN: ServiceStatus[] = ["submitted", "in_review", "approved", "ready"];
 
 /**
  * Status moves, the Tamil note a refusal needs, staff notes and assignment. Every refusal the server
@@ -32,8 +36,21 @@ export default function RequestWorkflow({ request }: { request: RequestStaffView
 
   const id = request._id;
   const selfRaised = Boolean(user?.id && request.raised_by_user_id && String(request.raised_by_user_id) === user.id);
-  // A certificate or letter becomes ready by being issued (its own page), never by hand.
-  const moves = NEXT_STATUS[request.status].filter((s) => !(s === "ready" && request.kind !== "meeting"));
+  // A certificate or letter becomes ready by being issued (its own page), never by hand. A meeting
+  // never goes ready or completed by hand either: only the priest's "Meeting held" finishes one.
+  const moves = NEXT_STATUS[request.status].filter((s) => {
+    if (request.kind === "meeting") return s !== "ready" && s !== "completed";
+    return s !== "ready";
+  });
+  const canHoldMeeting = request.kind === "meeting" && can(P.letter.canonicalIssue) && MEETING_OPEN.includes(request.status);
+  // Cancelling or completing after a document was printed takes that document out of verification.
+  const printed = typeof request.details.certificate_issue_id === "string" && Boolean(request.details.certificate_issue_id);
+  const confirmMessage = (to: ServiceStatus) =>
+    [
+      to === "cancelled" ? "இந்தக் கோரிக்கை ரத்து செய்யப்படும் / This request will be cancelled." : "இந்தக் கோரிக்கை நிறைவு செய்யப்படும் / This request will be marked completed.",
+      "இதைத் திரும்பப் பெற முடியாது / This cannot be undone.",
+      printed ? PRINTED_WARNING : "",
+    ].filter(Boolean).join(" ");
 
   async function send(payload: Parameters<typeof update.mutateAsync>[0]["payload"], then?: () => void) {
     setError(null);
@@ -63,10 +80,23 @@ export default function RequestWorkflow({ request }: { request: RequestStaffView
             const approveBlocked = to === "approved" && (selfRaised || !can(P.service.approve));
             const why = to === "approved" ? (selfRaised ? SELF_APPROVE : !can(P.service.approve) ? "அங்கீகரிக்க அனுமதி இல்லை / You may not approve requests" : undefined) : undefined;
             const danger = to === "rejected" || to === "cancelled";
+            const style = danger ? { border: "1px solid #fca5a5", color: "#991b1b", backgroundColor: "#fff" } : { backgroundColor: "#F59E0B", color: "#0D5C63" };
+            if (to === "cancelled" || to === "completed") {
+              return (
+                <ConfirmDialog key={to}
+                  trigger={<button type="button" disabled={update.isPending} className={btn} style={style}><Bi ta={statusTa({ status: to })} en={STATUS_EN[to]} /></button>}
+                  title={to === "cancelled" ? "ரத்து செய்யவா? / Cancel this request?" : "நிறைவு செய்யவா? / Complete this request?"}
+                  message={confirmMessage(to)}
+                  confirmLabel={to === "cancelled" ? "ரத்து செய் / Cancel request" : "நிறைவு / Complete"}
+                  cancelLabel="வேண்டாம் / Keep"
+                  tone={to === "cancelled" ? "danger" : "primary"}
+                  onConfirm={() => send({ status: to })}
+                />
+              );
+            }
             return (
               <button key={to} type="button" disabled={update.isPending || approveBlocked} title={why} aria-label={why ? `${STATUS_EN[to]} — ${why}` : undefined}
-                onClick={() => onMove(to)} className={btn}
-                style={danger ? { border: "1px solid #fca5a5", color: "#991b1b", backgroundColor: "#fff" } : { backgroundColor: "#F59E0B", color: "#0D5C63" }}>
+                onClick={() => onMove(to)} className={btn} style={style}>
                 <Bi ta={statusTa({ status: to })} en={STATUS_EN[to]} />
               </button>
             );
@@ -84,20 +114,26 @@ export default function RequestWorkflow({ request }: { request: RequestStaffView
             </div>
           </div>
         )}
-        {request.kind === "meeting" && can(P.letter.canonicalIssue) && ["approved", "ready"].includes(request.status) && (
+        {canHoldMeeting && (
           <div className="rounded-lg border p-3 space-y-2" style={{ borderColor: "#dce3e9" }}>
             <BField ta="சந்திப்புக் குறிப்பு (தமிழ்)" en="Meeting note (Tamil, optional)" lang="tamil">
               <TamilTextArea rows={2} value={meetingNote} onChange={(e) => setMeetingNote(e.target.value)} />
             </BField>
-            <button type="button" disabled={complete.isPending} className={btn} style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}
-              onClick={async () => {
+            <ConfirmDialog
+              trigger={<button type="button" disabled={complete.isPending} className={btn} style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}><Bi ta="சந்திப்பு நடந்தது" en="Meeting held" /></button>}
+              title="சந்திப்பு நடந்ததா? / Mark the meeting held?"
+              message={["இந்தக் கோரிக்கை நிறைவு செய்யப்படும் / This completes the request. இதைத் திரும்பப் பெற முடியாது / This cannot be undone.", printed ? PRINTED_WARNING : ""].filter(Boolean).join(" ")}
+              confirmLabel="நடந்தது / Meeting held"
+              cancelLabel="வேண்டாம் / Not yet"
+              tone="primary"
+              onConfirm={async () => {
+                if (meetingNote.trim() && !TAMIL_RE.test(meetingNote)) return setError(NOT_TAMIL);
                 setError(null);
                 const res = await complete.mutateAsync({ id, note_ta: meetingNote.trim() || undefined });
                 if (!res.success) return setError(res.message);
                 setMeetingNote("");
-              }}>
-              <Bi ta="சந்திப்பு நடந்தது" en="Meeting held" />
-            </button>
+              }}
+            />
           </div>
         )}
       </div>

@@ -122,7 +122,7 @@ export default function OfficeRequestPage() {
                 {r.timeline.map((t, i) => (
                   <li key={i} className="flex gap-3">
                     <span className="text-slate-500 whitespace-nowrap">{formatDateTime(t.at)}</span>
-                    <span><b>{statusTa({ status: t.status, status_ta: t.status === r.status ? r.status_ta : undefined })}</b> <span className="text-slate-500">· {STATUS_EN[t.status]}</span>
+                    <span><b>{statusTa(t)}</b> <span className="text-slate-500">· {STATUS_EN[t.status]}</span>
                       {"note" in t && t.note ? <div className="text-xs text-slate-500">{t.note}</div> : null}</span>
                   </li>
                 ))}

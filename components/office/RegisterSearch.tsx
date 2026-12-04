@@ -15,6 +15,10 @@ const amber = { backgroundColor: "#F59E0B", color: "#0D5C63" };
 const TYPES = Object.keys(REGISTER_LABEL) as RegisterType[];
 /** A register entry matches within this many years of the year the family remembers. */
 const TOLERANCE = 3;
+/** The DTO's array limits. */
+const MAX_GODPARENTS = 4;
+const MAX_WITNESSES = 6;
+const splitNames = (s: string) => s.split(",").map((x) => x.trim()).filter(Boolean);
 
 export interface SearchDefaults {
   name?: string;
@@ -153,6 +157,7 @@ export default function RegisterSearch({
             <BackfillForm
               fixedType={fixedType}
               defaults={{ name, father, mother }}
+              memberId={defaults?.member_id}
               onCreated={(row) => { setSubmitted(null); setBackfill(false); onLink?.(row._id); }}
               showCreated={!onLink}
             />
@@ -165,10 +170,12 @@ export default function RegisterSearch({
 
 /** An entry copied from the parish's own book: volume, page and entry number are what make it certifiable. */
 function BackfillForm({
-  fixedType, defaults, onCreated, showCreated,
+  fixedType, defaults, memberId, onCreated, showCreated,
 }: {
   fixedType?: RegisterType;
   defaults: { name: string; father: string; mother: string };
+  /** The census member the request is about; the entry is tied to them. */
+  memberId?: string;
   onCreated: (row: RegisterEntryRow) => void;
   showCreated: boolean;
 }) {
@@ -187,11 +194,29 @@ function BackfillForm({
   const [volume, setVolume] = useState("");
   const [page, setPage] = useState("");
   const [entryNo, setEntryNo] = useState("");
+  // Per register: only what the server keeps for that type (TYPE_FIELDS in registers.service).
+  const [baptismalName, setBaptismalName] = useState("");
+  const [dob, setDob] = useState("");
+  const [birthPlace, setBirthPlace] = useState("");
+  const [godparents, setGodparents] = useState("");
+  const [sponsor, setSponsor] = useState("");
+  const [confirmationName, setConfirmationName] = useState("");
+  const [groomParish, setGroomParish] = useState("");
+  const [brideParish, setBrideParish] = useState("");
+  const [witnesses, setWitnesses] = useState("");
+  const [dateOfDeath, setDateOfDeath] = useState("");
+  const [burialDate, setBurialDate] = useState("");
+  const [burialPlace, setBurialPlace] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
 
   const marriage = type === "marriage";
-  const missing =
+  const godparentList = splitNames(godparents);
+  const witnessList = splitNames(witnesses);
+  const tooMany = type === "baptism" && godparentList.length > MAX_GODPARENTS
+    ? `ஞானப்பெற்றோர் ${MAX_GODPARENTS} வரை / At most ${MAX_GODPARENTS} godparents`
+    : marriage && witnessList.length > MAX_WITNESSES ? `சாட்சிகள் ${MAX_WITNESSES} வரை / At most ${MAX_WITNESSES} witnesses` : null;
+  const missing = Boolean(tooMany) ||
     !eventDate || !volume.trim() || !page.trim() || !entryNo.trim() ||
     (marriage ? !groom.trim() || !bride.trim() : !nameTa.trim() && !nameEn.trim());
 
@@ -203,9 +228,22 @@ function BackfillForm({
       register_type: type,
       register_volume: volume.trim(), register_page: page.trim(), entry_number: entryNo.trim(),
       event_date: eventDate, place: opt(place), minister_name: opt(minister),
+      ...(memberId ? { member_id: memberId } : {}),
       ...(marriage
         ? { groom_name: groom.trim(), bride_name: bride.trim() }
-        : { person_name: opt(nameEn), person_name_ta: opt(nameTa), father_name: opt(father), mother_name: opt(mother) }),
+        : { person_name: opt(nameEn), person_name_ta: opt(nameTa) }),
+      ...(type === "baptism" ? {
+        father_name: opt(father), mother_name: opt(mother), baptismal_name: opt(baptismalName),
+        date_of_birth: dob || undefined, birth_place: opt(birthPlace),
+        ...(godparentList.length ? { godparents: godparentList } : {}),
+      } : {}),
+      ...(type === "communion" ? { sponsor_name: opt(sponsor) } : {}),
+      ...(type === "confirmation" ? { sponsor_name: opt(sponsor), confirmation_name: opt(confirmationName) } : {}),
+      ...(marriage ? {
+        groom_parish: opt(groomParish), bride_parish: opt(brideParish),
+        ...(witnessList.length ? { witnesses: witnessList } : {}),
+      } : {}),
+      ...(type === "death" ? { date_of_death: dateOfDeath || undefined, burial_date: burialDate || undefined, burial_place: opt(burialPlace) } : {}),
     };
     const res = await create.mutateAsync(payload);
     if (!res.success) return setError(res.message);
@@ -228,8 +266,30 @@ function BackfillForm({
       </>) : (<>
         <BField ta="பெயர் (தமிழ்)" en="Name (Tamil)" lang="tamil"><TamilTextInput value={nameTa} onChange={(e) => setNameTa(e.target.value)} /></BField>
         <BField ta="பெயர் (ஆங்கிலம்)" en="Name (English)" lang="english"><TextInput value={nameEn} onChange={(e) => setNameEn(e.target.value)} /></BField>
+      </>)}
+      {type === "baptism" && (<>
         <BField ta="தந்தை" en="Father"><TextInput value={father} onChange={(e) => setFather(e.target.value)} /></BField>
         <BField ta="தாய்" en="Mother"><TextInput value={mother} onChange={(e) => setMother(e.target.value)} /></BField>
+        <BField ta="திருமுழுக்குப் பெயர்" en="Baptismal name"><TextInput value={baptismalName} onChange={(e) => setBaptismalName(e.target.value)} /></BField>
+        <BField ta="பிறந்த தேதி" en="Date of birth"><DateInput value={dob} onValueChange={setDob} /></BField>
+        <BField ta="பிறந்த இடம்" en="Place of birth"><TextInput value={birthPlace} onChange={(e) => setBirthPlace(e.target.value)} /></BField>
+        <BField ta="ஞானப்பெற்றோர் (காற்புள்ளியால் பிரிக்கவும்)" en={`Godparents (comma-separated, up to ${MAX_GODPARENTS})`}><TextInput value={godparents} onChange={(e) => setGodparents(e.target.value)} /></BField>
+      </>)}
+      {(type === "communion" || type === "confirmation") && (
+        <BField ta="ஞானப்பெற்றோர் / சாட்சி" en="Sponsor"><TextInput value={sponsor} onChange={(e) => setSponsor(e.target.value)} /></BField>
+      )}
+      {type === "confirmation" && (
+        <BField ta="உறுதிப்பூசுதல் பெயர்" en="Confirmation name"><TextInput value={confirmationName} onChange={(e) => setConfirmationName(e.target.value)} /></BField>
+      )}
+      {marriage && (<>
+        <BField ta="மணமகன் பங்கு" en="Groom's parish"><TextInput value={groomParish} onChange={(e) => setGroomParish(e.target.value)} /></BField>
+        <BField ta="மணமகள் பங்கு" en="Bride's parish"><TextInput value={brideParish} onChange={(e) => setBrideParish(e.target.value)} /></BField>
+        <BField ta="சாட்சிகள் (காற்புள்ளியால் பிரிக்கவும்)" en={`Witnesses (comma-separated, up to ${MAX_WITNESSES})`}><TextInput value={witnesses} onChange={(e) => setWitnesses(e.target.value)} /></BField>
+      </>)}
+      {type === "death" && (<>
+        <BField ta="இறந்த தேதி" en="Date of death (defaults to the event date)"><DateInput value={dateOfDeath} onValueChange={setDateOfDeath} /></BField>
+        <BField ta="அடக்க தேதி" en="Date of burial"><DateInput value={burialDate} onValueChange={setBurialDate} /></BField>
+        <BField ta="அடக்க இடம்" en="Place of burial"><TextInput value={burialPlace} onChange={(e) => setBurialPlace(e.target.value)} /></BField>
       </>)}
       <BField ta="நிகழ்வு தேதி" en="Event date" required><DateInput value={eventDate} onValueChange={setEventDate} /></BField>
       <BField ta="இடம்" en="Place"><TextInput value={place} onChange={(e) => setPlace(e.target.value)} /></BField>
@@ -240,7 +300,8 @@ function BackfillForm({
         <BField ta="பதிவு எண்" en="Entry no." required><TextInput value={entryNo} onChange={(e) => setEntryNo(e.target.value)} /></BField>
       </div>
       <div className="sm:col-span-2 space-y-2">
-        <FormError message={error} />
+        <FormError message={error ?? tooMany} />
+        {memberId && <p className="text-xs text-slate-500">இந்தப் பதிவு கோரிக்கையின் உறுப்பினருடன் இணைக்கப்படும் / The entry will be tied to the request&apos;s member</p>}
         {done !== null && <p className="text-sm" style={{ color: "#166534" }}>பதிவு சேர்க்கப்பட்டது / Entry added {done}</p>}
         <button type="submit" disabled={missing || create.isPending} className={btn} style={amber}><Bi ta="பதிவைச் சேர்" en="Add entry" /></button>
       </div>

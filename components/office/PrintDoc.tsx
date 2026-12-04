@@ -1,6 +1,7 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import QRCode from "qrcode";
 import { formatDate } from "@/lib/utils";
 import type { PrintParish } from "@/types/office";
 
@@ -20,9 +21,29 @@ export const DOC_PRINT_CSS = `
 `;
 
 const noop = () => () => {};
-/** The address the browser is on, so the printed verify URL points at this very panel. Empty on the server. */
-export function useOrigin() {
-  return useSyncExternalStore(noop, () => window.location.origin, () => "");
+/**
+ * The public address the printed verify URL points at. `NEXT_PUBLIC_PANEL_URL` when set — a
+ * certificate printed from a staff laptop on localhost or an internal host must still send the
+ * reader to the public panel — otherwise the address the browser is on. Empty on the server.
+ */
+export function usePanelBase() {
+  const origin = useSyncExternalStore(noop, () => window.location.origin, () => "");
+  const configured = (process.env.NEXT_PUBLIC_PANEL_URL ?? "").trim().replace(/\/+$/, "");
+  return configured || origin;
+}
+
+/** A QR code for `url` as an image data URL; empty until it is drawn. */
+function useQrDataUrl(url: string) {
+  const [drawn, setDrawn] = useState<{ url: string; data: string } | null>(null);
+  useEffect(() => {
+    if (!url) return;
+    let live = true;
+    QRCode.toDataURL(url, { margin: 1, width: 240, errorCorrectionLevel: "M" })
+      .then((data) => { if (live) setDrawn({ url, data }); })
+      .catch(() => { if (live) setDrawn(null); });
+    return () => { live = false; };
+  }, [url]);
+  return drawn && drawn.url === url ? drawn.data : "";
 }
 
 /** Everything below is user or parish text: it is rendered as text, never as HTML. */
@@ -45,9 +66,11 @@ export function Letterhead({ parish }: { parish: PrintParish | null }) {
   );
 }
 
-/** Number, issue date, signature and seal space, and the verify code with its address in plain text. */
+/** Number, issue date, signature and seal space, and the verify code: a QR plus the code and address in plain text. */
 export function DocFooter({ issuedOn, verifyCode, verifyPath, signer }: { issuedOn: string; verifyCode: string; verifyPath: string; signer?: string }) {
-  const origin = useOrigin();
+  const base = usePanelBase();
+  const verifyUrl = base ? `${base}${verifyPath}` : "";
+  const qr = useQrDataUrl(verifyUrl);
   return (
     <footer className="sheet-keep mt-10 space-y-6">
       <div className="flex justify-between items-end gap-6 text-sm">
@@ -59,9 +82,15 @@ export function DocFooter({ issuedOn, verifyCode, verifyPath, signer }: { issued
           <div><div className="h-16 w-40 border-b border-slate-500" /><p className="mt-1">{signer ?? "பங்குத்தந்தை / Parish priest"}</p></div>
         </div>
       </div>
-      <div className="border-t pt-2 text-xs text-slate-600" style={{ borderColor: "#cbd5e1" }}>
-        <p>சரிபார்க்க / To verify: <b className="font-mono text-sm tracking-widest">{verifyCode}</b></p>
-        <p className="font-mono break-all">{origin}{verifyPath}</p>
+      <div className="border-t pt-2 flex items-center gap-4 text-xs text-slate-600" style={{ borderColor: "#cbd5e1" }}>
+        {qr && (
+          // eslint-disable-next-line @next/next/no-img-element -- a generated data URL, nothing to optimise
+          <img src={qr} alt={`QR: ${verifyUrl}`} className="h-24 w-24 shrink-0" />
+        )}
+        <div className="min-w-0">
+          <p>சரிபார்க்க / To verify: <b className="font-mono text-sm tracking-widest">{verifyCode}</b></p>
+          <p className="font-mono break-all">{verifyUrl || verifyPath}</p>
+        </div>
       </div>
     </footer>
   );
