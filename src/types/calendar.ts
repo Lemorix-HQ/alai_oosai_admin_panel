@@ -32,3 +32,16 @@ export interface CalendarEntry {
   /** Banns only: which of the three readings this row is. */
   banns_reading?: 1 | 2 | 3;
 }
+
+/** Mirrors the backend's announcement sheet (parish-calendar/schemas/announcement-sheet.schema.ts). */
+export interface SheetLine { text_ta: string; text_en?: string; source_ref?: string }
+export interface SheetSectionData { key: string; title_ta: string; lines: SheetLine[] }
+export interface AnnouncementSheet {
+  sunday: string;
+  status: 'draft' | 'final';
+  sections: SheetSectionData[];
+  /** True once the draft was changed by hand; regenerating then needs confirm_replace. */
+  edited: boolean;
+  announcement_id?: string | null;
+  updatedAt?: string;
+}

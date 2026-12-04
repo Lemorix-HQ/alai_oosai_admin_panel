@@ -41,6 +41,7 @@ export const NAVIGATION: NavSection[] = [
       { href: '/visits', icon: 'directions_walk', label: 'Visits', anyOf: [P.visit.read] },
       { href: '/gatherings', icon: 'event_available', label: 'Gatherings', anyOf: [P.gathering.read] },
       { href: '/parish-calendar', icon: 'event_note', label: 'பங்கு நாட்காட்டி / Parish calendar', anyOf: [P.calendar.read] },
+      { href: '/sunday-announcements', icon: 'campaign', label: 'ஞாயிறு அறிவிப்புகள் / Sunday announcements', allOf: [P.calendar.manage] },
       { href: '/sodalities', icon: 'diversity_3', label: 'Sodalities', anyOf: [P.sodality.read, P.sodality.manage] },
       { href: '/requests', icon: 'how_to_reg', label: 'Change Requests', anyOf: [P.request.read] },
     ],
