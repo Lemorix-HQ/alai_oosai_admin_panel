@@ -16,7 +16,6 @@ export function validateReadingDates(dates: string[], wedding: string): string {
   return "";
 }
 
-export const sameDates = (a: string[], b: string[]) => a.length === b.length && a.every((d, i) => d === b[i]);
 
 export interface BannsValues {
   groom_name_ta: string; groom_parents_ta: string; groom_parish_ta: string;

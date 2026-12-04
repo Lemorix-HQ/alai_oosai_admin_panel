@@ -7,7 +7,7 @@ import { useSubstations } from "@/hooks/useStructure";
 import { useCreateCalendarEntry, useUpdateCalendarEntry } from "@/hooks/useParishCalendar";
 import type { CalendarEntry } from "@/src/types/calendar";
 import { BField, FormButtons, FormError, NOT_TAMIL, TAMIL_RE, TIME_RE, optEdit } from "@/components/liturgy/shared";
-import BannsFields, { EMPTY_BANNS, sameDates, validateBanns, validateReadingDates, type BannsValues } from "./BannsFields";
+import BannsFields, { EMPTY_BANNS, validateBanns, validateReadingDates, type BannsValues } from "./BannsFields";
 import { formatDate, todayIST } from "@/lib/utils";
 import { CATEGORIES, bannsSundays } from "./categories";
 
@@ -51,12 +51,13 @@ function Inner({ entry, defaultDate, onClose }: { entry: CalendarEntry | null; d
       bride_name_ta: b.bride_name_ta ?? "", bride_parents_ta: b.bride_parents_ta ?? "", bride_parish_ta: b.bride_parish_ta ?? "",
     } : EMPTY_BANNS;
   });
-  // The reading dates follow the wedding date until the office edits one; a saved set is kept as saved.
+  // The reading dates follow the wedding date until the office edits one. Only a set the office chose
+  // (`reading_dates_custom`) counts as touched: a saved default set keeps following the wedding date.
   const [readingDates, setReadingDates] = useState<string[]>(() => {
     const saved = entry?.banns?.reading_dates;
     return saved && saved.length ? saved : bannsSundays(isBannsRow ? entry?.banns?.wedding_date ?? "" : "");
   });
-  const [readingsTouched, setReadingsTouched] = useState(Boolean(entry?.banns?.reading_dates?.length));
+  const [readingsTouched, setReadingsTouched] = useState(entry?.banns?.reading_dates_custom === true);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const busy = create.isPending || update.isPending;
@@ -94,8 +95,9 @@ function Inner({ entry, defaultDate, onClose }: { entry: CalendarEntry | null; d
         banns: {
           ...banns,
           wedding_date: date,
-          reading_dates: [...readingDates].sort(),
-          reading_dates_custom: !sameDates([...readingDates].sort(), bannsSundays(date)),
+          // Untouched: omit the dates so the server works out the suggested Sundays itself (and, on an
+          // edit, keeps following the wedding date). Sent: the server stores them as the office's choice.
+          ...(readingsTouched ? { reading_dates: [...readingDates].sort() } : {}),
         },
       } : {}),
     };
@@ -121,6 +123,8 @@ function Inner({ entry, defaultDate, onClose }: { entry: CalendarEntry | null; d
     if (next === "banns") { setDate(""); setReadingDates([]); setReadingsTouched(false); }
   }
   const firstReading = isBanns ? [...readingDates].filter(Boolean).sort()[0] : undefined;
+  // Chosen dates do not move with the wedding, so a later change can leave one on or after it.
+  const readingsMisplaced = isBanns && readingsTouched && Boolean(date) && readingDates.some((d) => d && d >= date);
   const lateBanns = Boolean(firstReading && firstReading < todayIST());
 
   const check = (label: React.ReactNode, on: boolean, set: (v: boolean) => void) => (
@@ -178,6 +182,11 @@ function Inner({ entry, defaultDate, onClose }: { entry: CalendarEntry | null; d
           <TextArea rows={2} value={detailsEn} onChange={(e) => setDetailsEn(e.target.value)} />
         </BField>
         {isBanns && <BannsFields values={banns} errors={errors} wedding={date} onChange={setBanns} readingDates={readingDates} onReadingDates={changeReadings} />}
+        {readingsMisplaced && (
+          <p role="alert" className="text-xs rounded-lg px-3 py-2" style={{ backgroundColor: "#fef3c7", color: "#92400e" }}>
+            திருமண நாள் மாறியது; தேர்ந்தெடுத்த அறிவிப்பு நாட்களில் சில புதிய திருமண நாளுக்கு முன் இல்லை — அவற்றை மாற்றவும். / The wedding date changed and some of the chosen reading dates are no longer before it — change them.
+          </p>
+        )}
         {lateBanns && (
           <p role="alert" className="text-xs rounded-lg px-3 py-2" style={{ backgroundColor: "#fef3c7", color: "#92400e" }}>
             முதல் அறிவிப்பு ஞாயிறு ({formatDate(firstReading as string)}) கடந்துவிட்டது. / The first reading Sunday ({formatDate(firstReading as string)}) has already passed.
