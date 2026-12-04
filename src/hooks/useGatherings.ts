@@ -22,8 +22,9 @@ function invalidateGatherings(qc: ReturnType<typeof useQueryClient>) {
   qc.invalidateQueries({ queryKey: ['anbiyams'] });
 }
 
-export function useGatheringMonth(q: GatheringMonthQuery) {
+export function useGatheringMonth(q: GatheringMonthQuery, enabled = true) {
   return useQuery({
+    enabled,
     queryKey: ['gatherings', 'month', q],
     queryFn: () => listGatheringsAction(q),
   });

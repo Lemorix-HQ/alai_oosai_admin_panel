@@ -34,7 +34,7 @@ export default function ParishCalendarPage() {
   const canMasses = can(P.liturgy.manage);
   const canGatherings = can(P.gathering.read);
   const massQ = useIntentionCalendar(allowed && canMasses ? from : undefined, allowed && canMasses ? to : undefined);
-  const gatherQ = useGatheringMonth({ period });
+  const gatherQ = useGatheringMonth({ period }, allowed && canGatherings);
 
   const byDate = useMemo(() => {
     const map = new Map<string, DayContent>();
@@ -75,7 +75,7 @@ export default function ParishCalendarPage() {
   const when = new Date(ym.year, ym.month, 1);
   const monthTa = when.toLocaleDateString("ta-IN", { month: "long", year: "numeric" });
   const monthEn = when.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
-  const loading = entriesQ.isLoading || massQ.isLoading;
+  const loading = entriesQ.isLoading || massQ.isLoading || gatherQ.isLoading;
   const res = entriesQ.data;
   // The entry the panel edits comes from live data, so an edit made meanwhile shows.
   const openEntry = (e: CalendarEntry) => setForm({ entry: e, date: e.date });

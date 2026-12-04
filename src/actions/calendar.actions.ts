@@ -6,7 +6,8 @@ import type { BannsDetails, CalendarEntry } from '@/types/calendar';
 export interface CalendarEntryPayload {
   date: string;
   end_date?: string | null;
-  time?: string;
+  /** null clears the time on edit. */
+  time?: string | null;
   substation_id?: string | null;
   category: string;
   title_ta: string;

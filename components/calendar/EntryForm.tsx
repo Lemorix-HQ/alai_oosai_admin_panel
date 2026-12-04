@@ -64,7 +64,7 @@ function Inner({ entry, defaultDate, onClose }: { entry: CalendarEntry | null; d
     const payload = {
       date,
       end_date: isBanns ? null : endDate || (editing ? null : undefined),
-      time: optEdit(time, editing),
+      time: time.trim() ? time.trim() : editing ? null : undefined,
       substation_id: place || (editing ? null : undefined),
       category,
       title_ta: titleTa.trim(),
