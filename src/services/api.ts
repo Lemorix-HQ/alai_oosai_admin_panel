@@ -1,6 +1,7 @@
 'use server';
 import { AUTH_COOKIE, SITTING_COOKIE } from '@/src/session/cookie';
 import { cookies, headers } from 'next/headers';
+import { isIP } from 'node:net';
 
 /**
  * Where the API lives, as seen from THIS PROCESS.
@@ -48,11 +49,18 @@ const COOKIE_FOR: Record<Exclude<AuthMode, 'none'>, string> = {
  * The browser's address as this server saw it. Every call here leaves from the panel's server, so
  * the API sees the panel's IP for every visitor; a public route the API rate-limits per client
  * (certificate verification) would otherwise throttle the whole world as one caller.
+ *
+ * Only the header named by CLIENT_IP_HEADER is read — one the panel's own reverse proxy SETS
+ * (nginx `proxy_set_header X-Real-IP $remote_addr`, or Cloudflare's `cf-connecting-ip`). The
+ * leftmost `x-forwarded-for` is never trusted: a visitor writes it themselves and could pick a
+ * fresh "IP" per request to dodge the limit. Unset, or not a valid IP: nothing is forwarded and
+ * the API's panel-wide limit applies.
  */
 async function clientIp(): Promise<string | undefined> {
-  const h = await headers();
-  const first = h.get('x-forwarded-for')?.split(',')[0]?.trim();
-  return first || h.get('x-real-ip')?.trim() || undefined;
+  const name = process.env.CLIENT_IP_HEADER?.trim().toLowerCase();
+  if (!name) return undefined;
+  const value = (await headers()).get(name)?.trim();
+  return value && isIP(value) ? value : undefined;
 }
 
 export interface RequestOptions {

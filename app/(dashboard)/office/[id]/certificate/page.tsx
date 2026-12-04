@@ -27,6 +27,14 @@ function Card({ ta, en, children }: { ta: string; en: string; children: React.Re
   );
 }
 
+/** Where an entry came from when it is not the parish's own book. */
+const AUTHORITY: Record<string, { ta: string; en: string }> = {
+  parish_register: { ta: "பங்குப் பதிவேடு", en: "Parish register" },
+  passbook_transcription: { ta: "கையேட்டிலிருந்து படியெடுத்தது", en: "Copied from a passbook" },
+  external_certificate: { ta: "வெளிச் சான்றிதழ்", en: "External certificate" },
+  declared: { ta: "வாய்மொழி அறிவிப்பு", en: "Declared" },
+};
+
 /** The linked entry as the register holds it, so the office can see it is the right person before approving. */
 function LinkedEntry({ entryId }: { entryId: string }) {
   const { can } = useSession();
@@ -53,7 +61,9 @@ function LinkedEntry({ entryId }: { entryId: string }) {
       {rows.map(([ta, en, v]) => (
         <div key={en} className="contents"><dt className="text-slate-500"><Bi ta={ta} en={en} /></dt><dd className="break-words">{v}</dd></div>
       ))}
-      {e.authority !== "parish_register" && <div className="col-span-2 text-[11px] text-amber-700">{String(e.authority)}</div>}
+      {e.authority && e.authority !== "parish_register" && (
+        <div className="contents"><dt className="text-slate-500"><Bi ta="ஆதாரம்" en="Source" /></dt><dd className="text-amber-700">{AUTHORITY[e.authority] ? `${AUTHORITY[e.authority].ta} / ${AUTHORITY[e.authority].en}` : String(e.authority)}</dd></div>
+      )}
       {corrections.length > 0 && <div className="col-span-2 text-[11px] text-slate-500">திருத்தங்கள் / Corrections: {corrections.length} (மேலே சேர்க்கப்பட்டுள்ளன / already applied above)</div>}
     </dl>
   );

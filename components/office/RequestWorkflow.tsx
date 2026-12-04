@@ -43,13 +43,16 @@ export default function RequestWorkflow({ request }: { request: RequestStaffView
     return s !== "ready";
   });
   const canHoldMeeting = request.kind === "meeting" && can(P.letter.canonicalIssue) && MEETING_OPEN.includes(request.status);
-  // Cancelling or completing after a document was printed takes that document out of verification.
+  // Cancelling or rejecting after a document was printed takes that document out of verification.
+  // Completing does not: a completed request's document stays valid.
   const printed = typeof request.details.certificate_issue_id === "string" && Boolean(request.details.certificate_issue_id);
+  // Checked before the confirm opens: the trigger stays disabled while the note is not Tamil.
+  const meetingNoteBad = Boolean(meetingNote.trim()) && !TAMIL_RE.test(meetingNote);
   const confirmMessage = (to: ServiceStatus) =>
     [
       to === "cancelled" ? "இந்தக் கோரிக்கை ரத்து செய்யப்படும் / This request will be cancelled." : "இந்தக் கோரிக்கை நிறைவு செய்யப்படும் / This request will be marked completed.",
       "இதைத் திரும்பப் பெற முடியாது / This cannot be undone.",
-      printed ? PRINTED_WARNING : "",
+      to === "cancelled" && printed ? PRINTED_WARNING : "",
     ].filter(Boolean).join(" ");
 
   async function send(payload: Parameters<typeof update.mutateAsync>[0]["payload"], then?: () => void) {
@@ -105,6 +108,7 @@ export default function RequestWorkflow({ request }: { request: RequestStaffView
         {selfRaised && moves.includes("approved") && <p className="text-xs" style={{ color: "#991b1b" }}>{SELF_APPROVE}</p>}
         {rejecting && (
           <div className="rounded-lg border p-3 space-y-2" style={{ borderColor: "#fca5a5" }}>
+            {printed && <p className="text-xs font-semibold" style={{ color: "#991b1b" }}>{PRINTED_WARNING}</p>}
             <BField ta="குடும்பத்திற்கான குறிப்பு" en="Note to the family (Tamil, required)" required lang="tamil">
               <TamilTextArea rows={3} value={publicNote} onChange={(e) => setPublicNote(e.target.value)} />
             </BField>
@@ -116,18 +120,17 @@ export default function RequestWorkflow({ request }: { request: RequestStaffView
         )}
         {canHoldMeeting && (
           <div className="rounded-lg border p-3 space-y-2" style={{ borderColor: "#dce3e9" }}>
-            <BField ta="சந்திப்புக் குறிப்பு (தமிழ்)" en="Meeting note (Tamil, optional)" lang="tamil">
+            <BField ta="சந்திப்புக் குறிப்பு (தமிழ்)" en="Meeting note (Tamil, optional)" lang="tamil" error={meetingNoteBad ? NOT_TAMIL : null}>
               <TamilTextArea rows={2} value={meetingNote} onChange={(e) => setMeetingNote(e.target.value)} />
             </BField>
             <ConfirmDialog
-              trigger={<button type="button" disabled={complete.isPending} className={btn} style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}><Bi ta="சந்திப்பு நடந்தது" en="Meeting held" /></button>}
+              trigger={<button type="button" disabled={complete.isPending || meetingNoteBad} className={btn} style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}><Bi ta="சந்திப்பு நடந்தது" en="Meeting held" /></button>}
               title="சந்திப்பு நடந்ததா? / Mark the meeting held?"
-              message={["இந்தக் கோரிக்கை நிறைவு செய்யப்படும் / This completes the request. இதைத் திரும்பப் பெற முடியாது / This cannot be undone.", printed ? PRINTED_WARNING : ""].filter(Boolean).join(" ")}
+              message="இந்தக் கோரிக்கை நிறைவு செய்யப்படும் / This completes the request. இதைத் திரும்பப் பெற முடியாது / This cannot be undone."
               confirmLabel="நடந்தது / Meeting held"
               cancelLabel="வேண்டாம் / Not yet"
               tone="primary"
               onConfirm={async () => {
-                if (meetingNote.trim() && !TAMIL_RE.test(meetingNote)) return setError(NOT_TAMIL);
                 setError(null);
                 const res = await complete.mutateAsync({ id, note_ta: meetingNote.trim() || undefined });
                 if (!res.success) return setError(res.message);

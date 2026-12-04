@@ -72,7 +72,8 @@ function Inner({ entry, defaultDate, onClose }: { entry: CalendarEntry | null; d
     if (!TAMIL_RE.test(titleTa)) errs.title_ta = NOT_TAMIL;
     if (isBanns) {
       Object.assign(errs, validateBanns(banns));
-      const bad = validateReadingDates(readingDates, date);
+      // Untouched readings are not sent; the server works them out from the wedding date.
+      const bad = readingsTouched ? validateReadingDates(readingDates, date) : "";
       if (bad) errs.reading_dates = bad;
     }
     setErrors(errs);

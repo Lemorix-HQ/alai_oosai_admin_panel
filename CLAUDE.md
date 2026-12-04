@@ -202,6 +202,15 @@ src/
 
 ---
 
+## Environment variables (office services)
+
+There is no `.env.example`; these are set in `.env` (git-ignored) or the deployment. Never commit real values.
+
+| Variable | Read | Purpose |
+|---|---|---|
+| `NEXT_PUBLIC_PANEL_URL` | build time (inlined) | Public address printed on certificates and letters, and encoded in their QR, e.g. `https://panel.example.org`. Unset: the address the printing browser is on — wrong when printing from localhost or an internal host. |
+| `CLIENT_IP_HEADER` | runtime, server only | Name of the header the panel's own reverse proxy **sets** to the visitor's IP (`x-real-ip` with nginx `proxy_set_header X-Real-IP $remote_addr;`, or `cf-connecting-ip` behind Cloudflare). Its value, if a valid IP, is forwarded as `x-forwarded-for` on the public verify call so the API throttles per visitor. Never name `x-forwarded-for` here: the visitor controls its leftmost entry. Unset: nothing is forwarded and every visitor shares the panel's limit. |
+
 ## Common Pitfalls
 
 1. **Edit event sends FormData** — `PATCH /events/:id` is JSON-only. Use `UpdateEventPayload` object.
