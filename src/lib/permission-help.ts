@@ -224,7 +224,7 @@ export const PERMISSION_HELP: Record<string, PermissionHelp> = {
 
   "calendar.read": {
     title: "பங்கு நாட்காட்டி பார்வை / See the parish calendar",
-    description: "View calendar entries, banns, funerals and the Sunday announcements.",
+    description: "View the parish calendar: entries, banns and funerals. The Sunday announcement sheet needs calendar.manage.",
   },
   "calendar.manage": {
     title: "பங்கு நாட்காட்டி நிர்வாகம் / Manage the parish calendar",

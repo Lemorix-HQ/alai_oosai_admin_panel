@@ -69,5 +69,14 @@ export function useUpdateSheet() {
   return useSheetMutation((v: { sunday: string; payload: { sections?: SheetSectionData[]; status?: 'draft' | 'final' } }) => updateSheetAction(v.sunday, v.payload));
 }
 export function usePublishSheet() {
-  return useSheetMutation((sunday: string) => publishSheetAction(sunday));
+  const qc = useQueryClient();
+  const m = useSheetMutation((sunday: string) => publishSheetAction(sunday));
+  const { mutateAsync } = m;
+  // Publishing creates an announcement, so the announcements list is stale too.
+  const publish = async (sunday: string) => {
+    const res = await mutateAsync(sunday);
+    if (res.success) qc.invalidateQueries({ queryKey: ['admin-announcements'] });
+    return res;
+  };
+  return { ...m, mutateAsync: publish };
 }

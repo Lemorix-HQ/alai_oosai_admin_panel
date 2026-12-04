@@ -8,7 +8,12 @@ import { useCreateCalendarEntry, useUpdateCalendarEntry } from "@/hooks/useParis
 import type { CalendarEntry } from "@/src/types/calendar";
 import { BField, FormButtons, FormError, NOT_TAMIL, TAMIL_RE, TIME_RE, optEdit } from "@/components/liturgy/shared";
 import BannsFields, { EMPTY_BANNS, validateBanns, type BannsValues } from "./BannsFields";
-import { CATEGORIES } from "./categories";
+import { formatDate, todayIST } from "@/lib/utils";
+import { CATEGORIES, bannsSundays } from "./categories";
+
+/** What a NEW entry shows in the app by default: parishioner-facing kinds yes, internal ones no. */
+const HIDDEN_BY_DEFAULT = new Set(["funeral", "council", "office"]);
+const showByDefault = (category: string) => !HIDDEN_BY_DEFAULT.has(category);
 
 /** Create or edit one calendar entry. `entry` null means create on `defaultDate`. */
 export default function EntryForm({
@@ -22,6 +27,7 @@ function Inner({ entry, defaultDate, onClose }: { entry: CalendarEntry | null; d
   const update = useUpdateCalendarEntry();
   const { data: subRes } = useSubstations();
   const substations = (subRes?.data ?? []).filter((s) => s.status === "active");
+  const subsLoaded = Boolean(subRes?.success);
   const editing = !!entry;
   const isBannsRow = entry?.category === "banns";
 
@@ -36,7 +42,8 @@ function Inner({ entry, defaultDate, onClose }: { entry: CalendarEntry | null; d
   const [detailsTa, setDetailsTa] = useState(entry?.details_ta ?? "");
   const [detailsEn, setDetailsEn] = useState(entry?.details_en ?? "");
   const [announce, setAnnounce] = useState(entry?.announce_on_sunday ?? true);
-  const [showInApp, setShowInApp] = useState(entry?.show_in_app ?? true);
+  const [showInApp, setShowInApp] = useState(entry?.show_in_app ?? showByDefault(entry?.category ?? "general"));
+  const [showTouched, setShowTouched] = useState(false);
   const [banns, setBanns] = useState<BannsValues>(() => {
     const b = entry?.banns;
     return b ? {
@@ -80,6 +87,16 @@ function Inner({ entry, defaultDate, onClose }: { entry: CalendarEntry | null; d
     else setError(res.message || "சேமிக்க இயலவில்லை / Could not save");
   }
 
+  function changeCategory(next: string) {
+    setCategory(next);
+    if (editing) return;
+    if (!showTouched) setShowInApp(showByDefault(next));
+    // The wedding day must be chosen on purpose, not inherited from the day that was clicked.
+    if (next === "banns") setDate("");
+  }
+  const firstReading = isBanns ? bannsSundays(date)[0] : undefined;
+  const lateBanns = Boolean(firstReading && firstReading < todayIST());
+
   const check = (label: React.ReactNode, on: boolean, set: (v: boolean) => void) => (
     <label className="flex items-center gap-2 text-sm">
       <input type="checkbox" checked={on} onChange={(e) => set(e.target.checked)} />
@@ -91,7 +108,7 @@ function Inner({ entry, defaultDate, onClose }: { entry: CalendarEntry | null; d
     <SlideOver open title={entry ? "பதிவு திருத்து / Edit entry" : "புதிய பதிவு / New entry"} onClose={onClose}>
       <form onSubmit={submit} className="space-y-4">
         <BField ta="வகை" en="Category" required>
-          <Select value={category} onChange={(e) => setCategory(e.target.value)} disabled={editing && isBannsRow}>
+          <Select value={category} onChange={(e) => changeCategory(e.target.value)} disabled={editing && isBannsRow}>
             {CATEGORIES.map((c) => <option key={c.key} value={c.key}>{c.ta} / {c.en}</option>)}
           </Select>
         </BField>
@@ -112,8 +129,14 @@ function Inner({ entry, defaultDate, onClose }: { entry: CalendarEntry | null; d
           <BField ta="இடம்" en="Place">
             <Select value={place} onChange={(e) => setPlace(e.target.value)}>
               <option value="">பங்குக் கோயில் / Main church</option>
+              {place && !substations.some((s) => s._id === place) && (
+                <option value={place}>{subsLoaded ? "(நீக்கப்பட்ட இடம் / retired place)" : "(தற்போதைய இடம் / current place)"}</option>
+              )}
               {substations.map((s) => <option key={s._id} value={s._id}>{s.name_ta || s.name}</option>)}
             </Select>
+            {subRes && !subsLoaded && (
+              <p className="text-[11px] mt-1" style={{ color: "#92400e" }}>துணைக் கோயில்களை ஏற்ற இயலவில்லை / Could not load the substations; only the main church can be chosen.</p>
+            )}
           </BField>
         </div>
         <BField ta="தலைப்பு" en="Title in Tamil" required lang="tamil" error={errors.title_ta}>
@@ -129,9 +152,14 @@ function Inner({ entry, defaultDate, onClose }: { entry: CalendarEntry | null; d
           <TextArea rows={2} value={detailsEn} onChange={(e) => setDetailsEn(e.target.value)} />
         </BField>
         {isBanns && <BannsFields values={banns} errors={errors} wedding={date} onChange={setBanns} />}
+        {lateBanns && (
+          <p role="alert" className="text-xs rounded-lg px-3 py-2" style={{ backgroundColor: "#fef3c7", color: "#92400e" }}>
+            முதல் அறிவிப்பு ஞாயிறு ({formatDate(firstReading as string)}) கடந்துவிட்டது. / The first reading Sunday ({formatDate(firstReading as string)}) has already passed.
+          </p>
+        )}
         <div className="space-y-2">
           {check(<>ஞாயிறு அறிவிப்பில் <span className="text-[11px] text-slate-500">/ Announce on Sunday</span></>, announce, setAnnounce)}
-          {check(<>செயலியில் காட்டு <span className="text-[11px] text-slate-500">/ Show in app</span></>, showInApp, setShowInApp)}
+          {check(<>செயலியில் காட்டு <span className="text-[11px] text-slate-500">/ Show in app</span></>, showInApp, (v) => { setShowTouched(true); setShowInApp(v); })}
         </div>
         <FormError message={error} />
         <FormButtons busy={busy} onClose={onClose} />

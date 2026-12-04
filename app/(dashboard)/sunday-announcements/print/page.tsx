@@ -78,6 +78,7 @@ function PrintView() {
           <div className="sheet-title text-center border-b pb-4 mb-5" style={{ borderColor: "#cbd5e1" }}>
             {parish && <p className="text-lg font-bold">{parish.name_ta || parish.name}</p>}
             <h2 className="text-2xl font-bold mt-1">{formatDate(sunday)} ஞாயிறு அறிவிப்புகள்</h2>
+            {sheet.status === "draft" && <p className="text-[11px] text-slate-500 mt-1">வரைவு / Draft</p>}
             {sheet.status === "draft" && <p className="no-print text-xs text-amber-700 mt-1">வரைவு — இன்னும் இறுதி செய்யப்படவில்லை / Draft, not finalised</p>}
           </div>
           {sheet.sections.map((s) => (

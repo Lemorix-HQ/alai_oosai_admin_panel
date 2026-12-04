@@ -4,6 +4,7 @@ import type { CalendarMass } from "@/src/types/liturgy";
 import type { CalendarEntry } from "@/src/types/calendar";
 import { WEEKDAYS_EN, WEEKDAYS_TA } from "@/components/liturgy/shared";
 import Bi from "@/components/liturgy/Bi";
+import { todayIST } from "@/lib/utils";
 import { categoryOf } from "./categories";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -29,8 +30,7 @@ export default function CalendarMonth({
 }) {
   const first = new Date(year, month, 1).getDay();
   const count = new Date(year, month + 1, 0).getDate();
-  const now = new Date();
-  const today = isoDay(now.getFullYear(), now.getMonth(), now.getDate());
+  const today = todayIST();
   const cells: (number | null)[] = [...Array(first).fill(null), ...Array.from({ length: count }, (_, i) => i + 1)];
   while (cells.length % 7) cells.push(null);
 

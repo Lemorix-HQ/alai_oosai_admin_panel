@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import { formatDateTimeIST } from "@/lib/utils";
 import Bi from "@/components/liturgy/Bi";
 import { FormError, NOT_TAMIL, TAMIL_RE } from "@/components/liturgy/shared";
 import { usePublishSheet, useUpdateSheet } from "@/hooks/useParishCalendar";
@@ -18,28 +19,45 @@ function cleaned(sections: SheetSectionData[]): { sections: SheetSectionData[]; 
   const out = sections
     .map((s) => ({ ...s, lines: s.lines.map((l) => ({ ...l, text_ta: l.text_ta.trim() })).filter((l) => l.text_ta) }))
     .filter((s) => s.lines.length > 0);
-  for (const s of out) for (const l of s.lines) if (!TAMIL_RE.test(l.text_ta)) return { sections: out, error: `${s.title_ta}: ${NOT_TAMIL}` };
+  // The line number is the one the reader sees in the section as it is now (empty lines counted).
+  for (const s of sections) {
+    for (let i = 0; i < s.lines.length; i++) {
+      const t = s.lines[i].text_ta.trim();
+      if (t && !TAMIL_RE.test(t)) return { sections: out, error: `${s.title_ta}, வரி ${i + 1} / line ${i + 1}: ${NOT_TAMIL}` };
+    }
+  }
   return { sections: out, error: null };
 }
 
-/** Edits one sheet. The parent remounts it (by key) whenever the server's copy changes. */
-export default function SheetEditor({ sheet }: { sheet: AnnouncementSheet }) {
+/**
+ * Edits one sheet. The parent remounts it (by key) when the Sunday, the status or a regeneration changes it;
+ * a plain save does not remount, so a failed save keeps the edits. Notices live in the parent so they survive that.
+ */
+export default function SheetEditor({
+  sheet, onDirtyChange, onNotice,
+}: { sheet: AnnouncementSheet; onDirtyChange: (dirty: boolean) => void; onNotice: (msg: string | null) => void }) {
   const update = useUpdateSheet();
   const publish = usePublishSheet();
   const [sections, setSections] = useState<SheetSectionData[]>(sheet.sections);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
   const final = sheet.status === "final";
   const published = Boolean(sheet.announcement_id);
   const dirty = JSON.stringify(sections) !== JSON.stringify(sheet.sections);
+  useEffect(() => { onDirtyChange(dirty); }, [dirty, onDirtyChange]);
+  useEffect(() => () => onDirtyChange(false), [onDirtyChange]);
   const busy = update.isPending || publish.isPending;
 
   async function send(payload: { sections?: SheetSectionData[]; status?: "draft" | "final" }, done: string) {
-    setError(null); setNotice(null);
+    setError(null); onNotice(null);
     const res = await update.mutateAsync({ sunday: sheet.sunday, payload });
-    if (res.success) setNotice(done); else setError(res.message || "சேமிக்க முடியவில்லை / Could not save");
+    if (res.success) {
+      if (payload.sections) setSections(payload.sections);
+      onNotice(done);
+    } else setError(res.message || "சேமிக்க முடியவில்லை / Could not save");
   }
   function withSections(status?: "final") {
+    // Finalise sends the sections only when they were edited; otherwise the server's copy stands.
+    if (status && !dirty) return { status };
     const c = cleaned(sections);
     if (c.error) { setError(c.error); return null; }
     return { sections: c.sections, ...(status ? { status } : {}) };
@@ -48,9 +66,9 @@ export default function SheetEditor({ sheet }: { sheet: AnnouncementSheet }) {
   async function finalise() { const p = withSections("final"); if (p) await send(p, "இறுதி செய்யப்பட்டது / Finalised"); }
   async function reopen() { await send({ status: "draft" }, "மீண்டும் வரைவாகத் திறக்கப்பட்டது / Reopened as a draft"); }
   async function doPublish() {
-    setError(null); setNotice(null);
+    setError(null); onNotice(null);
     const res = await publish.mutateAsync(sheet.sunday);
-    if (res.success) setNotice(`ஆப்பில் வெளியிடப்பட்டது / Published to the app (${res.data?.announcement_id ?? ""})`);
+    if (res.success) onNotice("ஆப்பில் வெளியிடப்பட்டது / Published to the app");
     else setError(res.message || "வெளியிட முடியவில்லை / Could not publish");
   }
 
@@ -79,12 +97,20 @@ export default function SheetEditor({ sheet }: { sheet: AnnouncementSheet }) {
         {final && !published && <button type="button" className={btn} style={outline} disabled={busy} onClick={reopen}><Bi ta="மீண்டும் திற" en="Reopen" /></button>}
         <Link href={`/sunday-announcements/print?sunday=${sheet.sunday}`} target="_blank" className={btn} style={outline}><Bi ta="அச்சிடு" en="Print" /></Link>
         {final && !published && (
-          <button type="button" className={btn} style={primary} disabled={busy} onClick={doPublish}><Bi ta="ஆப்பில் வெளியிடு" en="Publish to app" /></button>
+          <ConfirmDialog
+            tone="primary"
+            trigger={<button type="button" className={btn} style={primary} disabled={busy}><Bi ta="ஆப்பில் வெளியிடு" en="Publish to app" /></button>}
+            title="ஆப்பில் வெளியிடவா? / Publish to the app?"
+            message="இதைத் திரும்பப் பெற முடியாது. / This cannot be withdrawn."
+            confirmLabel="வெளியிடு / Publish"
+            cancelLabel="ரத்து / Cancel"
+            onConfirm={doPublish}
+          />
         )}
       </div>
+      {sheet.generated_at && <p className="text-xs text-slate-500">உருவாக்கியது / Generated {formatDateTimeIST(sheet.generated_at)}</p>}
       {!final && dirty && <p className="text-xs text-slate-500">சேமிக்கப்படாத மாற்றங்கள் உள்ளன. / You have unsaved changes (Print shows the saved sheet).</p>}
       <FormError message={error} />
-      {notice && <p role="status" className="text-sm px-3 py-2 rounded-lg" style={{ backgroundColor: "#dcfce7", color: "#166534" }}>{notice}</p>}
       {sections.length === 0 && <p className="text-sm text-slate-500"><Bi ta="இந்த வாரம் அறிவிக்க எதுவும் இல்லை" en="Nothing to announce this week" /></p>}
       {sections.map((s, i) => (
         <SheetSection key={s.key} section={s} disabled={final} onChange={(next) => setSections(sections.map((x, j) => (j === i ? next : x)))} />

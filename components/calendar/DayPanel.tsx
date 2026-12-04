@@ -5,6 +5,7 @@ import SlideOver from "@/components/ui/SlideOver";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { formatDate } from "@/lib/utils";
 import { useDeleteCalendarEntry } from "@/hooks/useParishCalendar";
+import { useSubstations } from "@/hooks/useStructure";
 import type { CalendarEntry } from "@/src/types/calendar";
 import Bi from "@/components/liturgy/Bi";
 import { EditButton, FormError } from "@/components/liturgy/shared";
@@ -23,6 +24,13 @@ export default function DayPanel({
   onEdit: (e: CalendarEntry) => void;
 }) {
   const del = useDeleteCalendarEntry();
+  const { data: subRes } = useSubstations();
+  const subs = subRes?.data ?? [];
+  const placeOf = (id?: string | null) => {
+    if (!id) return "பங்குக் கோயில் / Main church";
+    const s = subs.find((x) => x._id === id);
+    return s ? s.name_ta || s.name : "நீக்கப்பட்ட இடம் / retired place";
+  };
   const [error, setError] = useState<string | null>(null);
   const entries = content?.entries ?? [];
   const masses = [...(content?.masses ?? [])].sort((a, b) => a.time.localeCompare(b.time));
@@ -60,6 +68,7 @@ export default function DayPanel({
                     </div>
                     <p className="font-semibold text-sm">{e.title_ta}</p>
                     {e.title_en && <p className="text-xs text-slate-500">{e.title_en}</p>}
+                    <p className="text-xs text-slate-500">இடம் / Place: {placeOf(e.substation_id)}</p>
                     {e.end_date && <p className="text-xs text-slate-500">{formatDate(e.date)} – {formatDate(e.end_date)}</p>}
                     {e.banns?.wedding_date && <p className="text-xs text-slate-500">திருமண நாள் / Wedding: {formatDate(e.banns.wedding_date)}</p>}
                     {e.details_ta && <p className="text-xs whitespace-pre-line">{e.details_ta}</p>}

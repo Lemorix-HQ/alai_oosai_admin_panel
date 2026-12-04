@@ -44,4 +44,5 @@ export interface AnnouncementSheet {
   edited: boolean;
   announcement_id?: string | null;
   updatedAt?: string;
+  generated_at?: string;
 }

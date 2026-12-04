@@ -12,14 +12,16 @@ import { daysBetween } from "@/components/calendar/categories";
 import { useCalendarEntries } from "@/hooks/useParishCalendar";
 import { useIntentionCalendar } from "@/hooks/useLiturgy";
 import { useGatheringMonth } from "@/hooks/useGatherings";
+import { todayIST } from "@/lib/utils";
 import { useSession } from "@/src/session/SessionProvider";
 import { P } from "@/src/session/permissions";
 import type { CalendarEntry } from "@/src/types/calendar";
 
 export default function ParishCalendarPage() {
   const { can } = useSession();
-  const now = new Date();
-  const [ym, setYm] = useState({ year: now.getFullYear(), month: now.getMonth() });
+  // "Today" is the parish's day (Asia/Kolkata), not the browser's.
+  const thisMonth = () => { const [y, m] = todayIST().split("-"); return { year: Number(y), month: Number(m) - 1 }; };
+  const [ym, setYm] = useState(thisMonth);
   const [day, setDay] = useState<string | null>(null);
   const [form, setForm] = useState<{ entry: CalendarEntry | null; date: string } | null>(null);
 
@@ -90,11 +92,11 @@ export default function ParishCalendarPage() {
         <button type="button" onClick={() => step(1)} aria-label="Next month" className="px-3 py-2 rounded-lg border bg-white" style={{ borderColor: "#dce3e9" }}>
           <span className="material-symbols-outlined text-base align-middle">chevron_right</span>
         </button>
-        <button type="button" onClick={() => setYm({ year: now.getFullYear(), month: now.getMonth() })} className="px-3 py-2 rounded-lg border bg-white text-xs font-semibold" style={{ borderColor: "#dce3e9", color: "#0D5C63" }}>
+        <button type="button" onClick={() => setYm(thisMonth())} className="px-3 py-2 rounded-lg border bg-white text-xs font-semibold" style={{ borderColor: "#dce3e9", color: "#0D5C63" }}>
           <Bi ta="இன்று" en="Today" />
         </button>
         {canManage && (
-          <button type="button" onClick={() => setForm({ entry: null, date: from })} className="ml-auto px-4 py-2 rounded-lg text-sm font-bold" style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}>
+          <button type="button" onClick={() => setForm({ entry: null, date: todayIST().startsWith(period) ? todayIST() : from })} className="ml-auto px-4 py-2 rounded-lg text-sm font-bold" style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}>
             <Bi ta="புதிய பதிவு" en="Add entry" />
           </button>
         )}
