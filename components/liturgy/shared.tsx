@@ -14,6 +14,21 @@ export const NO_REASON_WARNING = "கருத்து வகை தேர்�
 export const WEEKDAYS_TA = ["ஞாயிறு", "திங்கள்", "செவ்வாய்", "புதன்", "வியாழன்", "வெள்ளி", "சனி"];
 export const WEEKDAYS_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
+/** Week of the month for a monthly Mass: 1-4, or -1 for the last. */
+export const WEEKS_OF_MONTH: { value: number; ta: string; en: string }[] = [
+  { value: 1, ta: "முதல்", en: "First" },
+  { value: 2, ta: "இரண்டாம்", en: "Second" },
+  { value: 3, ta: "மூன்றாம்", en: "Third" },
+  { value: 4, ta: "நான்காம்", en: "Fourth" },
+  { value: -1, ta: "கடைசி", en: "Last" },
+];
+
+/** "மாதத்தின் முதல் வெள்ளி / First Friday of the month" for a monthly row. */
+export function monthlyRuleLabel(week: number | null | undefined, weekday: number): string {
+  const w = WEEKS_OF_MONTH.find((x) => x.value === week);
+  return w ? `மாதத்தின் ${w.ta} ${WEEKDAYS_TA[weekday]} / ${w.en} ${WEEKDAYS_EN[weekday]} of the month` : "";
+}
+
 /** Weekday (0-6) of a yyyy-mm-dd date, or null when it is not a complete date. */
 export function weekdayOf(iso: string): number | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;

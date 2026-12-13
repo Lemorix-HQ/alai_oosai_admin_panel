@@ -31,6 +31,9 @@ export interface MassSlotPayload {
   accepts_intentions?: boolean;
   max_names?: number | null;
   is_active?: boolean;
+  recurrence?: 'weekly' | 'monthly';
+  week_of_month?: number | null;
+  row_type?: 'mass' | 'service';
 }
 
 export interface MassSlotExceptionPayload {
@@ -47,6 +50,9 @@ export interface MassSlotExceptionPayload {
   max_names?: number | null;
   note_ta?: string;
   note_en?: string;
+  row_type?: 'mass' | 'service';
+  /** Cancelling a Mass that has intentions booked needs it (the server answers 409 otherwise). */
+  confirm?: boolean;
 }
 
 /** The kind and the slot are fixed once made. */

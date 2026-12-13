@@ -1,5 +1,6 @@
 "use client";
 
+import { useChurches } from "@/hooks/useChurches";
 import { useState } from "react";
 import SlideOver from "@/components/ui/SlideOver";
 import { DateInput, Select, TamilTextInput, TextInput } from "@/components/ui/Field";
@@ -27,6 +28,9 @@ function Inner({ exception, onClose }: { exception: MassSlotException | null; on
   const [nameTa, setNameTa] = useState(exception?.name_ta ?? "");
   const [nameEn, setNameEn] = useState(exception?.name_en ?? "");
   const [accepts, setAccepts] = useState(exception?.accepts_intentions ?? true);
+  const [rowType, setRowType] = useState<"mass" | "service">(exception?.row_type ?? "mass");
+  const [church, setChurch] = useState(exception?.substation_id ?? "");
+  const churches = (useChurches().data?.data ?? []).filter((c) => c.id && c.status === "active");
   const [maxNames, setMaxNames] = useState(exception?.max_names != null ? String(exception.max_names) : "");
   const [noteTa, setNoteTa] = useState(exception?.note_ta ?? "");
   const [noteEn, setNoteEn] = useState(exception?.note_en ?? "");
@@ -67,13 +71,13 @@ function Inner({ exception, onClose }: { exception: MassSlotException | null; on
       res = await update.mutateAsync({
         id: exception._id,
         payload: kind === "extra"
-          ? { date, time: time.trim(), name_ta: nameTa.trim(), name_en: optEdit(nameEn, editing), accepts_intentions: accepts, max_names: optInt(maxNames), ...notes }
+          ? { date, time: time.trim(), name_ta: nameTa.trim(), name_en: optEdit(nameEn, editing), accepts_intentions: rowType === "service" ? false : accepts, max_names: optInt(maxNames), row_type: rowType, substation_id: church || null, ...notes }
           : { date, ...notes },
       });
     } else {
       res = await create.mutateAsync(
         kind === "extra"
-          ? { date, kind, time: time.trim(), name_ta: nameTa.trim(), name_en: optEdit(nameEn, editing), accepts_intentions: accepts, max_names: optInt(maxNames), ...notes }
+          ? { date, kind, time: time.trim(), name_ta: nameTa.trim(), name_en: optEdit(nameEn, editing), accepts_intentions: rowType === "service" ? false : accepts, max_names: optInt(maxNames), row_type: rowType, substation_id: church || null, ...notes }
           : { date, kind, slot_id: slotId, ...notes },
       );
     }
@@ -109,6 +113,20 @@ function Inner({ exception, onClose }: { exception: MassSlotException | null; on
             <BField ta="நேரம்" en="Time (24-hour)" required error={errors.time}>
               <TextInput value={time} onChange={(e) => setTime(e.target.value)} placeholder="18:00" maxLength={5} pattern="([01][0-9]|2[0-3]):[0-5][0-9]" inputMode="numeric" />
             </BField>
+            <div className="grid grid-cols-2 gap-3">
+              <BField ta="வகை" en="Type">
+                <Select value={rowType} onChange={(e) => setRowType(e.target.value as "mass" | "service")}>
+                  <option value="mass">திருப்பலி / Mass</option>
+                  <option value="service">வழிபாடு / Service</option>
+                </Select>
+              </BField>
+              <BField ta="ஆலயம்" en="Church">
+                <Select value={church} onChange={(e) => setChurch(e.target.value)}>
+                  <option value="">பங்கு ஆலயம் / Parish church</option>
+                  {churches.map((c) => <option key={c.id!} value={c.id!}>{c.name_ta}</option>)}
+                </Select>
+              </BField>
+            </div>
             <BField ta="பெயர்" en="Name in Tamil" required lang="tamil" error={errors.name_ta}>
               <TamilTextInput value={nameTa} onChange={(e) => setNameTa(e.target.value)} />
             </BField>

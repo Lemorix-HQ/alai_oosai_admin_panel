@@ -112,6 +112,11 @@ export interface ParishSettings {
   min_age_for_app_login: number;
   currency: string;
   default_offering_minimum: number | null;
+  /** Signs the Sunday Mass schedule. */
+  parish_priest_name_ta?: string | null;
+  /** The parish church's patron feast; feast_date is mm-dd. */
+  feast_ta?: string | null;
+  feast_date?: string | null;
 }
 
 export interface Parish {

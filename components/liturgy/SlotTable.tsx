@@ -6,7 +6,7 @@ import type { MassSlot } from "@/src/types/liturgy";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import Bi from "./Bi";
 import SlotForm from "./SlotForm";
-import { ActiveToggleButton, EditButton, FormError, WEEKDAYS_EN, WEEKDAYS_TA } from "./shared";
+import { ActiveToggleButton, EditButton, FormError, WEEKDAYS_EN, WEEKDAYS_TA, monthlyRuleLabel } from "./shared";
 
 /** Weekly Masses grouped by weekday. Inactive Masses stay listed (greyed) so they can be turned back on. */
 export default function SlotTable() {
@@ -52,6 +52,8 @@ export default function SlotTable() {
                     <span className="font-mono font-bold w-14">{s.time}</span>
                     <span className="flex-1 min-w-[10rem]"><Bi ta={s.name_ta} en={s.name_en} /></span>
                     <span className="text-xs text-slate-500">
+                      {s.recurrence === "monthly" ? `${monthlyRuleLabel(s.week_of_month, s.weekday)} · ` : ""}
+                      {s.row_type === "service" ? "வழிபாடு / Service · " : ""}
                       {s.accepts_intentions ? "கருத்துகள் ஏற்கும் / Accepts intentions" : "கருத்து இல்லை / No intentions"}
                       {s.max_names != null ? ` · max ${s.max_names}` : ""}
                       {s.is_active ? "" : " · செயலற்றது / Inactive"}

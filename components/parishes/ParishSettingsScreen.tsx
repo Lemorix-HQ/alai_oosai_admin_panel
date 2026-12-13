@@ -3,6 +3,7 @@
 import { useState } from "react";
 import PageShell from "@/components/ui/PageShell";
 import { Field, FormActions, FormCard, Select, TextInput } from "@/components/ui/Field";
+import { FeastDatePicker } from "@/components/churches/ChurchForm";
 import { useParish, useUpdateParishSettings } from "@/hooks/useParishes";
 import type { Parish, ParishSettings } from "@/src/types";
 
@@ -30,6 +31,9 @@ function SettingsForm({ parish }: { parish: Parish }) {
     min_age_for_app_login: String(settings?.min_age_for_app_login ?? 18),
     currency: settings?.currency ?? "INR",
     default_offering_minimum: toRupees(settings?.default_offering_minimum),
+    parish_priest_name_ta: settings?.parish_priest_name_ta ?? "",
+    feast_ta: settings?.feast_ta ?? "",
+    feast_date: settings?.feast_date ?? "",
   });
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
@@ -51,6 +55,13 @@ function SettingsForm({ parish }: { parish: Parish }) {
       return;
     }
 
+    for (const [k, label] of [["parish_priest_name_ta", "Parish priest's name"], ["feast_ta", "Parish feast"]] as const) {
+      if (values[k].trim() && !/[஀-௿]/.test(values[k])) {
+        setError(`${label}: தமிழில் எழுதவும் / Write in Tamil`);
+        return;
+      }
+    }
+
     const payload: Partial<ParishSettings> = {
       min_age_for_head: age,
       allow_head_change_to_son: values.allow_head_change_to_son === "true",
@@ -59,6 +70,9 @@ function SettingsForm({ parish }: { parish: Parish }) {
       ...(values.default_offering_minimum.trim()
         ? { default_offering_minimum: toPaise(values.default_offering_minimum) }
         : {}),
+      ...(values.parish_priest_name_ta.trim() ? { parish_priest_name_ta: values.parish_priest_name_ta.trim() } : {}),
+      ...(values.feast_ta.trim() ? { feast_ta: values.feast_ta.trim() } : {}),
+      ...(values.feast_date ? { feast_date: values.feast_date } : {}),
     };
 
     const res = await update.mutateAsync(payload);
@@ -142,6 +156,31 @@ function SettingsForm({ parish }: { parish: Parish }) {
         </div>
       </FormCard>
 
+      <FormCard
+        title="ஞாயிறு ஆவணங்கள் / Sunday documents"
+        description="The priest's name signs the Mass schedule; the parish feast titles its day on the schedule every year."
+      >
+        <div className="grid sm:grid-cols-2 gap-4">
+          <Field label="பங்குத்தந்தை பெயர் / Parish priest's name">
+            <TextInput
+              value={values.parish_priest_name_ta}
+              onChange={(e) => setValues((v) => ({ ...v, parish_priest_name_ta: e.target.value }))}
+              placeholder="அருட்பணி. பெஞ்சமின் டி சூசா"
+            />
+          </Field>
+          <Field label="பங்குத் திருவிழா / Parish feast">
+            <TextInput
+              value={values.feast_ta}
+              onChange={(e) => setValues((v) => ({ ...v, feast_ta: e.target.value }))}
+              placeholder="தூய லூர்து அன்னை திருவிழா"
+            />
+          </Field>
+          <Field label="திருவிழா நாள் / Feast day (every year)">
+            <FeastDatePicker value={values.feast_date} onChange={(d) => setValues((v) => ({ ...v, feast_date: d }))} />
+          </Field>
+        </div>
+      </FormCard>
+
       {saved && (
         <div className="px-4 py-3 rounded-lg text-sm font-medium" style={{ backgroundColor: "#d1fae5", color: "#065f46" }}>
           Settings saved.
@@ -156,9 +195,12 @@ function SettingsForm({ parish }: { parish: Parish }) {
 export default function ParishSettingsScreen({
   parishId,
   breadcrumb,
+  children,
 }: {
   parishId: string;
   breadcrumb?: Array<{ href?: string; label: string }>;
+  /** Shown below the settings form (the own-parish page adds the Churches tab). */
+  children?: React.ReactNode;
 }) {
   const { data, isLoading } = useParish(parishId);
   const parish = data?.data;
@@ -172,6 +214,7 @@ export default function ParishSettingsScreen({
       ) : (
         <SettingsForm key={parish._id} parish={parish} />
       )}
+      {children}
     </PageShell>
   );
 }

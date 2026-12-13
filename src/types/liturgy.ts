@@ -10,6 +10,12 @@ export interface MassSlot {
   accepts_intentions: boolean;
   max_names?: number | null;
   is_active: boolean;
+  /** Absent on older rows: weekly. */
+  recurrence?: 'weekly' | 'monthly';
+  /** 1-4, or -1 for the last; set when monthly. */
+  week_of_month?: number | null;
+  /** A service (rosary, benediction, baptism) never takes intentions. Absent: mass. */
+  row_type?: 'mass' | 'service';
 }
 
 export interface MassSlotException {
@@ -27,6 +33,7 @@ export interface MassSlotException {
   note_en?: string;
   /** Absent on older rows: treat as true. An inactive exception is ignored by the calendar. */
   is_active?: boolean;
+  row_type?: 'mass' | 'service';
 }
 
 export interface IntentionReason {
