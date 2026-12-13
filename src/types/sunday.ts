@@ -36,7 +36,7 @@ export interface Schedule {
   days: ScheduleDayView[];
 }
 
-export interface RowEdit { key: string; text_ta?: string; leader?: Leader | null }
+export interface RowEdit { key: string; text_ta?: string; leader?: Leader | null; /** for the edit history only */ label?: string }
 export interface AddedRow { key: string; time: string | null; text_ta: string; church_id: string | null; leader?: Leader | null }
 
 export interface ScheduleDayPatch {
@@ -50,6 +50,8 @@ export interface ScheduleDayPatch {
   update_added_row?: AddedRow;
   remove_added_key?: string;
   remove_key?: string;
+  /** The hidden row as shown, for the edit history only. */
+  label?: string;
 }
 
 export type PackDoc = 'schedule' | 'banns' | 'intentions' | 'announcements';
@@ -119,4 +121,13 @@ export interface WordingLine {
   default_ta: string;
   /** The parish's own line, or null for the default. */
   value_ta: string | null;
+}
+
+export interface HistoryEntry {
+  at: string;
+  actor: string | null;
+  action: string;
+  date: string;
+  before: Record<string, unknown>;
+  after: Record<string, unknown>;
 }

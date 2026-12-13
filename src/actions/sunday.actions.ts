@@ -2,7 +2,7 @@
 
 import { deleteRequest, getRequest, patchRequest, postRequest, putRequest } from '@/services/api';
 import type {
-  AnnouncementsDoc, BannsDoc, DocState, IntentionsDoc, NoticePayload, Pack, PackDoc, Schedule, ScheduleDayPatch, SundayNotice, WordingLine,
+  AnnouncementsDoc, BannsDoc, DocState, IntentionsDoc, NoticePayload, Pack, PackDoc, Schedule, ScheduleDayPatch, SundayNotice, WordingLine, HistoryEntry,
 } from '@/src/types/sunday';
 
 export async function getPackAction(sunday: string) {
@@ -94,4 +94,8 @@ export async function getWordingAction() {
 /** `{ key: text }` saves a line; `{ key: null }` returns it to the default. */
 export async function updateWordingAction(changes: Record<string, string | null>) {
   return putRequest<Record<string, string | null>, WordingLine[]>('/wording', changes);
+}
+
+export async function getWeekHistoryAction(sunday: string) {
+  return getRequest<undefined, HistoryEntry[]>(`/sunday-packs/${sunday}/history`);
 }

@@ -48,7 +48,8 @@ function DayBlock({ day, locked: packLocked }: { day: ScheduleDayView; locked: b
   function editRow(key: string, change: { text_ta?: string; leader?: Leader | null }) {
     const added = day.stored.added_rows.find((a) => a.key === key);
     if (added) return patch({ update_added_row: { ...added, ...change } });
-    return patch({ row_edit: { key, ...change } });
+    const label = day.rows.find((r) => r.key === key)?.text_ta;
+    return patch({ row_edit: { key, ...change, ...(label ? { label } : {}) } });
   }
 
   return (
@@ -88,7 +89,7 @@ function Row({
   row: ScheduleRow;
   locked: boolean;
   onEdit: (key: string, change: { text_ta?: string; leader?: Leader | null }) => Promise<void>;
-  onPatch: (p: { remove_key?: string; remove_added_key?: string }) => Promise<void>;
+  onPatch: (p: { remove_key?: string; remove_added_key?: string; label?: string }) => Promise<void>;
 }) {
   const printTime = usePrintTime();
   const cancel = useCancelMass();
@@ -137,7 +138,7 @@ function Row({
       if (!res.success) setError(res.message);
       return;
     }
-    return onPatch({ remove_key: row.key });
+    return onPatch({ remove_key: row.key, label: row.text_ta });
   }
 
   return (

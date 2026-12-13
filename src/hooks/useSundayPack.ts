@@ -5,7 +5,7 @@ import {
   addExtraMassAction, cancelMassAction, getBannsDocAction, getIntentionsDocAction, getPackAction, getScheduleAction,
   lastLedAction, moveMassAction, retireExtraMassAction, updatePackDocAction, updateScheduleDayAction,
   createNoticeAction, dismissSuggestionAction, getAnnouncementsDocAction, listNoticesAction, noticeSuggestionsAction,
-  publishDocAction, removeNoticeAction, updateNoticeAction, getWordingAction, updateWordingAction,
+  publishDocAction, removeNoticeAction, updateNoticeAction, getWordingAction, updateWordingAction, getWeekHistoryAction,
 } from '@/actions/sunday.actions';
 import type { DocState, NoticePayload, PackDoc, ScheduleDayPatch } from '@/src/types/sunday';
 
@@ -172,4 +172,8 @@ export function usePrintTime() {
     const part = h === 0 ? w('time.midnight', 'நள்ளிரவு') : h < 12 ? w('time.morning', 'காலை') : h === 12 ? w('time.noon', 'மதியம்') : w('time.evening', 'மாலை');
     return `${part} ${h % 12 === 0 ? 12 : h % 12}.${String(m).padStart(2, '0')}`;
   };
+}
+
+export function useWeekHistory(sunday: string | undefined, enabled: boolean) {
+  return useQuery({ queryKey: ['sunday-history', sunday], queryFn: () => getWeekHistoryAction(sunday!), enabled: !!sunday && enabled });
 }

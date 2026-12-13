@@ -13,6 +13,7 @@ import DocStatus from "@/components/sunday/DocStatus";
 import AnnouncementsSheet from "@/components/sunday/AnnouncementsSheet";
 import BannsSheet from "@/components/sunday/BannsSheet";
 import NoticeEditor from "@/components/sunday/NoticeEditor";
+import WeekHistory from "@/components/sunday/WeekHistory";
 import IntentionsDoc from "@/components/sunday/IntentionsDoc";
 import ScheduleEditor from "@/components/sunday/ScheduleEditor";
 import { isSunday } from "@/components/sunday/format";
@@ -141,6 +142,7 @@ function SundayDocuments() {
             {announcements.data?.success && announcements.data.data && <AnnouncementsSheet doc={announcements.data.data} />}
           </>
         )}
+        {valid && <WeekHistory key={sunday} sunday={sunday} />}
       </div>
     </PageShell>
   );
