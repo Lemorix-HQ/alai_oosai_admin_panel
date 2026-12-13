@@ -1,0 +1,74 @@
+/** The Sunday documents. Dates are yyyy-mm-dd; times are HH:mm. */
+
+export interface Leader {
+  kind: 'anbiyam' | 'sodality' | 'text';
+  ref_id?: string;
+  text_ta: string;
+}
+
+export interface ScheduleRow {
+  key: string;
+  time: string | null;
+  text_ta: string;
+  church_id: string | null;
+  row_type: 'mass' | 'service' | 'note';
+  source: 'slot' | 'exception' | 'entry' | 'gathering' | 'manual';
+  leader: Leader | null;
+  slot_id?: string;
+  exception_id?: string;
+}
+
+export interface ScheduleDayView {
+  date: string;
+  weekday_ta: string;
+  title_ta: string | null;
+  title_computed: string | null;
+  rows: ScheduleRow[];
+  /** The office's stored edits for this date; a new edit is merged into these. */
+  stored: { title_ta: string | null; row_edits: RowEdit[]; added_rows: AddedRow[]; removed_keys: string[] };
+}
+
+export interface Schedule {
+  from: string;
+  to: string;
+  days: ScheduleDayView[];
+}
+
+export interface RowEdit { key: string; text_ta?: string; leader?: Leader | null }
+export interface AddedRow { key: string; time: string | null; text_ta: string; church_id: string | null; leader?: Leader | null }
+
+export interface ScheduleDayPatch {
+  title_ta?: string | null;
+  row_edits?: RowEdit[];
+  added_rows?: AddedRow[];
+  removed_keys?: string[];
+}
+
+export type PackDoc = 'schedule' | 'banns' | 'intentions' | 'announcements';
+
+export interface DocState {
+  status: 'draft' | 'final';
+  finalised_at?: string | null;
+  announcement_id?: string | null;
+  published_at?: string | null;
+  from?: string;
+  to?: string;
+  departed_only?: boolean;
+}
+
+export interface Pack {
+  sunday: string;
+  docs: Record<PackDoc, DocState>;
+}
+
+export interface IntentionsDoc {
+  from: string;
+  to: string;
+  departed_only: boolean;
+  generated_at: string;
+  days: {
+    date: string;
+    weekday_ta: string;
+    masses: { time: string; name_ta: string; church_id: string | null; groups: { reason_ta: string | null; is_departed: boolean; names: string[] }[] }[];
+  }[];
+}
