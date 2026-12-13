@@ -1,9 +1,11 @@
 "use client";
 
+import { useWording } from "@/hooks/useSundayPack";
 import type { AnnouncementsDoc } from "@/src/types/sunday";
 
 /** The printed Sunday announcements: one page per church, as the parish lays them out. */
 export default function AnnouncementsSheet({ doc }: { doc: AnnouncementsDoc }) {
+  const w = useWording();
   return (
     <div className="sheet-wrap space-y-6">
       {doc.pages.map((p, i) => (
@@ -15,12 +17,12 @@ export default function AnnouncementsSheet({ doc }: { doc: AnnouncementsDoc }) {
           {doc.title_ta && <p className="text-center font-bold mt-2">{doc.title_ta}</p>}
           {(p.leaders_this.length > 0 || p.leaders_next.length > 0) && (
             <div className="mt-3">
-              <p className="font-bold">ஞாயிறு வழிபாட்டை சிறப்பிப்போர்:</p>
+              <p className="font-bold">{w("ann.leaders", "ஞாயிறு வழிபாட்டை சிறப்பிப்போர்:")}</p>
               {p.leaders_this.length > 0 && (
-                <p className="ml-6 font-semibold"><span className="inline-block w-28">இந்த வாரம்</span>- {p.leaders_this.join(", ")}</p>
+                <p className="ml-6 font-semibold"><span className="inline-block w-28">{w("ann.this_week", "இந்த வாரம்")}</span>- {p.leaders_this.join(", ")}</p>
               )}
               {p.leaders_next.length > 0 && (
-                <p className="ml-6 font-semibold"><span className="inline-block w-28">அடுத்த வாரம்</span>- {p.leaders_next.join(", ")}</p>
+                <p className="ml-6 font-semibold"><span className="inline-block w-28">{w("ann.next_week", "அடுத்த வாரம்")}</span>- {p.leaders_next.join(", ")}</p>
               )}
             </div>
           )}

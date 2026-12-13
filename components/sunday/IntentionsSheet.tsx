@@ -2,13 +2,16 @@
 
 import { formatDateTimeIST } from "@/lib/utils";
 import type { Church } from "@/src/types/church";
+import { usePrintTime, useWording } from "@/hooks/useSundayPack";
 import type { IntentionsDoc } from "@/src/types/sunday";
-import { dashDate, printTime } from "./format";
+import { dashDate } from "./format";
 
 /** The printed death remembrance (இறந்தோர் நினைவு), the other intentions after it unless departed-only. */
 export default function IntentionsSheet({ doc, churches, parishTa }: { doc: IntentionsDoc; churches: Church[]; parishTa: string }) {
   const churchName = (id: string | null) => churches.find((c) => c.id === id)?.name_ta ?? churches[0]?.name_ta ?? "";
-  const heading = doc.departed_only ? "இறந்தோர் நினைவு" : "இறந்தோர் நினைவு மற்றும் திருப்பலி கருத்துகள்";
+  const w = useWording();
+  const printTime = usePrintTime();
+  const heading = doc.departed_only ? w("intentions.title", "இறந்தோர் நினைவு") : w("intentions.title_all", "இறந்தோர் நினைவு மற்றும் திருப்பலி கருத்துகள்");
   const range = doc.from === doc.to ? dashDate(doc.from) : `${dashDate(doc.from)} – ${dashDate(doc.to)}`;
   return (
     <article className="sheet sheet-wrap bg-white rounded-xl border p-8 max-w-3xl mx-auto" style={{ borderColor: "#e2e8f0" }}>

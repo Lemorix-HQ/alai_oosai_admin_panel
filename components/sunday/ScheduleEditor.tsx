@@ -8,7 +8,8 @@ import {
   useAddExtraMass, useCancelMass, useMoveMass, useRetireExtraMass, useUpdateScheduleDay,
 } from "@/hooks/useSundayPack";
 import type { Leader, ScheduleDayView, ScheduleRow } from "@/src/types/sunday";
-import { dashDate, printTime } from "./format";
+import { usePrintTime } from "@/hooks/useSundayPack";
+import { dashDate } from "./format";
 import LeaderField from "./LeaderField";
 
 const BOOKED = /intentions are booked/i;
@@ -29,7 +30,10 @@ export default function ScheduleEditor({ days, locked }: { days: ScheduleDayView
   );
 }
 
-function DayBlock({ day, locked }: { day: ScheduleDayView; locked: boolean }) {
+function DayBlock({ day, locked: packLocked }: { day: ScheduleDayView; locked: boolean }) {
+  // Locked by this pack being final, or by the finalised schedule of the week before (the shared Sunday).
+  const locked = packLocked || Boolean(day.locked_by);
+  const lockedBy = day.locked_by ? `${day.locked_by.slice(8, 10)}/${day.locked_by.slice(5, 7)}/${day.locked_by.slice(0, 4)}` : null;
   const save = useUpdateScheduleDay();
   const [title, setTitle] = useState(day.stored.title_ta ?? "");
   const [error, setError] = useState<string | null>(null);
@@ -62,6 +66,11 @@ function DayBlock({ day, locked }: { day: ScheduleDayView; locked: boolean }) {
           aria-label="நாளின் தலைப்பு / Day title"
         />
       </header>
+      {lockedBy && !packLocked && (
+        <p className="no-print text-xs px-4 py-2" style={{ backgroundColor: "#f1f5f9", color: "#475569" }}>
+          🔒 {lockedBy} இறுதி அட்டவணையில் உள்ளது — மாற்ற அதை மீண்டும் திறக்கவும் / On the finalised {lockedBy} schedule — reopen it to change
+        </p>
+      )}
       <FormError message={error} />
       <ul className="divide-y" style={{ borderColor: "#f1f5f9" }}>
         {day.rows.map((r) => <Row key={`${r.key}:${r.text_ta}`} day={day} row={r} locked={locked} onEdit={editRow} onPatch={patch} />)}
@@ -81,6 +90,7 @@ function Row({
   onEdit: (key: string, change: { text_ta?: string; leader?: Leader | null }) => Promise<void>;
   onPatch: (p: { remove_key?: string; remove_added_key?: string }) => Promise<void>;
 }) {
+  const printTime = usePrintTime();
   const cancel = useCancelMass();
   const move = useMoveMass();
   const retire = useRetireExtraMass();

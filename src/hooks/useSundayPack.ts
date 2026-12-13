@@ -5,7 +5,7 @@ import {
   addExtraMassAction, cancelMassAction, getBannsDocAction, getIntentionsDocAction, getPackAction, getScheduleAction,
   lastLedAction, moveMassAction, retireExtraMassAction, updatePackDocAction, updateScheduleDayAction,
   createNoticeAction, dismissSuggestionAction, getAnnouncementsDocAction, listNoticesAction, noticeSuggestionsAction,
-  publishDocAction, removeNoticeAction, updateNoticeAction,
+  publishDocAction, removeNoticeAction, updateNoticeAction, getWordingAction, updateWordingAction,
 } from '@/actions/sunday.actions';
 import type { DocState, NoticePayload, PackDoc, ScheduleDayPatch } from '@/src/types/sunday';
 
@@ -135,4 +135,41 @@ export function usePublishDoc(sunday: string) {
     mutationFn: (doc: 'schedule' | 'announcements') => publishDocAction(sunday, doc),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['sunday-pack', sunday] }),
   });
+}
+
+export function useWordingList() {
+  return useQuery({ queryKey: ['wording'], queryFn: () => getWordingAction(), staleTime: 60 * 1000 });
+}
+
+export function useUpdateWording() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (changes: Record<string, string | null>) => updateWordingAction(changes),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['wording'] });
+      // Every document prints these lines.
+      for (const k of ['sunday-schedule', 'sunday-banns', 'sunday-announcements', 'sunday-intentions', 'sunday-suggestions']) {
+        qc.invalidateQueries({ queryKey: [k] });
+      }
+    },
+  });
+}
+
+/** The parish's wording: its own line where set, else the default; {placeholders} filled in. */
+export function useWording() {
+  const lines = useWordingList().data?.data ?? [];
+  const byKey = new Map(lines.map((l) => [l.key, l.value_ta || l.default_ta]));
+  return (key: string, fallback: string, vars: Record<string, string | number> = {}) =>
+    (byKey.get(key) ?? fallback).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
+}
+
+/** printTime in the parish's words for the times of day. */
+export function usePrintTime() {
+  const w = useWording();
+  return (hhmm: string | null | undefined) => {
+    if (!hhmm) return '';
+    const [h, m] = hhmm.split(':').map(Number);
+    const part = h === 0 ? w('time.midnight', 'நள்ளிரவு') : h < 12 ? w('time.morning', 'காலை') : h === 12 ? w('time.noon', 'மதியம்') : w('time.evening', 'மாலை');
+    return `${part} ${h % 12 === 0 ? 12 : h % 12}.${String(m).padStart(2, '0')}`;
+  };
 }

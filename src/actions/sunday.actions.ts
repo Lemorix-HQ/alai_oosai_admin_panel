@@ -1,8 +1,8 @@
 'use server';
 
-import { deleteRequest, getRequest, patchRequest, postRequest } from '@/services/api';
+import { deleteRequest, getRequest, patchRequest, postRequest, putRequest } from '@/services/api';
 import type {
-  AnnouncementsDoc, BannsDoc, DocState, IntentionsDoc, NoticePayload, Pack, PackDoc, Schedule, ScheduleDayPatch, SundayNotice,
+  AnnouncementsDoc, BannsDoc, DocState, IntentionsDoc, NoticePayload, Pack, PackDoc, Schedule, ScheduleDayPatch, SundayNotice, WordingLine,
 } from '@/src/types/sunday';
 
 export async function getPackAction(sunday: string) {
@@ -85,4 +85,13 @@ export async function getAnnouncementsDocAction(sunday: string) {
 
 export async function publishDocAction(sunday: string, doc: 'schedule' | 'announcements') {
   return postRequest<Record<string, never>, { announcement_id: string; republished: boolean }>(`/sunday-packs/${sunday}/${doc}/publish`, {});
+}
+
+export async function getWordingAction() {
+  return getRequest<undefined, WordingLine[]>('/wording');
+}
+
+/** `{ key: text }` saves a line; `{ key: null }` returns it to the default. */
+export async function updateWordingAction(changes: Record<string, string | null>) {
+  return putRequest<Record<string, string | null>, WordingLine[]>('/wording', changes);
 }

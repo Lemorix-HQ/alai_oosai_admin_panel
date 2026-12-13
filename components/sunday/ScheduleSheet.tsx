@@ -1,21 +1,24 @@
 "use client";
 
+import { usePrintTime, useWording } from "@/hooks/useSundayPack";
 import type { Schedule } from "@/src/types/sunday";
-import { dashDate, printTime } from "./format";
+import { dashDate } from "./format";
 
 /** The printed Mass schedule (வார வழிபாட்டு நிகழ்வுகள்), laid out as the parish's own. */
 export default function ScheduleSheet({ schedule, parishTa, place, priestTa }: { schedule: Schedule; parishTa: string; place?: string | null; priestTa?: string | null }) {
+  const w = useWording();
+  const printTime = usePrintTime();
   return (
     <article className="sheet sheet-wrap bg-white rounded-xl border p-8 max-w-3xl mx-auto" style={{ borderColor: "#e2e8f0" }}>
       <div className="text-center mb-4">
-        <p className="font-bold">வார வழிபாட்டு நிகழ்வுகள்</p>
+        <p className="font-bold">{w("schedule.title", "வார வழிபாட்டு நிகழ்வுகள்")}</p>
         <p className="font-bold">{parishTa}{place ? ` - ${place}` : ""}</p>
         <p className="font-bold">{dashDate(schedule.from)} – {dashDate(schedule.to)}</p>
       </div>
       <table className="w-full border-collapse text-[13px]">
         <thead>
           <tr>
-            {["தேதி", "நேரம்", "திருப்பலிகள்"].map((h) => (
+            {[w("schedule.col_date", "தேதி"), w("schedule.col_time", "நேரம்"), w("schedule.col_masses", "திருப்பலிகள்")].map((h) => (
               <th key={h} className="border border-black px-2 py-1 font-bold text-center">{h}</th>
             ))}
           </tr>
@@ -39,7 +42,7 @@ export default function ScheduleSheet({ schedule, parishTa, place, priestTa }: {
         </tbody>
       </table>
       <div className="text-right mt-8">
-        <p className="font-bold">பங்குத்தந்தை</p>
+        <p className="font-bold">{w("schedule.signature", "பங்குத்தந்தை")}</p>
         {priestTa && <p className="font-bold">{priestTa}</p>}
       </div>
     </article>

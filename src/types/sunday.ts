@@ -24,6 +24,8 @@ export interface ScheduleDayView {
   title_ta: string | null;
   title_computed: string | null;
   rows: ScheduleRow[];
+  /** The finalised schedule (its Sunday) that locks this date, or null. */
+  locked_by?: string | null;
   /** The office's stored edits for this date; a new edit is merged into these. */
   stored: { title_ta: string | null; row_edits: RowEdit[]; added_rows: AddedRow[]; removed_keys: string[] };
 }
@@ -108,4 +110,13 @@ export interface AnnouncementsDoc {
   sunday: string;
   title_ta: string | null;
   pages: { church_id: string | null; church_ta: string; date: string; leaders_this: string[]; leaders_next: string[]; items: string[] }[];
+}
+
+export interface WordingLine {
+  key: string;
+  group: 'sunday' | 'title' | 'banns' | 'schedule' | 'announcements' | 'intentions' | 'time';
+  label_en: string;
+  default_ta: string;
+  /** The parish's own line, or null for the default. */
+  value_ta: string | null;
 }
