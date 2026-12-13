@@ -42,6 +42,12 @@ export interface ScheduleDayPatch {
   row_edits?: RowEdit[];
   added_rows?: AddedRow[];
   removed_keys?: string[];
+  /** One-row operations, applied atomically on the server. */
+  row_edit?: RowEdit;
+  add_row?: AddedRow;
+  update_added_row?: AddedRow;
+  remove_added_key?: string;
+  remove_key?: string;
 }
 
 export type PackDoc = 'schedule' | 'banns' | 'intentions' | 'announcements';

@@ -22,7 +22,11 @@ export default function ExceptionList() {
     setError(null);
     setTogglingId(x._id);
     try {
-      const res = await update.mutateAsync({ id: x._id, payload: { is_active: active } });
+      let res = await update.mutateAsync({ id: x._id, payload: { is_active: active } });
+      // Retiring an extra Mass that has intentions booked: the server asks first.
+      if (!res.success && /intentions are booked/i.test(res.message ?? "") && window.confirm(res.message)) {
+        res = await update.mutateAsync({ id: x._id, payload: { is_active: active, confirm: true } });
+      }
       if (!res.success) setError(res.message || "மாற்ற இயலவில்லை / Could not change");
     } finally {
       setTogglingId(null);

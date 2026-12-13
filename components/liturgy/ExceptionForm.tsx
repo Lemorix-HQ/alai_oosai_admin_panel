@@ -75,11 +75,14 @@ function Inner({ exception, onClose }: { exception: MassSlotException | null; on
           : { date, ...notes },
       });
     } else {
-      res = await create.mutateAsync(
-        kind === "extra"
-          ? { date, kind, time: time.trim(), name_ta: nameTa.trim(), name_en: optEdit(nameEn, editing), accepts_intentions: rowType === "service" ? false : accepts, max_names: optInt(maxNames), row_type: rowType, substation_id: church || null, ...notes }
-          : { date, kind, slot_id: slotId, ...notes },
-      );
+      const body = kind === "extra"
+        ? { date, kind, time: time.trim(), name_ta: nameTa.trim(), name_en: optEdit(nameEn, editing), accepts_intentions: rowType === "service" ? false : accepts, max_names: optInt(maxNames), row_type: rowType, substation_id: church || null, ...notes }
+        : { date, kind, slot_id: slotId, ...notes };
+      res = await create.mutateAsync(body);
+      // A booked Mass: the server names how many intentions are on it and asks to confirm.
+      if (!res.success && /intentions are booked/i.test(res.message ?? "") && window.confirm(res.message)) {
+        res = await create.mutateAsync({ ...body, confirm: true });
+      }
     }
     if (res.success) onClose();
     else setError(res.message || "சேமிக்க இயலவில்லை / Could not save");

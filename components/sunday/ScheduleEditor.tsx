@@ -39,15 +39,11 @@ function DayBlock({ day, locked }: { day: ScheduleDayView; locked: boolean }) {
     if (!res.success) setError(res.message || "சேமிக்க இயலவில்லை / Could not save");
   }
 
-  /** Merge one row's edit into the day's stored edits. */
+  /** One row's edit, merged on the server into that row alone, so quick edits never overwrite each other. */
   function editRow(key: string, change: { text_ta?: string; leader?: Leader | null }) {
     const added = day.stored.added_rows.find((a) => a.key === key);
-    if (added) {
-      return patch({ added_rows: day.stored.added_rows.map((a) => (a.key === key ? { ...a, ...change } : a)) });
-    }
-    const others = day.stored.row_edits.filter((e) => e.key !== key);
-    const prev = day.stored.row_edits.find((e) => e.key === key) ?? { key };
-    return patch({ row_edits: [...others, { ...prev, ...change }] });
+    if (added) return patch({ update_added_row: { ...added, ...change } });
+    return patch({ row_edit: { key, ...change } });
   }
 
   return (
@@ -82,7 +78,7 @@ function Row({
   row: ScheduleRow;
   locked: boolean;
   onEdit: (key: string, change: { text_ta?: string; leader?: Leader | null }) => Promise<void>;
-  onPatch: (p: { removed_keys?: string[]; added_rows?: ScheduleDayView["stored"]["added_rows"] }) => Promise<void>;
+  onPatch: (p: { remove_key?: string; remove_added_key?: string }) => Promise<void>;
 }) {
   const cancel = useCancelMass();
   const move = useMoveMass();
@@ -119,14 +115,18 @@ function Row({
 
   async function removeRow() {
     setError(null);
-    if (row.source === "manual") return onPatch({ added_rows: day.stored.added_rows.filter((a) => a.key !== row.key) });
+    if (row.source === "manual") return onPatch({ remove_added_key: row.key });
     if (row.source === "exception" && row.exception_id) {
       if (!window.confirm("இந்தக் கூடுதல் திருப்பலியை நீக்கவா? / Remove this extra Mass?")) return;
-      const res = await retire.mutateAsync(row.exception_id);
+      let res = await retire.mutateAsync({ id: row.exception_id });
+      // Intentions are booked on it: the server gives the count and asks again.
+      if (!res.success && /intentions are booked/i.test(res.message ?? "") && window.confirm(res.message)) {
+        res = await retire.mutateAsync({ id: row.exception_id, confirm: true });
+      }
       if (!res.success) setError(res.message);
       return;
     }
-    return onPatch({ removed_keys: [...day.stored.removed_keys, row.key] });
+    return onPatch({ remove_key: row.key });
   }
 
   return (
@@ -179,7 +179,7 @@ function Row({
   );
 }
 
-function AddRow({ day, onPatch }: { day: ScheduleDayView; onPatch: (p: { added_rows: ScheduleDayView["stored"]["added_rows"] }) => Promise<void> }) {
+function AddRow({ day, onPatch }: { day: ScheduleDayView; onPatch: (p: { add_row: ScheduleDayView["stored"]["added_rows"][number] }) => Promise<void> }) {
   const add = useAddExtraMass();
   const churches = (useChurches().data?.data ?? []).filter((c) => c.status === "active");
   const [type, setType] = useState<"mass" | "service" | "note">("note");
@@ -193,7 +193,7 @@ function AddRow({ day, onPatch }: { day: ScheduleDayView; onPatch: (p: { added_r
     if (!text.trim()) { setError("உரை தேவை / Text required"); return; }
     if (time && !TIME_RE.test(time)) { setError("24 மணி HH:mm / 24-hour HH:mm"); return; }
     if (type === "note") {
-      await onPatch({ added_rows: [...day.stored.added_rows, { key: newKey(), time: time || null, text_ta: text.trim(), church_id: church || null }] });
+      await onPatch({ add_row: { key: newKey(), time: time || null, text_ta: text.trim(), church_id: church || null } });
     } else {
       if (!time) { setError("நேரம் தேவை / Time required"); return; }
       const res = await add.mutateAsync({ date: day.date, time, name_ta: text.trim(), substation_id: church || null, row_type: type });

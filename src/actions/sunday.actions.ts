@@ -50,8 +50,8 @@ export async function moveMassAction(payload: { date: string; slot_id?: string; 
 }
 
 /** Retires an extra Mass (the timetable change is undone). */
-export async function retireExtraMassAction(id: string) {
-  return patchRequest<{ is_active: false }, unknown>(`/mass-slot-exceptions/${id}`, { is_active: false });
+export async function retireExtraMassAction({ id, confirm }: { id: string; confirm?: boolean }) {
+  return patchRequest<{ is_active: false; confirm?: boolean }, unknown>(`/mass-slot-exceptions/${id}`, { is_active: false, ...(confirm ? { confirm } : {}) });
 }
 
 export async function listNoticesAction(sunday: string) {
