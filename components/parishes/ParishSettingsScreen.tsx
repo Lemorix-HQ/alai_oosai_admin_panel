@@ -70,9 +70,10 @@ function SettingsForm({ parish }: { parish: Parish }) {
       ...(values.default_offering_minimum.trim()
         ? { default_offering_minimum: toPaise(values.default_offering_minimum) }
         : {}),
-      ...(values.parish_priest_name_ta.trim() ? { parish_priest_name_ta: values.parish_priest_name_ta.trim() } : {}),
-      ...(values.feast_ta.trim() ? { feast_ta: values.feast_ta.trim() } : {}),
-      ...(values.feast_date ? { feast_date: values.feast_date } : {}),
+      // Blank clears a value already saved.
+      parish_priest_name_ta: values.parish_priest_name_ta.trim() || null,
+      feast_ta: values.feast_ta.trim() || null,
+      feast_date: values.feast_date || null,
     };
 
     const res = await update.mutateAsync(payload);

@@ -1,10 +1,11 @@
 /** How the parish writes times and dates on the Sunday documents. */
 
-/** '06:30' → 'காலை 6.30', '17:30' → 'மாலை 5.30'. */
+/** '06:30' → 'காலை 6.30', '12:15' → 'மதியம் 12.15', '17:30' → 'மாலை 5.30', '00:30' → 'நள்ளிரவு 12.30'. */
 export function printTime(hhmm: string | null | undefined): string {
   if (!hhmm) return '';
   const [h, m] = hhmm.split(':').map(Number);
-  return `${h < 12 ? 'காலை' : 'மாலை'} ${h > 12 ? h - 12 : h}.${String(m).padStart(2, '0')}`;
+  const part = h === 0 ? 'நள்ளிரவு' : h < 12 ? 'காலை' : h === 12 ? 'மதியம்' : 'மாலை';
+  return `${part} ${h % 12 === 0 ? 12 : h % 12}.${String(m).padStart(2, '0')}`;
 }
 
 /** '2026-12-13' → '13-12-2026' (the schedule's header). */

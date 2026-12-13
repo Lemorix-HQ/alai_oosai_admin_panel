@@ -23,7 +23,8 @@ export default function ScheduleEditor({ days, locked }: { days: ScheduleDayView
           இறுதி செய்யப்பட்டது — மாற்ற மீண்டும் திறக்கவும். / Finalised — reopen to edit.
         </p>
       )}
-      {days.map((d) => <DayBlock key={d.date} day={d} locked={locked} />)}
+      {/* Keyed on what the inputs show, so a refetch with new values refreshes them. */}
+      {days.map((d) => <DayBlock key={`${d.date}:${d.stored.title_ta ?? ""}`} day={d} locked={locked} />)}
     </div>
   );
 }
@@ -63,7 +64,7 @@ function DayBlock({ day, locked }: { day: ScheduleDayView; locked: boolean }) {
       </header>
       <FormError message={error} />
       <ul className="divide-y" style={{ borderColor: "#f1f5f9" }}>
-        {day.rows.map((r) => <Row key={r.key} day={day} row={r} locked={locked} onEdit={editRow} onPatch={patch} />)}
+        {day.rows.map((r) => <Row key={`${r.key}:${r.text_ta}`} day={day} row={r} locked={locked} onEdit={editRow} onPatch={patch} />)}
         {day.rows.length === 0 && <li className="px-4 py-3 text-sm text-slate-500">நிகழ்வு இல்லை / Nothing on this day</li>}
       </ul>
       {!locked && <AddRow day={day} onPatch={patch} />}

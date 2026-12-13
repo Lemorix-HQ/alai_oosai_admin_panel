@@ -66,8 +66,9 @@ export async function updateNoticeAction(id: string, payload: Partial<NoticePayl
   return patchRequest<Partial<NoticePayload>, SundayNotice>(`/sunday-notices/${id}`, payload);
 }
 
-export async function removeNoticeAction(id: string) {
-  return deleteRequest<unknown>(`/sunday-notices/${id}`);
+/** Removes an item from this Sunday on: a standing item ends the Sunday before and stays on earlier ones. */
+export async function removeNoticeAction(id: string, fromSunday: string) {
+  return deleteRequest<unknown>(`/sunday-notices/${id}?from_sunday=${fromSunday}`);
 }
 
 export async function noticeSuggestionsAction(sunday: string) {

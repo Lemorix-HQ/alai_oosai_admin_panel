@@ -72,9 +72,10 @@ function Inner({ church, onClose }: { church: Church | null; onClose: () => void
     const common: Partial<ChurchPayload> = {
       name_ta: nameTa.trim(),
       kind: kind as ChurchPayload["kind"],
-      short_name_ta: shortTa.trim() || undefined,
-      feast_ta: feastTa.trim() || undefined,
-      feast_date: feastDate || undefined,
+      // Blank on an edit clears the field; blank on a new church leaves it out.
+      short_name_ta: shortTa.trim() || (church ? null : undefined),
+      feast_ta: feastTa.trim() || (church ? null : undefined),
+      feast_date: feastDate || (church ? null : undefined),
       own_announcements: ownPage,
       sort_order: Number(sortOrder) || 0,
     };

@@ -31,6 +31,9 @@ function useInvalidateSchedule() {
   const qc = useQueryClient();
   return () => {
     qc.invalidateQueries({ queryKey: ['sunday-schedule'] });
+    // Leaders feed the announcements pages; a moved or cancelled Mass changes the intentions document.
+    qc.invalidateQueries({ queryKey: ['sunday-announcements'] });
+    qc.invalidateQueries({ queryKey: ['sunday-intentions'] });
     qc.invalidateQueries({ queryKey: ['liturgy'] });
     qc.invalidateQueries({ queryKey: ['mass-intentions'] });
   };
@@ -118,7 +121,7 @@ export function useUpdateNotice(sunday: string) {
 
 export function useRemoveNotice(sunday: string) {
   const invalidate = useInvalidateNotices(sunday);
-  return useMutation({ mutationFn: (id: string) => removeNoticeAction(id), onSuccess: invalidate });
+  return useMutation({ mutationFn: (id: string) => removeNoticeAction(id, sunday), onSuccess: invalidate });
 }
 
 export function useDismissSuggestion(sunday: string) {

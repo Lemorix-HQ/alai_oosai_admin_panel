@@ -20,9 +20,10 @@ export interface ChurchPayload {
   code: string;
   name_ta?: string;
   kind?: Exclude<ChurchKind, 'parish'>;
-  short_name_ta?: string;
-  feast_ta?: string;
-  feast_date?: string;
+  /** null clears it. */
+  short_name_ta?: string | null;
+  feast_ta?: string | null;
+  feast_date?: string | null;
   own_announcements?: boolean;
   sort_order?: number;
   status?: 'active' | 'inactive';
