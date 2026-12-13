@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { todayIST } from "@/lib/utils";
 import PageShell from "@/components/ui/PageShell";
@@ -9,11 +10,13 @@ import { DateInput } from "@/components/ui/Field";
 import Bi from "@/components/liturgy/Bi";
 import { FormError } from "@/components/liturgy/shared";
 import DocStatus from "@/components/sunday/DocStatus";
+import AnnouncementsSheet from "@/components/sunday/AnnouncementsSheet";
 import BannsSheet from "@/components/sunday/BannsSheet";
+import NoticeEditor from "@/components/sunday/NoticeEditor";
 import IntentionsDoc from "@/components/sunday/IntentionsDoc";
 import ScheduleEditor from "@/components/sunday/ScheduleEditor";
 import { isSunday } from "@/components/sunday/format";
-import { useBannsDoc, usePack, useSchedule } from "@/hooks/useSundayPack";
+import { useAnnouncementsDoc, useBannsDoc, usePack, usePublishDoc, useSchedule } from "@/hooks/useSundayPack";
 import { useParish } from "@/hooks/useParishes";
 import { useSession } from "@/src/session/SessionProvider";
 import { P } from "@/src/session/permissions";
@@ -44,6 +47,16 @@ function SundayDocuments() {
   const pack = usePack(valid ? sunday : undefined);
   const schedule = useSchedule(valid && tab === "schedule" ? sunday : undefined);
   const banns = useBannsDoc(valid && tab === "banns" ? sunday : undefined);
+  const announcements = useAnnouncementsDoc(valid && tab === "announcements" ? sunday : undefined);
+  const publish = usePublishDoc(sunday);
+  const [published, setPublished] = useState<string | null>(null);
+  const doPublish = async (doc: "schedule" | "announcements") => {
+    setPublished(null);
+    const res = await publish.mutateAsync(doc);
+    setPublished(res.success
+      ? (res.data?.republished ? "செயலியில் புதுப்பிக்கப்பட்டது / Updated in the app" : "செயலியில் வெளியிடப்பட்டது / Published to the app")
+      : res.message || "வெளியிட இயலவில்லை / Could not publish");
+  };
   const parish = useParish(user?.parish_id ?? "").data?.data;
   const parishTa = parish?.name_ta || parish?.name || "";
   const docs = pack.data?.success ? pack.data.data?.docs : undefined;
@@ -65,6 +78,12 @@ function SundayDocuments() {
             <DateInput value={shown} onValueChange={(v) => { setTyped(v); if (isSunday(v)) { setTyped(null); go({ sunday: v }); } }} className="mt-1 block px-3 py-2 rounded-lg border text-sm" style={{ borderColor: "#dce3e9" }} />
           </label>
           <p className="text-xs text-slate-500">ஞாயிறு முதல் அடுத்த ஞாயிறு வரை / Covers this Sunday through the next Sunday</p>
+          <div className="flex-1" />
+          {valid && (
+            <Link href={`/sunday-announcements/print/all?sunday=${sunday}`} className="px-4 py-2 rounded-lg text-sm font-bold border" style={{ borderColor: "#0D5C63", color: "#0D5C63" }}>
+              <Bi ta="அனைத்தையும் அச்சிடு" en="Print all" />
+            </Link>
+          )}
         </div>
         {shown && !isSunday(shown) && <FormError message="இது ஞாயிற்றுக்கிழமை அல்ல / That date is not a Sunday" />}
 
@@ -83,9 +102,10 @@ function SundayDocuments() {
           ))}
         </nav>
 
+        {published && <p role="status" className="text-sm px-3 py-2 rounded-lg" style={{ backgroundColor: "#dcfce7", color: "#166534" }}>{published}</p>}
         {valid && tab === "schedule" && (
           <>
-            <DocStatus sunday={sunday} doc="schedule" state={docs?.schedule} printHref={printHref("schedule")} />
+            <DocStatus sunday={sunday} doc="schedule" state={docs?.schedule} printHref={printHref("schedule")} onPublish={() => doPublish("schedule")} publishing={publish.isPending} />
             {schedule.isLoading && <p className="text-sm text-slate-500">ஏற்றுகிறது… / Loading…</p>}
             {schedule.data && !schedule.data.success && <FormError message={schedule.data.message} />}
             {schedule.data?.success && schedule.data.data && (
@@ -114,7 +134,12 @@ function SundayDocuments() {
           </>
         )}
         {valid && tab === "announcements" && (
-          <p className="text-sm text-slate-500">விரைவில் / Coming next.</p>
+          <>
+            <DocStatus sunday={sunday} doc="announcements" state={docs?.announcements} printHref={printHref("announcements")} onPublish={() => doPublish("announcements")} publishing={publish.isPending} />
+            <NoticeEditor sunday={sunday} locked={docs?.announcements?.status === "final"} />
+            {announcements.data && !announcements.data.success && <FormError message={announcements.data.message} />}
+            {announcements.data?.success && announcements.data.data && <AnnouncementsSheet doc={announcements.data.data} />}
+          </>
         )}
       </div>
     </PageShell>

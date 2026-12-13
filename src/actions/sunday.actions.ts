@@ -1,7 +1,9 @@
 'use server';
 
-import { getRequest, patchRequest, postRequest } from '@/services/api';
-import type { BannsDoc, DocState, IntentionsDoc, Pack, PackDoc, Schedule, ScheduleDayPatch } from '@/src/types/sunday';
+import { deleteRequest, getRequest, patchRequest, postRequest } from '@/services/api';
+import type {
+  AnnouncementsDoc, BannsDoc, DocState, IntentionsDoc, NoticePayload, Pack, PackDoc, Schedule, ScheduleDayPatch, SundayNotice,
+} from '@/src/types/sunday';
 
 export async function getPackAction(sunday: string) {
   return getRequest<undefined, Pack>(`/sunday-packs/${sunday}`);
@@ -50,4 +52,36 @@ export async function moveMassAction(payload: { date: string; slot_id?: string; 
 /** Retires an extra Mass (the timetable change is undone). */
 export async function retireExtraMassAction(id: string) {
   return patchRequest<{ is_active: false }, unknown>(`/mass-slot-exceptions/${id}`, { is_active: false });
+}
+
+export async function listNoticesAction(sunday: string) {
+  return getRequest<{ sunday: string }, SundayNotice[]>('/sunday-notices', { sunday });
+}
+
+export async function createNoticeAction(payload: NoticePayload) {
+  return postRequest<NoticePayload, SundayNotice>('/sunday-notices', payload);
+}
+
+export async function updateNoticeAction(id: string, payload: Partial<NoticePayload>) {
+  return patchRequest<Partial<NoticePayload>, SundayNotice>(`/sunday-notices/${id}`, payload);
+}
+
+export async function removeNoticeAction(id: string) {
+  return deleteRequest<unknown>(`/sunday-notices/${id}`);
+}
+
+export async function noticeSuggestionsAction(sunday: string) {
+  return getRequest<undefined, { entry_id: string; text_ta: string }[]>(`/sunday-packs/${sunday}/notice-suggestions`);
+}
+
+export async function dismissSuggestionAction(sunday: string, entryId: string) {
+  return postRequest<Record<string, never>, unknown>(`/sunday-packs/${sunday}/notice-suggestions/${entryId}/dismiss`, {});
+}
+
+export async function getAnnouncementsDocAction(sunday: string) {
+  return getRequest<undefined, AnnouncementsDoc>(`/sunday-packs/${sunday}/announcements`);
+}
+
+export async function publishDocAction(sunday: string, doc: 'schedule' | 'announcements') {
+  return postRequest<Record<string, never>, { announcement_id: string; republished: boolean }>(`/sunday-packs/${sunday}/${doc}/publish`, {});
 }

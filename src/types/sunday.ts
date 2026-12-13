@@ -78,3 +78,28 @@ export interface BannsDoc {
   couples: { entry_id: string; wedding_date: string; reading_date: string; lines: string[] }[];
   closing: string;
 }
+
+export interface SundayNotice {
+  _id: string;
+  text_ta: string;
+  churches: 'all' | (string | null)[];
+  first_sunday: string;
+  last_sunday: string | null;
+  sort_order: number;
+  source_entry_id?: string | null;
+}
+
+export interface NoticePayload {
+  text_ta: string;
+  churches?: 'all' | (string | null)[];
+  first_sunday: string;
+  last_sunday?: string | null;
+  sort_order?: number;
+  source_entry_id?: string;
+}
+
+export interface AnnouncementsDoc {
+  sunday: string;
+  title_ta: string | null;
+  pages: { church_id: string | null; church_ta: string; date: string; leaders_this: string[]; leaders_next: string[]; items: string[] }[];
+}

@@ -4,8 +4,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   addExtraMassAction, cancelMassAction, getBannsDocAction, getIntentionsDocAction, getPackAction, getScheduleAction,
   lastLedAction, moveMassAction, retireExtraMassAction, updatePackDocAction, updateScheduleDayAction,
+  createNoticeAction, dismissSuggestionAction, getAnnouncementsDocAction, listNoticesAction, noticeSuggestionsAction,
+  publishDocAction, removeNoticeAction, updateNoticeAction,
 } from '@/actions/sunday.actions';
-import type { DocState, PackDoc, ScheduleDayPatch } from '@/src/types/sunday';
+import type { DocState, NoticePayload, PackDoc, ScheduleDayPatch } from '@/src/types/sunday';
 
 export function usePack(sunday: string | undefined) {
   return useQuery({ queryKey: ['sunday-pack', sunday], queryFn: () => getPackAction(sunday!), enabled: !!sunday });
@@ -80,4 +82,54 @@ export function useIntentionsDoc(sunday: string | undefined, q: { from?: string;
 
 export function useBannsDoc(sunday: string | undefined) {
   return useQuery({ queryKey: ['sunday-banns', sunday], queryFn: () => getBannsDocAction(sunday!), enabled: !!sunday });
+}
+
+/** Notices, suggestions and the announcements pages all move together. */
+function useInvalidateNotices(sunday: string) {
+  const qc = useQueryClient();
+  return () => {
+    qc.invalidateQueries({ queryKey: ['sunday-notices', sunday] });
+    qc.invalidateQueries({ queryKey: ['sunday-suggestions', sunday] });
+    qc.invalidateQueries({ queryKey: ['sunday-announcements'] });
+  };
+}
+
+export function useNotices(sunday: string | undefined) {
+  return useQuery({ queryKey: ['sunday-notices', sunday], queryFn: () => listNoticesAction(sunday!), enabled: !!sunday });
+}
+
+export function useSuggestions(sunday: string | undefined) {
+  return useQuery({ queryKey: ['sunday-suggestions', sunday], queryFn: () => noticeSuggestionsAction(sunday!), enabled: !!sunday });
+}
+
+export function useAnnouncementsDoc(sunday: string | undefined) {
+  return useQuery({ queryKey: ['sunday-announcements', sunday], queryFn: () => getAnnouncementsDocAction(sunday!), enabled: !!sunday });
+}
+
+export function useCreateNotice(sunday: string) {
+  const invalidate = useInvalidateNotices(sunday);
+  return useMutation({ mutationFn: (p: NoticePayload) => createNoticeAction(p), onSuccess: invalidate });
+}
+
+export function useUpdateNotice(sunday: string) {
+  const invalidate = useInvalidateNotices(sunday);
+  return useMutation({ mutationFn: ({ id, payload }: { id: string; payload: Partial<NoticePayload> }) => updateNoticeAction(id, payload), onSuccess: invalidate });
+}
+
+export function useRemoveNotice(sunday: string) {
+  const invalidate = useInvalidateNotices(sunday);
+  return useMutation({ mutationFn: (id: string) => removeNoticeAction(id), onSuccess: invalidate });
+}
+
+export function useDismissSuggestion(sunday: string) {
+  const invalidate = useInvalidateNotices(sunday);
+  return useMutation({ mutationFn: (entryId: string) => dismissSuggestionAction(sunday, entryId), onSuccess: invalidate });
+}
+
+export function usePublishDoc(sunday: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (doc: 'schedule' | 'announcements') => publishDocAction(sunday, doc),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['sunday-pack', sunday] }),
+  });
 }
