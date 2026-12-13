@@ -16,6 +16,21 @@ export interface BannsDetails {
   reading_dates?: string[];
   /** True when the office chose the Sundays instead of taking the suggested ones. */
   reading_dates_custom?: boolean;
+  /** Structured partners (entries made since the Sunday documents); the flat fields above are derived from them. */
+  groom?: BannsPartner;
+  bride?: BannsPartner;
+}
+
+export interface BannsPartner {
+  name_ta: string;
+  father_ta: string;
+  mother_ta: string;
+  home: 'our_parish' | 'other';
+  anbiyam_id?: string;
+  anbiyam_ta?: string;
+  diocese_ta?: string;
+  parish_ta?: string;
+  church_ta?: string;
 }
 
 export interface CalendarEntry {

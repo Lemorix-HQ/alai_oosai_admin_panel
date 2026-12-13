@@ -9,10 +9,11 @@ import { DateInput } from "@/components/ui/Field";
 import Bi from "@/components/liturgy/Bi";
 import { FormError } from "@/components/liturgy/shared";
 import DocStatus from "@/components/sunday/DocStatus";
+import BannsSheet from "@/components/sunday/BannsSheet";
 import IntentionsDoc from "@/components/sunday/IntentionsDoc";
 import ScheduleEditor from "@/components/sunday/ScheduleEditor";
 import { isSunday } from "@/components/sunday/format";
-import { usePack, useSchedule } from "@/hooks/useSundayPack";
+import { useBannsDoc, usePack, useSchedule } from "@/hooks/useSundayPack";
 import { useParish } from "@/hooks/useParishes";
 import { useSession } from "@/src/session/SessionProvider";
 import { P } from "@/src/session/permissions";
@@ -42,6 +43,7 @@ function SundayDocuments() {
   const valid = isSunday(sunday);
   const pack = usePack(valid ? sunday : undefined);
   const schedule = useSchedule(valid && tab === "schedule" ? sunday : undefined);
+  const banns = useBannsDoc(valid && tab === "banns" ? sunday : undefined);
   const parish = useParish(user?.parish_id ?? "").data?.data;
   const parishTa = parish?.name_ta || parish?.name || "";
   const docs = pack.data?.success ? pack.data.data?.docs : undefined;
@@ -101,7 +103,17 @@ function SundayDocuments() {
             <EmptyState icon="lock" title="அனுமதி இல்லை / You do not have permission" description="திருப்பலி கருத்து அனுமதி தேவை. / Needs the Mass intentions permission." />
           )
         )}
-        {valid && (tab === "banns" || tab === "announcements") && (
+        {valid && tab === "banns" && (
+          <>
+            <DocStatus sunday={sunday} doc="banns" state={docs?.banns} printHref={printHref("banns")} />
+            <p className="no-print text-xs text-slate-500 mb-2">
+              திருமண அறிவிப்புகளைப் பங்கு நாட்காட்டியில் சேர்க்கவும் / Add or edit banns on the parish calendar; this lists the readings from this Sunday to Saturday.
+            </p>
+            {banns.data && !banns.data.success && <FormError message={banns.data.message} />}
+            {banns.data?.success && banns.data.data && <BannsSheet doc={banns.data.data} />}
+          </>
+        )}
+        {valid && tab === "announcements" && (
           <p className="text-sm text-slate-500">விரைவில் / Coming next.</p>
         )}
       </div>

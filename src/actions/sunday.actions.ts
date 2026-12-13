@@ -1,7 +1,7 @@
 'use server';
 
 import { getRequest, patchRequest, postRequest } from '@/services/api';
-import type { DocState, IntentionsDoc, Pack, PackDoc, Schedule, ScheduleDayPatch } from '@/src/types/sunday';
+import type { BannsDoc, DocState, IntentionsDoc, Pack, PackDoc, Schedule, ScheduleDayPatch } from '@/src/types/sunday';
 
 export async function getPackAction(sunday: string) {
   return getRequest<undefined, Pack>(`/sunday-packs/${sunday}`);
@@ -21,6 +21,10 @@ export async function updateScheduleDayAction(date: string, payload: ScheduleDay
 
 export async function lastLedAction(kind: 'anbiyam' | 'sodality', ref_id: string) {
   return getRequest<{ kind: string; ref_id: string }, { date: string | null }>('/schedule-leaders/last', { kind, ref_id });
+}
+
+export async function getBannsDocAction(sunday: string) {
+  return getRequest<undefined, BannsDoc>(`/sunday-packs/${sunday}/banns`);
 }
 
 export async function getIntentionsDocAction(sunday: string, q: { from?: string; to?: string; departed_only?: boolean }) {

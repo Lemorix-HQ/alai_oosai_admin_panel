@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  addExtraMassAction, cancelMassAction, getIntentionsDocAction, getPackAction, getScheduleAction,
+  addExtraMassAction, cancelMassAction, getBannsDocAction, getIntentionsDocAction, getPackAction, getScheduleAction,
   lastLedAction, moveMassAction, retireExtraMassAction, updatePackDocAction, updateScheduleDayAction,
 } from '@/actions/sunday.actions';
 import type { DocState, PackDoc, ScheduleDayPatch } from '@/src/types/sunday';
@@ -76,4 +76,8 @@ export function useIntentionsDoc(sunday: string | undefined, q: { from?: string;
     queryFn: () => getIntentionsDocAction(sunday!, q),
     enabled: !!sunday,
   });
+}
+
+export function useBannsDoc(sunday: string | undefined) {
+  return useQuery({ queryKey: ['sunday-banns', sunday], queryFn: () => getBannsDocAction(sunday!), enabled: !!sunday });
 }

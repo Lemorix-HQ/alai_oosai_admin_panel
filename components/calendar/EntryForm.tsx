@@ -7,7 +7,7 @@ import { useSubstations } from "@/hooks/useStructure";
 import { useCreateCalendarEntry, useUpdateCalendarEntry } from "@/hooks/useParishCalendar";
 import type { CalendarEntry } from "@/src/types/calendar";
 import { BField, FormButtons, FormError, NOT_TAMIL, TAMIL_RE, TIME_RE, optEdit } from "@/components/liturgy/shared";
-import BannsFields, { EMPTY_BANNS, validateBanns, validateReadingDates, type BannsValues } from "./BannsFields";
+import BannsFields, { bannsValuesOf, partnerPayload, validateBanns, validateReadingDates, type BannsValues } from "./BannsFields";
 import { formatDate, todayIST } from "@/lib/utils";
 import { CATEGORIES, bannsSundays } from "./categories";
 
@@ -44,13 +44,7 @@ function Inner({ entry, defaultDate, onClose }: { entry: CalendarEntry | null; d
   const [announce, setAnnounce] = useState(entry?.announce_on_sunday ?? true);
   const [showInApp, setShowInApp] = useState(entry?.show_in_app ?? showByDefault(entry?.category ?? "general"));
   const [showTouched, setShowTouched] = useState(false);
-  const [banns, setBanns] = useState<BannsValues>(() => {
-    const b = entry?.banns;
-    return b ? {
-      groom_name_ta: b.groom_name_ta ?? "", groom_parents_ta: b.groom_parents_ta ?? "", groom_parish_ta: b.groom_parish_ta ?? "",
-      bride_name_ta: b.bride_name_ta ?? "", bride_parents_ta: b.bride_parents_ta ?? "", bride_parish_ta: b.bride_parish_ta ?? "",
-    } : EMPTY_BANNS;
-  });
+  const [banns, setBanns] = useState<BannsValues>(() => bannsValuesOf(entry?.banns));
   // The reading dates follow the wedding date until the office edits one. Only a set the office chose
   // (`reading_dates_custom`) counts as touched: a saved default set keeps following the wedding date.
   const [readingDates, setReadingDates] = useState<string[]>(() => {
@@ -94,7 +88,8 @@ function Inner({ entry, defaultDate, onClose }: { entry: CalendarEntry | null; d
       show_in_app: showInApp,
       ...(isBanns ? {
         banns: {
-          ...banns,
+          groom: partnerPayload(banns.groom),
+          bride: partnerPayload(banns.bride),
           wedding_date: date,
           // Untouched: omit the dates so the server works out the suggested Sundays itself (and, on an
           // edit, keeps following the wedding date). Sent: the server stores them as the office's choice.

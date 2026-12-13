@@ -72,3 +72,9 @@ export interface IntentionsDoc {
     masses: { time: string; name_ta: string; church_id: string | null; groups: { reason_ta: string | null; is_departed: boolean; names: string[] }[] }[];
   }[];
 }
+
+export interface BannsDoc {
+  sunday: string;
+  couples: { entry_id: string; wedding_date: string; reading_date: string; lines: string[] }[];
+  closing: string;
+}
