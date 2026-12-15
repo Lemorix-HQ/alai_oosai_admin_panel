@@ -1000,8 +1000,8 @@ export interface GatheringStats {
   /** Ascending by period. Percent is pooled: sum(present) / sum(eligible), 1 decimal. */
   monthly: { period: string; held: number; present: number; eligible: number; percent: number | null }[];
   /** Percent descending; Anbiyams with nothing held come last. */
-  ranking: { anbiyam_id: string; code: string; name: string; held: number; percent: number | null }[];
-  missed: { anbiyam_id: string; code: string; name: string; period: string; date: string }[];
+  ranking: { anbiyam_id: string; code: string; name: string; name_ta?: string; held: number; percent: number | null }[];
+  missed: { anbiyam_id: string; code: string; name: string; name_ta?: string; period: string; date: string }[];
 }
 
 export interface Absentee {

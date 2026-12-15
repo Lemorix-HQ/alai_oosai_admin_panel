@@ -8,6 +8,8 @@ import FilterBar from "@/components/ui/FilterBar";
 import ResourceTable, { type Column } from "@/components/ui/ResourceTable";
 import StatusPill from "@/components/ui/StatusPill";
 import RescheduleDialog from "@/components/gatherings/RescheduleDialog";
+import ScheduleDialog from "@/components/gatherings/ScheduleDialog";
+import { anbiyamName } from "@/components/gatherings/schedule";
 import { GATHERING_STATUS } from "@/components/gatherings/status";
 import { PermissionGate } from "@/src/session/PermissionGate";
 import { useSession } from "@/src/session/SessionProvider";
@@ -50,6 +52,7 @@ function GatheringsList() {
     row: GatheringRow;
     mode: "move" | "cancel";
   } | null>(null);
+  const [scheduling, setScheduling] = useState<GatheringRow | null>(null);
 
   const canRecord = can(P.gathering.record);
   const canSchedule = can(P.gathering.schedule);
@@ -77,7 +80,7 @@ function GatheringsList() {
       render: (r) => (
         <span>
           <span className="font-mono font-semibold">{r.anbiyam.code}</span>{" "}
-          <span className="text-slate-600">{r.anbiyam.name}</span>
+          <span className="text-slate-600">{anbiyamName(r.anbiyam)}</span>
         </span>
       ),
     },
@@ -138,7 +141,16 @@ function GatheringsList() {
             >
               {canRecord ? (held ? "Edit" : "Mark") : "View"}
             </Link>
-            {canSchedule && !held && (
+            {canSchedule && r.status === "unscheduled" && (
+              <button
+                className={btn}
+                style={{ borderColor: "#F59E0B", color: "#0D5C63" }}
+                onClick={() => setScheduling(r)}
+              >
+                Schedule
+              </button>
+            )}
+            {canSchedule && !held && r.status !== "unscheduled" && (
               <>
                 <button
                   className={btn}
@@ -236,6 +248,11 @@ function GatheringsList() {
         row={dialog?.row ?? null}
         mode={dialog?.mode ?? "move"}
         onClose={() => setDialog(null)}
+      />
+      <ScheduleDialog
+        key={scheduling ? `s-${scheduling.anbiyam._id}` : undefined}
+        row={scheduling}
+        onClose={() => setScheduling(null)}
       />
     </>
   );

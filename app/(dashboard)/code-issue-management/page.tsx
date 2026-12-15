@@ -1,9 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import PageShell from "@/components/ui/PageShell";
+import FilterBar from "@/components/ui/FilterBar";
 import ResourceTable, { type Column } from "@/components/ui/ResourceTable";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import CellLink from "@/components/ui/CellLink";
 import RevealedAccessCode from "@/components/families/RevealedAccessCode";
 import StatusPill, { type Tone } from "@/components/ui/StatusPill";
 import {
@@ -14,8 +17,9 @@ import {
   useReleaseAccessCodeRequest,
   useTakeAccessCodeRequest,
 } from "@/hooks/useSelfService";
+import { useAnbiyams, useMandalams } from "@/hooks/useStructure";
 import { formatDateOr, formatDateTime } from "@/lib/utils";
-import type { AccessCodeRequest } from "@/src/types";
+import type { AccessCodeRequest, Anbiyam, Mandalam } from "@/src/types";
 
 const STATE: Record<AccessCodeRequest["state"], { label: string; tone: Tone; icon: string }> = {
   waiting: { label: "Waiting", tone: "warning", icon: "hourglass_empty" },
@@ -35,7 +39,27 @@ const linkButton = "text-xs font-bold disabled:opacity-50";
  * sees who is handling each request; its phone number stays with the taker.
  */
 export default function CodeIssueManagementPage() {
-  const { data, isLoading } = useAccessCodeRequests();
+  return (
+    <Suspense fallback={<p className="text-sm text-slate-500">Loading…</p>}>
+      <CodeIssueManagement />
+    </Suspense>
+  );
+}
+
+function CodeIssueManagement() {
+  const params = useSearchParams();
+  // The server narrows the list to the caller's Anbiyams whatever is asked;
+  // these only narrow it further.
+  const { data, isLoading } = useAccessCodeRequests({
+    q: params.get("q") ?? undefined,
+    state: params.get("state") ?? undefined,
+    anbiyam_id: params.get("anbiyam_id") ?? undefined,
+    mandalam_id: params.get("mandalam_id") ?? undefined,
+  });
+  const { data: anbiyamRes } = useAnbiyams();
+  const { data: mandalamRes } = useMandalams();
+  const anbiyams = (anbiyamRes?.data ?? []) as Anbiyam[];
+  const mandalams = (mandalamRes?.data ?? []) as Mandalam[];
   const take = useTakeAccessCodeRequest();
   const release = useReleaseAccessCodeRequest();
   const deliver = useDeliverAccessCodeRequest();
@@ -63,7 +87,14 @@ export default function CodeIssueManagementPage() {
     {
       key: "family_code",
       header: "Family",
-      render: (r) => <span className="font-bold" style={{ color: "#0D5C63" }}>{r.family_code ?? "—"}</span>,
+      render: (r) =>
+        r.family_id ? (
+          <CellLink href={`/families/${r.family_id}`} title="Open this family's card" className="font-bold">
+            {r.family_code ?? "—"}
+          </CellLink>
+        ) : (
+          <span className="font-bold" style={{ color: "#0D5C63" }}>{r.family_code ?? "—"}</span>
+        ),
     },
     {
       key: "phone",
@@ -184,6 +215,31 @@ export default function CodeIssueManagementPage() {
       title="Code Issue Management"
       subtitle="Security code requests raised from the family self-service form. Take a request before working on it."
     >
+      <FilterBar
+        searchPlaceholder="Search by family code…"
+        tamilSearch={false}
+        filters={[
+          {
+            key: "state",
+            label: "Status",
+            options: Object.entries(STATE).map(([value, s]) => ({ value, label: s.label })),
+          },
+          {
+            key: "anbiyam_id",
+            label: "Anbiyam",
+            options: anbiyams.map((a) => ({
+              value: a._id,
+              label: `${a.code}${a.name_ta ? ` · ${a.name_ta}` : ""}`,
+            })),
+          },
+          {
+            key: "mandalam_id",
+            label: "Mandalam",
+            options: mandalams.map((m) => ({ value: m._id, label: `${m.code} · ${m.name}` })),
+          },
+        ]}
+      />
+
       {error && (
         <div
           className="mb-4 px-4 py-3 rounded-lg text-sm font-medium"

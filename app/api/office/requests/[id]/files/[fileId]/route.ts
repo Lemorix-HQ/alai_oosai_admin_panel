@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { AUTH_COOKIE } from "@/src/session/cookie";
 
-const API_BASE = process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
+const API_BASE = process.env.API_URL || "http://localhost:3000";
 const OBJECT_ID = /^[a-f0-9]{24}$/i;
 
 /**

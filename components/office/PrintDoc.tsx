@@ -21,15 +21,9 @@ export const DOC_PRINT_CSS = `
 `;
 
 const noop = () => () => {};
-/**
- * The public address the printed verify URL points at. `NEXT_PUBLIC_PANEL_URL` when set — a
- * certificate printed from a staff laptop on localhost or an internal host must still send the
- * reader to the public panel — otherwise the address the browser is on. Empty on the server.
- */
-export function usePanelBase() {
-  const origin = useSyncExternalStore(noop, () => window.location.origin, () => "");
-  const configured = (process.env.NEXT_PUBLIC_PANEL_URL ?? "").trim().replace(/\/+$/, "");
-  return configured || origin;
+/** The address the browser is on. Empty on the server. */
+function useOrigin() {
+  return useSyncExternalStore(noop, () => window.location.origin, () => "");
 }
 
 /** A QR code for `url` as an image data URL; empty until it is drawn. */
@@ -67,9 +61,14 @@ export function Letterhead({ parish }: { parish: PrintParish | null }) {
 }
 
 /** Number, issue date, signature and seal space, and the verify code: a QR plus the code and address in plain text. */
-export function DocFooter({ issuedOn, verifyCode, verifyPath, signer }: { issuedOn: string; verifyCode: string; verifyPath: string; signer?: string }) {
-  const base = usePanelBase();
-  const verifyUrl = base ? `${base}${verifyPath}` : "";
+/**
+ * `verifyUrl` is the full public address, built from PANEL_URL by the print action — a certificate
+ * printed from a staff laptop on localhost or an internal host must still send the reader to the
+ * public panel. Without it, the address the browser is on.
+ */
+export function DocFooter({ issuedOn, verifyCode, verifyPath, verifyUrl: configured, signer }: { issuedOn: string; verifyCode: string; verifyPath: string; verifyUrl?: string | null; signer?: string }) {
+  const origin = useOrigin();
+  const verifyUrl = configured || (origin ? `${origin}${verifyPath}` : "");
   const qr = useQrDataUrl(verifyUrl);
   return (
     <footer className="sheet-keep mt-10 space-y-6">

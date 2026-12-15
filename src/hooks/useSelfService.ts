@@ -10,6 +10,7 @@ import {
   releaseAccessCodeRequestAction,
   revokeAccessCodeAction,
   takeAccessCodeRequestAction,
+  type AccessCodeRequestQuery,
 } from '@/actions/self-service.actions';
 
 export function useAccessCodeStatus(familyId: string, enabled = true) {
@@ -57,10 +58,10 @@ export function useRevokeAccessCode(familyId: string) {
 }
 
 /** The Code Issue Management screen's list. */
-export function useAccessCodeRequests() {
+export function useAccessCodeRequests(query: AccessCodeRequestQuery = {}) {
   return useQuery({
-    queryKey: ['access-code-requests'],
-    queryFn: () => listAccessCodeRequestsAction(),
+    queryKey: ['access-code-requests', query],
+    queryFn: () => listAccessCodeRequestsAction(query),
     // Polled, not just short-lived: a colleague taking a request is exactly
     // what the person looking at this screen needs to see without reloading.
     staleTime: 15 * 1000,

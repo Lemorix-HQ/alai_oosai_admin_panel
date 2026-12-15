@@ -173,7 +173,7 @@ export default function CertificatePrintPage() {
           )}
           {c.certificate.issued_to && <p className="mt-4 text-xs text-slate-600">பெற்றவர் / Issued to: {c.certificate.issued_to}</p>}
 
-          <DocFooter issuedOn={c.certificate.issued_on} verifyCode={c.certificate.verify_code} verifyPath={c.certificate.verify_path} />
+          <DocFooter issuedOn={c.certificate.issued_on} verifyCode={c.certificate.verify_code} verifyPath={c.certificate.verify_path} verifyUrl={c.certificate.verify_url} />
         </article>
       )}
     </PageShell>

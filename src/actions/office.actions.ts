@@ -203,6 +203,16 @@ export async function updateServiceFeeAction(id: string, payload: UpdateFeePaylo
   return patchRequest<UpdateFeePayload, ServiceFee>(`/service-fees/${id}`, payload);
 }
 
+/**
+ * The address a printed certificate or letter sends its reader to, e.g.
+ * https://admin.alaiosai.in/verify/AB12CD. PANEL_URL is read here, at runtime, so the same image
+ * serves every stack. Unset: null, and the sheet falls back to the printing browser's own address.
+ */
+function verifyUrl(path: string): string | null {
+  const base = (process.env.PANEL_URL ?? '').trim().replace(/\/+$/, '');
+  return base ? `${base}${path}` : null;
+}
+
 // ---- certificates ------------------------------------------------------------------------
 
 export async function linkRegisterEntryAction(id: string, entry_id: string) {
@@ -212,7 +222,9 @@ export async function issueCertificateAction(id: string, payload: FeeWaiver = {}
   return postRequest<FeeWaiver, IssuedDocument>(`/service-requests/${id}/issue-certificate`, payload);
 }
 export async function getCertificatePrintAction(id: string) {
-  return getRequest<undefined, CertificatePrint>(`/service-requests/${id}/certificate`);
+  const res = await getRequest<undefined, CertificatePrint>(`/service-requests/${id}/certificate`);
+  if (res.data) res.data.certificate.verify_url = verifyUrl(res.data.certificate.verify_path);
+  return res;
 }
 export async function revokeCertificateAction(certificateId: string, reason_ta: string) {
   return postRequest<{ reason_ta: string }, { id: string; certificate_number: string; revoked_at: string }>(
@@ -230,7 +242,9 @@ export async function issueCanonicalLetterAction(id: string, payload: IssueCanon
   return postRequest<IssueCanonicalLetterPayload, IssuedDocument>(`/service-requests/${id}/issue-canonical-letter`, payload);
 }
 export async function getLetterPrintAction(id: string) {
-  return getRequest<undefined, LetterPrint>(`/service-requests/${id}/letter`);
+  const res = await getRequest<undefined, LetterPrint>(`/service-requests/${id}/letter`);
+  if (res.data) res.data.letter.verify_url = verifyUrl(res.data.letter.verify_path);
+  return res;
 }
 
 // ---- registers ----------------------------------------------------------------------------

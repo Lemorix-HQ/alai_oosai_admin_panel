@@ -189,6 +189,8 @@ export interface CertificatePrint {
     number: string;
     verify_code: string;
     verify_path: string;
+    /** Added by getCertificatePrintAction from PANEL_URL; null when that is unset. */
+    verify_url?: string | null;
     type: string;
     purpose: string | null;
     issued_on: string;
@@ -216,6 +218,8 @@ export interface LetterPrint {
     number: string;
     verify_code: string;
     verify_path: string;
+    /** Added by getLetterPrintAction from PANEL_URL; null when that is unset. */
+    verify_url?: string | null;
     type: string;
     issued_on: string;
     revoked: boolean;

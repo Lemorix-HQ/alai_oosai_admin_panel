@@ -13,14 +13,12 @@ import { isIP } from 'node:net';
  * container `localhost` is the admin container itself and the API is at
  * http://api:3000.
  *
- * API_URL is therefore read first, at runtime. NEXT_PUBLIC_API_URL is kept as
- * the fallback for local development, where the two addresses happen to be the
- * same — but it is the wrong tool for this job: the NEXT_PUBLIC_ prefix means
- * it is inlined at BUILD time, so it cannot describe a network the image is
- * later run on.
+ * It is read at runtime and is never NEXT_PUBLIC_: that prefix inlines the
+ * value at BUILD time, so it could not describe a network the image is later
+ * run on. Set it in the compose file's `environment:` block, or `.env` for
+ * `npm run dev`.
  */
-const API_BASE =
-  process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+const API_BASE = process.env.API_URL || 'http://localhost:3000';
 export type ApiResponse<T = unknown> = {
   success: boolean;
   message: string;

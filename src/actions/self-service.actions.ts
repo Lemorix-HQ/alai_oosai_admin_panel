@@ -33,8 +33,15 @@ export async function revokeAccessCodeAction(familyId: string) {
 }
 
 /** The Code Issue Management screen's list — what a household's own request leaves for staff. */
-export async function listAccessCodeRequestsAction() {
-  return getRequest<undefined, AccessCodeRequest[]>('/access-code-requests');
+export interface AccessCodeRequestQuery {
+  q?: string;
+  state?: string;
+  anbiyam_id?: string;
+  mandalam_id?: string;
+}
+
+export async function listAccessCodeRequestsAction(query: AccessCodeRequestQuery = {}) {
+  return getRequest<AccessCodeRequestQuery, AccessCodeRequest[]>('/access-code-requests', query);
 }
 
 /** Claims a request; refused with who has it if somebody got there first. */

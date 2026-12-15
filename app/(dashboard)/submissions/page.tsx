@@ -9,12 +9,13 @@ import Pagination from "@/components/ui/Pagination";
 import ResourceTable, { type Column } from "@/components/ui/ResourceTable";
 import StatusPill from "@/components/ui/StatusPill";
 import { useSubmissions } from "@/hooks/usePastoral";
+import { useAnbiyams, useMandalams } from "@/hooks/useStructure";
 import {
   RELATIONSHIP_LABEL,
   SUBMISSION_STATUS_LABEL,
   submissionStatusTone,
 } from "@/src/lib/domain-labels";
-import type { SelfServiceSubmission } from "@/src/types";
+import type { Anbiyam, Mandalam, SelfServiceSubmission } from "@/src/types";
 import { formatDateOr } from "@/lib/utils";
 
 const familyOf = (ref: SelfServiceSubmission["family_id"]) =>
@@ -30,10 +31,19 @@ function SubmissionsList() {
   const familyId = params.get("family_id") ?? undefined;
 
   const { data, isLoading } = useSubmissions({
+    q: params.get("q") ?? undefined,
     status: params.get("status") ?? undefined,
+    anbiyam_id: params.get("anbiyam_id") ?? undefined,
+    mandalam_id: params.get("mandalam_id") ?? undefined,
     family_id: familyId,
     page,
   });
+  // Both lists come back already narrowed to the caller's scope, so a faculty
+  // member is offered only the Anbiyams and Mandalams they are assigned to.
+  const { data: anbiyamRes } = useAnbiyams();
+  const { data: mandalamRes } = useMandalams();
+  const anbiyams = (anbiyamRes?.data ?? []) as Anbiyam[];
+  const mandalams = (mandalamRes?.data ?? []) as Mandalam[];
 
   const paged = data?.data;
   const rows = paged?.rows ?? [];
@@ -83,6 +93,7 @@ function SubmissionsList() {
       )}
 
       <FilterBar
+        searchPlaceholder="Search by family code or who filled it in…"
         filters={[
           {
             key: "status",
@@ -91,6 +102,19 @@ function SubmissionsList() {
               value,
               label,
             })),
+          },
+          {
+            key: "anbiyam_id",
+            label: "Anbiyam",
+            options: anbiyams.map((a) => ({
+              value: a._id,
+              label: `${a.code}${a.name_ta ? ` · ${a.name_ta}` : ""}`,
+            })),
+          },
+          {
+            key: "mandalam_id",
+            label: "Mandalam",
+            options: mandalams.map((m) => ({ value: m._id, label: `${m.code} · ${m.name}` })),
           },
         ]}
       />

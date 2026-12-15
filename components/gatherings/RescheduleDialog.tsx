@@ -4,6 +4,7 @@ import { useState } from "react";
 import DateInput from "@/components/ui/DateInput";
 import SlideOver from "@/components/ui/SlideOver";
 import { useReschedule } from "@/hooks/useGatherings";
+import { anbiyamName } from "./schedule";
 import type { GatheringRow } from "@/src/types";
 
 /** Last day of a 'YYYY-MM' period, as ISO. */
@@ -59,7 +60,7 @@ export default function RescheduleDialog({
     <SlideOver
       open
       title={move ? "Move gathering" : "Cancel gathering"}
-      description={`${row.anbiyam.code} · ${row.anbiyam.name}`}
+      description={`${row.anbiyam.code} · ${anbiyamName(row.anbiyam)}`}
       onClose={onClose}
     >
       <form onSubmit={submit} className="space-y-4">

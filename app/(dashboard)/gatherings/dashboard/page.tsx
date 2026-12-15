@@ -9,6 +9,7 @@ import ResourceTable, { type Column } from "@/components/ui/ResourceTable";
 import AttendanceLine from "@/components/gatherings/AttendanceLine";
 import RankingBars from "@/components/gatherings/RankingBars";
 import { memberName } from "@/components/gatherings/memberName";
+import { anbiyamName } from "@/components/gatherings/schedule";
 import {
   currentPeriod,
   periodLabel,
@@ -113,7 +114,7 @@ function Dashboard() {
       render: (r) => (
         <span>
           <span className="font-mono font-semibold">{r.code}</span>{" "}
-          <span className="text-slate-600">{r.name}</span>
+          <span className="text-slate-600">{anbiyamName(r)}</span>
         </span>
       ),
     },
@@ -185,7 +186,7 @@ function Dashboard() {
           <option value="">Anbiyam: All</option>
           {anbiyams.map((a) => (
             <option key={a._id} value={a._id}>
-              {a.code} · {a.name}
+              {a.code} · {anbiyamName(a)}
             </option>
           ))}
         </select>

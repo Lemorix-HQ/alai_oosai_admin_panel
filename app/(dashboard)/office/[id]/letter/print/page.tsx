@@ -73,7 +73,7 @@ export default function LetterPrintPage() {
             {paras(l.body_en).map((p, i) => <p key={i}>{p}</p>)}
             {l.notice_en && <p className="text-xs">{l.notice_en}</p>}
           </div>
-          <DocFooter issuedOn={l.issued_on} verifyCode={l.verify_code} verifyPath={l.verify_path} />
+          <DocFooter issuedOn={l.issued_on} verifyCode={l.verify_code} verifyPath={l.verify_path} verifyUrl={l.verify_url} />
         </article>
       )}
     </PageShell>

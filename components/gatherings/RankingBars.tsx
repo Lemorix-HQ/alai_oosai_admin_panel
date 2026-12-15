@@ -3,6 +3,7 @@
 import { useId } from "react";
 import type { GatheringStats } from "@/src/types";
 import { useContainerWidth } from "./useContainerWidth";
+import { anbiyamName } from "./schedule";
 
 type Row = GatheringStats["ranking"][number];
 
@@ -59,17 +60,17 @@ export default function RankingBars({ ranking }: { ranking: Row[] }) {
         <title>Attendance by Anbiyam</title>
         <desc id={`${uid}-d`}>
           {ranking.length} Anbiyams ranked by attendance.
-          {best ? ` Highest: ${best.code} ${best.name}, ${best.percent}%.` : " None held a gathering in this range."}
+          {best ? ` Highest: ${best.code} ${anbiyamName(best)}, ${best.percent}%.` : " None held a gathering in this range."}
         </desc>
 
         {ranking.map((r, i) => {
           const top = i * ROW + 2;
-          const label = fit(`${r.code} · ${r.name}`, maxChars);
+          const label = fit(`${r.code} · ${anbiyamName(r)}`, maxChars);
           const w = r.percent === null ? 0 : (r.percent / 100) * barMax;
           const tip =
             r.percent === null
-              ? `${r.code} ${r.name}: no gatherings held`
-              : `${r.code} ${r.name}: ${r.percent}% over ${r.held} gathering${r.held === 1 ? "" : "s"}`;
+              ? `${r.code} ${anbiyamName(r)}: no gatherings held`
+              : `${r.code} ${anbiyamName(r)}: ${r.percent}% over ${r.held} gathering${r.held === 1 ? "" : "s"}`;
           return (
             <g key={r.anbiyam_id} className="group">
               <title>{tip}</title>
