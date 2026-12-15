@@ -1,0 +1,172 @@
+'use client';
+
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  completeMeetingAction,
+  createBehalfRequestAction,
+  createCounterRequestAction,
+  createRegisterEntryAction,
+  getCertificatePrintAction,
+  getLetterPrintAction,
+  getRegisterEntryAction,
+  getServiceRequestAction,
+  issueCanonicalLetterAction,
+  issueCertificateAction,
+  issueLetterAction,
+  linkRegisterEntryAction,
+  listServiceFeesAction,
+  listServiceRequestsAction,
+  markRequestPaidAction,
+  refundDoneAction,
+  resetPaymentAction,
+  revokeCertificateAction,
+  searchRegistersAction,
+  updateServiceFeeAction,
+  updateServiceRequestAction,
+  uploadRequestFileAction,
+  verifyCertificateAction,
+  type BehalfRequestPayload,
+  type CounterRequestPayload,
+  type CreateRegisterEntryPayload,
+  type FeeWaiver,
+  type IssueCanonicalLetterPayload,
+  type RegisterSearchQuery,
+  type RequestListQuery,
+  type UpdateFeePayload,
+  type UpdateRequestPayload,
+} from '@/actions/office.actions';
+import type { ApiResponse } from '@/services/api';
+
+const KEY = 'office-requests';
+
+// ---- requests ------------------------------------------------------------------------------
+
+export function useServiceRequests(q: RequestListQuery, enabled = true) {
+  return useQuery({
+    queryKey: [KEY, 'list', q],
+    queryFn: () => listServiceRequestsAction(q),
+    enabled,
+    placeholderData: keepPreviousData,
+  });
+}
+export function useServiceRequest(id: string | undefined, enabled = true) {
+  return useQuery({
+    queryKey: [KEY, 'one', id],
+    queryFn: () => getServiceRequestAction(id as string),
+    enabled: enabled && Boolean(id),
+  });
+}
+
+/**
+ * Every write on a request changes what the queue and the open request show, and often the
+ * fees and printed document too. The server's copy is the truth, so invalidate on success or not:
+ * a refused write usually means the request moved on.
+ */
+function useRequestMutation<V, R>(fn: (v: V) => Promise<ApiResponse<R>>) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: fn,
+    onSettled: () => qc.invalidateQueries({ queryKey: [KEY] }),
+  });
+}
+
+export function useCreateCounterRequest() {
+  return useRequestMutation((p: CounterRequestPayload) => createCounterRequestAction(p));
+}
+export function useCreateBehalfRequest() {
+  return useRequestMutation((p: BehalfRequestPayload) => createBehalfRequestAction(p));
+}
+export function useUpdateServiceRequest() {
+  return useRequestMutation((v: { id: string; payload: UpdateRequestPayload }) => updateServiceRequestAction(v.id, v.payload));
+}
+export function useMarkRequestPaid() {
+  return useRequestMutation((v: { id: string; receipt_number: string }) => markRequestPaidAction(v.id, v.receipt_number));
+}
+export function useRefundDone() {
+  return useRequestMutation((v: { id: string; reference: string }) => refundDoneAction(v.id, v.reference));
+}
+export function useResetPayment() {
+  return useRequestMutation((id: string) => resetPaymentAction(id));
+}
+export function useCompleteMeeting() {
+  return useRequestMutation((v: { id: string; note_ta?: string }) => completeMeetingAction(v.id, v.note_ta));
+}
+export function useUploadRequestFile() {
+  return useRequestMutation((v: { id: string; formData: FormData }) => uploadRequestFileAction(v.id, v.formData));
+}
+export function useLinkRegisterEntry() {
+  return useRequestMutation((v: { id: string; entry_id: string }) => linkRegisterEntryAction(v.id, v.entry_id));
+}
+export function useIssueCertificate() {
+  return useRequestMutation((v: { id: string; waiver?: FeeWaiver }) => issueCertificateAction(v.id, v.waiver));
+}
+export function useRevokeCertificate() {
+  return useRequestMutation((v: { certificateId: string; reason_ta: string }) => revokeCertificateAction(v.certificateId, v.reason_ta));
+}
+export function useIssueLetter() {
+  return useRequestMutation((v: { id: string; payload?: FeeWaiver & { extra_ta?: string } }) => issueLetterAction(v.id, v.payload));
+}
+export function useIssueCanonicalLetter() {
+  return useRequestMutation((v: { id: string; payload: IssueCanonicalLetterPayload }) => issueCanonicalLetterAction(v.id, v.payload));
+}
+
+// ---- printed documents ------------------------------------------------------------------------
+
+export function useCertificatePrint(id: string | undefined, enabled = true) {
+  return useQuery({
+    queryKey: [KEY, 'certificate', id],
+    queryFn: () => getCertificatePrintAction(id as string),
+    enabled: enabled && Boolean(id),
+  });
+}
+export function useLetterPrint(id: string | undefined, enabled = true) {
+  return useQuery({
+    queryKey: [KEY, 'letter', id],
+    queryFn: () => getLetterPrintAction(id as string),
+    enabled: enabled && Boolean(id),
+  });
+}
+
+// ---- fees ---------------------------------------------------------------------------------------
+
+export function useServiceFees(enabled = true) {
+  return useQuery({ queryKey: ['office-fees'], queryFn: () => listServiceFeesAction(), enabled });
+}
+export function useUpdateServiceFee() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { id: string; payload: UpdateFeePayload }) => updateServiceFeeAction(v.id, v.payload),
+    onSuccess: (res) => { if (res.success) qc.invalidateQueries({ queryKey: ['office-fees'] }); },
+  });
+}
+
+// ---- registers -----------------------------------------------------------------------------------
+
+/** Runs only once a name or a member is given: the server refuses an empty search. */
+export function useRegisterSearch(q: RegisterSearchQuery, enabled = true) {
+  return useQuery({
+    queryKey: ['office-register-search', q],
+    queryFn: () => searchRegistersAction(q),
+    enabled: enabled && Boolean(q.name?.trim() || q.member_id),
+  });
+}
+export function useRegisterEntry(id: string | undefined, enabled = true) {
+  return useQuery({
+    queryKey: ['office-register-entry', id],
+    queryFn: () => getRegisterEntryAction(id as string),
+    enabled: enabled && Boolean(id),
+  });
+}
+export function useCreateRegisterEntry() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (p: CreateRegisterEntryPayload) => createRegisterEntryAction(p),
+    onSuccess: (res) => { if (res.success) qc.invalidateQueries({ queryKey: ['office-register-search'] }); },
+  });
+}
+
+// ---- public verification ---------------------------------------------------------------------------
+
+export function useVerifyCertificate() {
+  return useMutation({ mutationFn: (code: string) => verifyCertificateAction(code) });
+}

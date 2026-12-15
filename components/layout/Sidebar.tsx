@@ -22,8 +22,8 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
     await logoutAction();
   }
 
-  function isActive(href: string) {
-    if (href === "/") return pathname === "/";
+  function isActive(href: string, exact?: boolean) {
+    if (href === "/" || exact) return pathname === href;
     return pathname.startsWith(href);
   }
 
@@ -85,7 +85,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
                 </p>
               )}
               {section.items.map((item) => {
-                const active = isActive(item.href);
+                const active = isActive(item.href, item.exact);
                 return (
                   <Link
                     key={item.href}

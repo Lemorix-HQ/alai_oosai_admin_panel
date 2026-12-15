@@ -28,7 +28,7 @@ import type {
   SubmittedSitting,
 } from "@/src/types";
 
-/** Same shape the backend validates phone numbers against (register-send-otp.dto.ts). */
+/** Ten digits: the form every number is reduced to for comparison (backend src/common/phone/phone-key.ts). */
 const isValidPhone = (v: string) => /^[0-9]{10}$/.test(v.trim());
 
 /**

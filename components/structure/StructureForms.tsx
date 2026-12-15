@@ -1,6 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { useSession } from "@/src/session/SessionProvider";
+import { P } from "@/src/session/permissions";
+import { useSetMeetingSchedule } from "@/hooks/useGatherings";
 import { Field, FormActions, Select, TamilTextInput, TextInput } from "@/components/ui/Field";
 import {
   useCreateAnbiyam,
@@ -10,7 +13,8 @@ import {
   useUpdateMandalam,
   useUpdateSubstation,
 } from "@/hooks/useStructure";
-import type { Anbiyam, Mandalam, Substation } from "@/src/types";
+import { TIME_RE, WEEKDAYS, WEEK_OPTIONS, scheduleLabel } from "@/components/gatherings/schedule";
+import type { Anbiyam, Mandalam, MeetingSchedule, Substation, WeekOfMonth } from "@/src/types";
 
 export function MandalamForm({
   initial,
@@ -113,14 +117,22 @@ export function AnbiyamForm({
 }) {
   const create = useCreateAnbiyam();
   const update = useUpdateAnbiyam();
+  const setSchedule = useSetMeetingSchedule();
+  const { can } = useSession();
+  const canSchedule = can(P.gathering.schedule);
   const [error, setError] = useState<string | null>(null);
+  // Empty week = "No fixed day".
+  const [sched, setSched] = useState({
+    week: initial?.meeting_schedule ? String(initial.meeting_schedule.week_of_month) : "",
+    weekday: initial?.meeting_schedule ? String(initial.meeting_schedule.weekday) : "",
+    time: initial?.meeting_schedule?.time ?? "",
+  });
   const [v, setV] = useState({
     code: initial?.code ?? "",
     name: initial?.name ?? "",
     name_ta: initial?.name_ta ?? "",
     mandalam_id: (initial?.mandalam_id as string) ?? "",
     patron_saint: initial?.patron_saint ?? "",
-    meeting_day: initial?.meeting_day ?? "",
     meeting_place: initial?.meeting_place ?? "",
     sequence: initial?.sequence ? String(initial.sequence) : "",
   });
@@ -135,21 +147,47 @@ export function AnbiyamForm({
     setError(null);
     if (!v.code.trim()) return setError("Code is required — it is the prefix of every family code here.");
 
+    let schedule: MeetingSchedule | null = null;
+    if (sched.week !== "" || sched.weekday !== "") {
+      if (sched.week === "" || sched.weekday === "") return setError("Pick both the week and the day, or choose No fixed day.");
+      const time = sched.time.trim();
+      if (time && !TIME_RE.test(time)) return setError("Time must be 24-hour HH:mm, for example 18:30.");
+      schedule = {
+        week_of_month: Number(sched.week) as WeekOfMonth,
+        weekday: Number(sched.weekday),
+        ...(time ? { time } : {}),
+      };
+    }
+    const before = initial?.meeting_schedule ?? null;
+    const scheduleChanged =
+      (before?.week_of_month ?? null) !== (schedule?.week_of_month ?? null) ||
+      (before?.weekday ?? null) !== (schedule?.weekday ?? null) ||
+      (before?.time ?? "") !== (schedule?.time ?? "");
+
     const payload = {
       code: v.code.trim().toUpperCase(),
       name: v.name.trim() || undefined,
       name_ta: v.name_ta.trim() || undefined,
       mandalam_id: v.mandalam_id || undefined,
       patron_saint: v.patron_saint.trim() || undefined,
-      meeting_day: v.meeting_day.trim() || undefined,
       meeting_place: v.meeting_place.trim() || undefined,
       sequence: v.sequence ? Number(v.sequence) : undefined,
     };
     const res = initial
       ? await update.mutateAsync({ id: initial._id, payload })
       : await create.mutateAsync(payload);
-    if (!res.success) setError(res.message);
-    else onDone();
+    if (!res.success) return setError(res.message);
+
+    // The schedule has its own route and permission. For a new Anbiyam it can
+    // only be set once the id exists.
+    if (canSchedule && scheduleChanged) {
+      const anbiyamId = initial?._id ?? (res.data as Anbiyam | undefined)?._id;
+      if (anbiyamId) {
+        const sres = await setSchedule.mutateAsync({ anbiyamId, schedule });
+        if (!sres.success) return setError(`Anbiyam saved, but the meeting day was not: ${sres.message}`);
+      }
+    }
+    onDone();
   }
 
   return (
@@ -190,24 +228,64 @@ export function AnbiyamForm({
       <Field label="Patron saint" lang="tamil">
         <TamilTextInput value={v.patron_saint} onChange={(e) => setV({ ...v, patron_saint: e.target.value })} />
       </Field>
-      <div className="grid grid-cols-2 gap-3">
-        <Field label="Meeting day">
-          <TextInput value={v.meeting_day} onChange={(e) => setV({ ...v, meeting_day: e.target.value })} placeholder="Friday" />
-        </Field>
-        <Field label="Display order">
-          <TextInput
-            type="number"
-            min={1}
-            value={v.sequence}
-            onChange={(e) => setV({ ...v, sequence: e.target.value })}
-          />
-        </Field>
-      </div>
+      <Field label="Meeting day" hint={canSchedule ? undefined : "You can view the schedule but not change it."}>
+        {canSchedule ? (
+          <div className="grid grid-cols-3 gap-3">
+            <Select
+              aria-label="Week of month"
+              value={sched.week}
+              onChange={(e) => {
+                const week = e.target.value;
+                // "No fixed day" clears the whole rule.
+                setSched(week === "" ? { week: "", weekday: "", time: "" } : { ...sched, week });
+              }}
+            >
+              <option value="">No fixed day</option>
+              {WEEK_OPTIONS.map((w) => (
+                <option key={w.value} value={w.value}>
+                  {w.label}
+                </option>
+              ))}
+            </Select>
+            <Select
+              aria-label="Day of week"
+              value={sched.weekday}
+              disabled={sched.week === ""}
+              onChange={(e) => setSched({ ...sched, weekday: e.target.value })}
+            >
+              <option value="">Day</option>
+              {WEEKDAYS.map((d, i) => (
+                <option key={d} value={i}>
+                  {d}
+                </option>
+              ))}
+            </Select>
+            <TextInput
+              aria-label="Meeting time, 24-hour HH:mm"
+              value={sched.time}
+              disabled={sched.week === ""}
+              onChange={(e) => setSched({ ...sched, time: e.target.value })}
+              placeholder="18:30"
+              maxLength={5}
+            />
+          </div>
+        ) : (
+          <TextInput value={scheduleLabel(initial?.meeting_schedule)} readOnly disabled />
+        )}
+      </Field>
+      <Field label="Display order">
+        <TextInput
+          type="number"
+          min={1}
+          value={v.sequence}
+          onChange={(e) => setV({ ...v, sequence: e.target.value })}
+        />
+      </Field>
       <Field label="Meeting place" lang="tamil">
         <TamilTextInput value={v.meeting_place} onChange={(e) => setV({ ...v, meeting_place: e.target.value })} />
       </Field>
       <FormActions
-        submitting={create.isPending || update.isPending}
+        submitting={create.isPending || update.isPending || setSchedule.isPending}
         submitLabel={initial ? "Save Anbiyam" : "Create Anbiyam"}
         error={error}
         onCancel={onDone}

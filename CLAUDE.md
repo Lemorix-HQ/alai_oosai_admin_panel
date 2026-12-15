@@ -7,7 +7,9 @@
 ## Stack
 - **Next.js 16.2.2** (Turbopack), React 19, Tailwind CSS 4
 - **TanStack Query v5** — server actions are used as `queryFn` / `mutationFn` (no axios/fetch in client components)
-- **Formik** — `useFormik` with inline `validate` function (no Yup)
+- **Formik** — `useFormik`, mostly with an inline `validate` function. Yup schemas in
+  `src/validations/` back the login, forgot-password and set-password forms
+  (`validationSchema`); don't add Yup elsewhere without reason.
 - **JWT** stored in an httpOnly cookie named by `AUTH_COOKIE` (`src/session/cookie.ts`); decoded with `jwt-decode`
 
 ---
@@ -34,23 +36,25 @@ Next.js 16 changed the `revalidateTag` signature. Do NOT use it. Client-side cac
 
 ---
 
-## CRITICAL: Backend ResponseTransformInterceptor
+## Backend response shape
 
-The NestJS backend (`alai_oosai_backend`) wraps **all successful HTTP responses** as:
+The backend's `ResponseTransformInterceptor` is **disabled** (commented out in
+`alai_oosai_backend/src/main.ts`). Successful and service-level-failure responses arrive as
+the service returned them:
 ```json
-{ "response": { "success": true, "message": "...", "data": ... } }
+{ "success": true, "message": "...", "data": ... }
 ```
-
-Error responses from exception filters are **NOT wrapped**:
+Errors thrown by guards, validation or `NotFound…` come from the exception filter:
 ```json
 { "statusCode": 400, "message": "...", "error": "Bad Request", "path": "...", "timestamp": "..." }
 ```
 
-The `src/services/api.ts` unwrapper handles this:
-- If `'response' in raw` → return `raw.response`
+`src/services/api.ts` handles every shape:
+- If `'response' in raw` → return `raw.response` (kept in case the wrapper is re-enabled)
 - If `'statusCode' in raw` → map to `{ success: false, message }`
+- Otherwise → return the body as is
 
-**Never** return raw `res.json()` directly — it will always look like `{ success: undefined }`.
+**Never** return raw `res.json()` from an action — always go through `api.ts`.
 
 ---
 
@@ -70,7 +74,7 @@ Client components must call server actions from `src/actions/*.actions.ts`.
 - `GET /logout` clears the cookie. The dashboard layout redirects there, not to
   `/login`, when `/auth/me` rejects the token — a Server Component cannot delete a
   cookie, and `/login` with a cookie still set bounces back to `/` and loops.
-- JWT payload shape: `{ sub, phone, role, name, parish_id?, iat, exp }`
+- JWT payload shape: `{ sub, phone, account_type, name, parish_id?, iat, exp }` (`parish_id` absent for `super_admin`). Permissions, scope, member and family come from `GET /auth/me`, never from the token.
 - Edge auth lives in **`proxy.ts` at the repo root** — Next 16's rename of
   `middleware`. There is no `src/middleware.ts`. It answers only "is there a cookie":
   it does not decode the JWT, because the cookie carries a token rather than a
@@ -162,7 +166,7 @@ Two traps worth knowing before you build against these:
 - `PATCH /users/:id` — JSON body: `{ name: string }`. Uses JWT middleware (not Passport guard).
 
 ### Parishes (`/parishes`)
-- `GET /parishes/:id` — No auth required. Returns `{ _id, name }` directly (NOT in the standard `{ success, data }` format). Use `getParishNameAction` from `src/actions/parishes.actions.ts` which handles this non-standard response.
+- `GET /parishes/:id` — needs a session with `parish.read`, and answers in the standard `{ success, data }` shape. `getParishNameAction` in `src/actions/parishes.actions.ts` reads `data.name` and still falls back to the old bare `{ _id, name }` shape.
 
 ### Sodalities (`/sodalities`)
 - Parish-wide, not Anbiyam-scoped — a sodality is a parish association (Legion of Mary,
@@ -182,25 +186,50 @@ Two traps worth knowing before you build against these:
 ## File Structure Reference
 
 ```
+proxy.ts                     # edge auth: PUBLIC_PATHS, TOKEN_PATHS (Next 16 "middleware")
+app/
+├── (auth)/                  # login, forgot-password, accept-invite, reset-password, family-update (public)
+├── (dashboard)/             # every staff page; layout.tsx loads the session (getSession → /auth/me)
+├── verify/[code]/           # public certificate check
+├── logout/route.ts          # clears the session cookie
+└── api/                     # office file-download proxy, Tamil transliterate
 src/
-├── services/api.ts          # 'use server' — all fetch logic + ResponseTransformInterceptor unwrapping
-├── actions/
-│   ├── auth.actions.ts
-│   ├── events.actions.ts    # UpdateEventPayload type exported here
-│   ├── announcements.actions.ts
-│   ├── reports.actions.ts   # UpdateReportPayload type exported here
-│   ├── users.actions.ts     # updateUserNameAction
-│   ├── parishes.actions.ts  # getParishNameAction — handles non-standard parishes/:id response
-│   └── sodalities.actions.ts # listSodalitiesAction, add/leave/candidates for the member picker
-├── hooks/
-│   ├── useEvents.ts         # useAdminEvents, useEvent, useCreateEvent, useUpdateEvent, useDeleteEvent
-│   ├── useAnnouncements.ts  # useAdminAnnouncements, useCreateAnnouncement ONLY (no update/delete hooks)
-│   ├── useReports.ts        # useAdminReports, useCreateReport, useUpdateReport, useDeleteReport (no useReport)
-│   └── useSodalities.ts     # useSodalities, useSodality, useSodalityMembers, useSodalityCandidates
-└── types/index.ts           # ApiResponse, Event, Announcement, Report, User, JwtPayload
+├── services/api.ts          # 'use server' — all fetch logic, AuthMode (session | sitting | none), response unwrapping
+├── actions/                 # one file per backend area: access, announcements, auth, calendar, events,
+│                            # families, gatherings, liturgy, lookups, office, parishes, pastoral, reports,
+│                            # self-service, sheets, sodalities, structure, upload, users (.actions.ts)
+├── hooks/                   # TanStack Query wrappers: useAccess, useAnnouncements, useEvents, useFamilies,
+│                            # useGatherings, useLiturgy, useLookups, useMasterData, useOffice, useParishCalendar,
+│                            # useParishes, usePastoral, useReports, useSelfService, useSodalities, useStructure
+├── session/                 # cookie.ts, session.ts, SessionProvider, permissions.ts (P), PermissionGate
+├── config/navigation.ts     # sidebar, filtered by permissions
+├── lib/                     # domain-labels (Tamil kinship), labels, permission-help
+├── types/                   # index, domain, office, liturgy, calendar
+└── validations/             # Yup schemas for the auth forms and older content forms
+components/                  # ui/ (shared), layout/, and one folder per feature
+lib/utils.ts                 # formatDate and friends — the only date formatter
 ```
 
+Notes kept from before: `UpdateEventPayload` / `UpdateReportPayload` are exported from
+their action files; `useAnnouncements` has no update/delete hooks; `useReports` has no
+`useReport(id)`. Page-by-page detail is in the hub's `wiki/admin/`.
+
 ---
+
+## Environment variables
+
+All are read **on the server, at runtime**, in the file that uses them. None is `NEXT_PUBLIC_`:
+that prefix inlines the value at build time, and one image runs as dev, test and prod. Set them
+in the compose file's `environment:` block (prod: `alai-oosai-deploy/docker-compose.prod.yml`), or
+in `.env` (git-ignored) for `npm run dev`. A value the browser needs is added to a server action's
+answer — `PANEL_URL` becomes `verify_url` in the print actions in `src/actions/office.actions.ts`.
+
+| Variable | Purpose |
+|---|---|
+| `API_URL` | Read in `src/services/api.ts` and the file-download route. The API as seen from the panel's own server process — `http://api:3000` inside Docker, `http://localhost:3000` for `npm run dev`. Default `http://localhost:3000`. |
+| `PANEL_URL` | Read in `src/actions/office.actions.ts`. Public address printed on certificates and letters, and encoded in their QR, e.g. `https://admin.alaiosai.in`. Unset: the address the printing browser is on — wrong when printing from localhost or an internal host. |
+| `CLIENT_IP_HEADER` | Read in `src/services/api.ts`. Name of the header the panel's own reverse proxy **sets** to the visitor's IP (`x-real-ip` with Caddy `header_up X-Real-IP {remote_host}` or nginx `proxy_set_header X-Real-IP $remote_addr;`, or `cf-connecting-ip` behind Cloudflare). Its value, if a valid IP, is forwarded as `x-forwarded-for` on the public verify call so the API throttles per visitor. Never name `x-forwarded-for` here: the visitor controls its leftmost entry. Unset: nothing is forwarded and every visitor shares the panel's limit. |
+| `AUTH_COOKIE_NAME` | Read in `src/session/cookie.ts`. Session cookie name, default `admin_token`. Set differently per stack sharing a host. |
 
 ## Common Pitfalls
 

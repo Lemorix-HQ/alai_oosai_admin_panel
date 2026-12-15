@@ -10,6 +10,17 @@ import type {
   ParishWithCounts,
 } from '@/src/types';
 
+/** Tamil name first, English beneath: both, for headings that print. */
+export async function getParishNamesAction(id: string): Promise<{ name: string; name_ta: string | null } | null> {
+  try {
+    const res = await getRequest<undefined, { name: string; name_ta?: string | null }>(`/parishes/${id}`);
+    if (!res.data?.name) return null;
+    return { name: res.data.name, name_ta: res.data.name_ta ?? null };
+  } catch {
+    return null;
+  }
+}
+
 export async function getParishNameAction(id: string): Promise<string | null> {
   try {
     const res = await getRequest<undefined, { name: string }>(`/parishes/${id}`);

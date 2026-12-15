@@ -87,10 +87,29 @@ export function toIsoDate(date: Date | string): string {
   return `${d.getFullYear()}-${mm}-${dd}`;
 }
 
+/** Today's date, yyyy-mm-dd, by the parish's clock (Asia/Kolkata), not the browser's. */
+export function todayIST(): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
+}
+
+/** dd/mm/yyyy hh:mm in Asia/Kolkata, whatever the browser's zone. */
+export function formatDateTimeIST(date: string | Date): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kolkata", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+  }).format(new Date(date)).replace(",", "");
+}
+
 /**
  * Truncate a string to a maximum length
  */
 export function truncate(str: string, maxLength: number): string {
   if (str.length <= maxLength) return str;
   return str.slice(0, maxLength) + "...";
+}
+
+/** Integer paise → "₹150" (or "₹150.50"). Money is never a float in storage; this is display only. */
+export function formatPaise(paise: number | null | undefined): string {
+  if (paise === null || paise === undefined) return "—";
+  const rupees = paise / 100;
+  return "₹" + rupees.toLocaleString("en-IN", { minimumFractionDigits: paise % 100 !== 0 ? 2 : 0, maximumFractionDigits: 2 });
 }

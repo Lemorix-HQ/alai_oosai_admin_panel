@@ -30,6 +30,16 @@ const LOOK: Record<
   "family.merge": { icon: "merge", label: "Merged into another card", tone: "#92400e" },
   "member.add": { icon: "person_add", label: "Added", tone: "#166534" },
   "member.remove": { icon: "person_remove", label: "Removed", tone: "#9f1239" },
+  "member.move_in": { icon: "login", label: "Moved in", tone: "#166534" },
+  "member.move_out": { icon: "logout", label: "Moved to another card", tone: "#92400e" },
+  "member.left_parish": { icon: "flight_takeoff", label: "Left the parish", tone: "#92400e" },
+};
+
+/** member.left_parish records its reason as a key; the rest are free text. */
+const LEFT_PARISH_REASON: Record<string, string> = {
+  marriage: "Marriage",
+  migration: "Migration",
+  other: "Other",
 };
 
 
@@ -100,6 +110,30 @@ function Event({ e, last }: { e: FamilyEvent; last: boolean }) {
               · {e.old_family_code ?? "—"} → {e.new_family_code ?? "—"}
             </span>
           )}
+          {e.from_families && e.from_families.length > 0 && (
+            <>
+              {" "}
+              <span className="text-slate-500">from</span>{" "}
+              {e.from_families.map((f, i) => (
+                <span key={f._id}>
+                  {i > 0 && <span className="text-slate-400">, </span>}
+                  <Link
+                    href={`/families/${f._id}`}
+                    className="font-mono text-xs font-bold hover:underline"
+                    style={{ color: "#0D5C63" }}
+                  >
+                    {f.family_code}
+                  </Link>
+                </span>
+              ))}
+            </>
+          )}
+          {e.to_parish_name && (
+            <>
+              {" "}
+              <span className="text-slate-500">to</span> {e.to_parish_name}
+            </>
+          )}
           {e.to_family && (
             <>
               {" "}
@@ -115,7 +149,11 @@ function Event({ e, last }: { e: FamilyEvent; last: boolean }) {
           )}
         </p>
 
-        {e.reason && <p className="text-xs text-slate-500 mt-0.5">{e.reason}</p>}
+        {e.reason && (
+          <p className="text-xs text-slate-500 mt-0.5">
+            {e.action === "member.left_parish" ? LEFT_PARISH_REASON[e.reason] ?? e.reason : e.reason}
+          </p>
+        )}
 
         <p className="text-xs text-slate-400 mt-0.5">
           {formatDate(e.at)}

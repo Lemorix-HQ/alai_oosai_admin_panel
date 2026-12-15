@@ -15,7 +15,7 @@
  * tick one believing they had restricted something. The two cases are not the
  * same and do not share a wording:
  *
- *   - the feature has no screens yet (registers, certificates, finance) —
+ *   - the feature has no screens yet (certificates, finance, and register editing and correction) —
  *     ticking it changes nothing because there is nothing to do;
  *   - the screens exist and simply are not checked (announcements, events,
  *     reports) — everyone who can sign in can already do it, with or without
@@ -147,12 +147,10 @@ export const PERMISSION_HELP: Record<string, PermissionHelp> = {
   "register.read": {
     title: "See sacramental registers",
     description: "View baptism, communion, confirmation, marriage and death entries.",
-    note: NOT_BUILT,
   },
   "register.create": {
     title: "Add a register entry",
     description: "Record a baptism, marriage, death or other sacrament.",
-    note: NOT_BUILT,
   },
   "register.update": {
     title: "Edit a register entry",
@@ -212,6 +210,53 @@ export const PERMISSION_HELP: Record<string, PermissionHelp> = {
   "mass_intention.manage": {
     title: "Manage Mass intentions",
     description: "Book a Mass a family has asked for, and change one.",
+  },
+  "mass_intention.configure": {
+    title: "கருத்து அமைப்புகள் / Configure intentions",
+    description: "Set the Mass timetable, timetable changes, reasons and intention templates.",
+  },
+  "mass_intention.book.own": {
+    title: "கருத்து பதிவு (சொந்தம்) / Book own intentions",
+    description: "A parishioner books a Mass intention for their own family.",
+  },
+
+  "calendar.read": {
+    title: "பங்கு நாட்காட்டி பார்வை / See the parish calendar",
+    description: "View the parish calendar: entries, banns and funerals. The Sunday announcement sheet needs calendar.manage.",
+  },
+  "calendar.manage": {
+    title: "பங்கு நாட்காட்டி நிர்வாகம் / Manage the parish calendar",
+    description: "Add, change and remove calendar entries and banns.",
+  },
+  "calendar.read.own": {
+    title: "நாட்காட்டி (பங்கு பார்வை) / See the parish calendar in the app",
+    description: "A parishioner sees the entries the parish has chosen to show in the app.",
+  },
+
+  // ---------------------------------------------------------- office services
+  "service_request.read": {
+    title: "அலுவலக கோரிக்கைகள் பார்வை / See office requests",
+    description: "View certificate, letter and meeting requests. Staff who can only read see the family's view, without internal notes.",
+  },
+  "service_request.manage": {
+    title: "அலுவலக கோரிக்கைகள் நிர்வாகம் / Manage office requests",
+    description: "Take a request at the counter, record cash, change a request's status, link register entries, print documents and set the fees.",
+  },
+  "service_request.approve": {
+    title: "கோரிக்கை அங்கீகாரம், சான்றிதழ் / கடிதம் வழங்கு / Approve requests, issue and revoke documents",
+    description: "Approve a certificate or letter request, issue the certificate or ordinary letter, and revoke an issued one. Nobody may approve a request they raised themselves. Revoking a canonical letter also needs letter.canonical.issue.",
+  },
+  "service_request.raise.own": {
+    title: "சொந்தக் கோரிக்கை / Raise own requests",
+    description: "A parishioner asks the office for a certificate, letter or meeting for their own family.",
+  },
+  "service_request.raise.behalf": {
+    title: "குடும்பத்திற்காகக் கோரிக்கை / Raise a request for a family",
+    description: "An Anbiyam head raises a request on behalf of a family in their Anbiyam.",
+  },
+  "letter.canonical.issue": {
+    title: "திருச்சபை கடிதம் வழங்கு / Issue canonical letters",
+    description: "Complete a meeting with the priest and issue a free-status or no-objection letter, and revoke one.",
   },
 
   // ------------------------------------------------------------------- comms

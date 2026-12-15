@@ -1,0 +1,257 @@
+/** Office services (certificates, letters, meetings). Money is integer paise; dates are yyyy-mm-dd. */
+
+export type ServiceKind = 'certificate' | 'letter' | 'meeting';
+export type ServiceStatus = 'submitted' | 'in_review' | 'approved' | 'ready' | 'completed' | 'rejected' | 'cancelled';
+export type FeeStatus = 'none' | 'due' | 'paid' | 'waived';
+export type RegisterType = 'baptism' | 'communion' | 'confirmation' | 'marriage' | 'death';
+export type CertificateType = 'baptism' | 'first_communion' | 'confirmation' | 'marriage' | 'death';
+export type CertificatePurpose = 'marriage' | 'school' | 'job' | 'visa' | 'other';
+export type LetterType = 'school_admission' | 'parish_membership' | 'recommendation';
+export type CanonicalLetterKind = 'free_status' | 'no_objection';
+
+export interface RequestFileInfo {
+  id: string;
+  original_name: string;
+  mime: string;
+  size: number;
+  at: string;
+  label: string | null;
+}
+
+export interface RequestFee {
+  amount: number;
+  status: FeeStatus;
+  method?: 'online' | 'office';
+  receipt_number?: string;
+  paid_at?: string;
+}
+
+/** What the family, and staff who only read, see. No `family_id`; nothing about who acted. */
+export interface RequestReaderView {
+  id: string;
+  kind: ServiceKind;
+  details: Record<string, unknown>;
+  status: ServiceStatus;
+  /** The server's Tamil word for the status. Always show this, never a local translation. */
+  status_ta: string;
+  public_note_ta: string | null;
+  fee?: RequestFee;
+  files: RequestFileInfo[];
+  /** Each entry carries the server's Tamil word for its own status. */
+  timeline: { status: ServiceStatus; status_ta?: string; at: string }[];
+  createdAt: string;
+  requester_name_ta: string | null;
+  requester_phone: string | null;
+  raised_via: 'app' | 'office' | 'anbiyam_head' | null;
+}
+
+/** Staff with `service_request.manage` get the stored row: `_id`, ids of actors, notes, payment internals. */
+export interface RequestStaffView {
+  _id: string;
+  kind: ServiceKind;
+  family_id?: string | null;
+  subject_member_id?: string | null;
+  raised_by_user_id?: string | null;
+  raised_via: 'app' | 'office' | 'anbiyam_head';
+  requester_name_ta: string;
+  requester_phone: string;
+  status: ServiceStatus;
+  /** Present when the server adds it; fall back to the reader view's rule of never translating locally. */
+  status_ta?: string;
+  public_note_ta?: string;
+  staff_notes?: { text: string; by?: string; at: string }[];
+  details: Record<string, unknown> & {
+    certificate_type?: CertificateType;
+    purpose?: CertificatePurpose;
+    register_entry_id?: string;
+    certificate_issue_id?: string;
+    subject?: TypedSubject;
+  };
+  fee: RequestFee & {
+    recorded_by?: string;
+    waiver?: { by?: string; at?: string; reason_ta?: string };
+  };
+  payment?: {
+    status: string; method?: string; gateway_order_id?: string; amount?: number;
+    receipt_number?: string; paid_at?: string; failure_reason?: string;
+  };
+  refund_due: boolean;
+  refund?: { by?: string; at?: string; reference?: string };
+  files: RequestFileInfo[];
+  assigned_to?: string | null;
+  approved_by?: string | null;
+  approved_at?: string | null;
+  timeline: { status: ServiceStatus; status_ta?: string; at: string; by?: string; note?: string }[];
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export type OfficeRequest = RequestStaffView | RequestReaderView;
+
+/** The reader view carries `id`; the staff row carries `_id`. */
+export const isStaffView = (r: OfficeRequest): r is RequestStaffView => '_id' in r;
+export const requestIdOf = (r: OfficeRequest) => (isStaffView(r) ? r._id : r.id);
+
+export interface RequestList {
+  items: OfficeRequest[];
+  total: number;
+  page: number;
+  page_size: number;
+}
+
+export interface TypedSubject {
+  name_ta: string;
+  name?: string;
+  father_name?: string;
+  mother_name?: string;
+  approx_year?: number;
+  place?: string;
+}
+
+export interface ServiceFee {
+  _id: string;
+  kind: ServiceKind;
+  sub_kind: string;
+  name_ta: string;
+  name_en?: string;
+  /** Integer paise. */
+  amount: number;
+  is_active: boolean;
+}
+
+// ---- register search -------------------------------------------------------------
+
+export interface RegisterCorrection {
+  field: string;
+  old_value?: unknown;
+  new_value?: unknown;
+  reason?: string;
+  corrected_at?: string;
+}
+
+export interface RegisterEntryRow {
+  _id: string;
+  register_type: RegisterType;
+  authority: 'parish_register' | string;
+  register_volume?: string;
+  register_page?: string;
+  entry_number?: string;
+  event_date?: string | null;
+  place?: string;
+  minister_name?: string;
+  member_id?: string | null;
+  person_name?: string;
+  person_name_ta?: string;
+  father_name?: string;
+  mother_name?: string;
+  groom_name?: string;
+  bride_name?: string;
+  corrections?: RegisterCorrection[];
+  [key: string]: unknown;
+}
+
+/** `GET /registers/entries/:id`: the entry as a certificate would print it, corrections applied. */
+export interface RegisterEntryDetail {
+  entry: RegisterEntryRow;
+  corrections: RegisterCorrection[];
+}
+
+export interface RegisterSearch {
+  rows: RegisterEntryRow[];
+  total: number;
+  has_more: boolean;
+}
+
+// ---- printed documents ------------------------------------------------------------
+
+export interface PrintParish {
+  name: string;
+  name_ta: string | null;
+  logo: string | null;
+  code: string;
+  diocese: string | null;
+  address: string | null;
+  phone: string | null;
+  email: string | null;
+}
+
+export interface MarginalNote {
+  type: string;
+  date: string | null;
+  place: string | null;
+  detail: string | null;
+}
+
+export interface CertificatePrint {
+  parish: PrintParish | null;
+  certificate: {
+    id: string;
+    number: string;
+    verify_code: string;
+    verify_path: string;
+    /** Added by getCertificatePrintAction from PANEL_URL; null when that is unset. */
+    verify_url?: string | null;
+    type: string;
+    purpose: string | null;
+    issued_on: string;
+    issued_to: string | null;
+    with_annotations: boolean;
+    revoked: boolean;
+    revoked_reason: string | null;
+  };
+  /** True when the certificate predates snapshots and was rebuilt from the live entry. */
+  legacy: boolean;
+  subject: { name: string | null; name_ta: string | null; baptismal_name: string | null } | null;
+  /** The register entry as it stood when issued, corrections already applied. */
+  entry: Record<string, unknown>;
+  corrections: RegisterCorrection[];
+  marginal_notes: MarginalNote[];
+  /** Only for a marriage-purpose certificate: "valid for six months". */
+  marriage_validity: { months: number; from: string; until: string } | null;
+  service_request_id: string;
+}
+
+export interface LetterPrint {
+  parish: PrintParish | null;
+  letter: {
+    id: string;
+    number: string;
+    verify_code: string;
+    verify_path: string;
+    /** Added by getLetterPrintAction from PANEL_URL; null when that is unset. */
+    verify_url?: string | null;
+    type: string;
+    issued_on: string;
+    revoked: boolean;
+    revoked_reason: string | null;
+    title_ta: string;
+    title_en: string;
+    body_ta: string;
+    body_en: string;
+    notice_ta: string | null;
+    notice_en: string | null;
+    extra_ta: string | null;
+    other_parish_ta?: string | null;
+    other_parish_en?: string | null;
+    prior_marriage?: { status: string; note_ta: string; note_en: string; date: string | null } | null;
+    /** The panel tells the priest the parents could not be printed. */
+    parents_missing?: boolean;
+  };
+  service_request_id: string;
+}
+
+export interface IssuedDocument {
+  id: string;
+  certificate_number: string;
+  verify_code: string;
+  request: RequestStaffView;
+}
+
+export interface VerifyResult {
+  valid: boolean;
+  kind: string | null;
+  number: string | null;
+  issued_on: string | null;
+  parish_name: string | null;
+  parish_name_ta: string | null;
+}

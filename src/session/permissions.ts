@@ -30,6 +30,7 @@ export const P = {
     create: 'member.create',
     update: 'member.update',
     delete: 'member.delete',
+    move: 'member.move',
   },
   visit: { read: 'visit.read', record: 'visit.record', roundManage: 'visit.round.manage' },
   request: {
@@ -52,7 +53,21 @@ export const P = {
     offeringReadOwn: 'offering.read.own',
     report: 'finance.report',
   },
-  liturgy: { manage: 'mass_intention.manage', read: 'mass_intention.read' },
+  liturgy: {
+    manage: 'mass_intention.manage',
+    read: 'mass_intention.read',
+    configure: 'mass_intention.configure',
+    bookOwn: 'mass_intention.book.own',
+  },
+  service: {
+    read: 'service_request.read',
+    manage: 'service_request.manage',
+    approve: 'service_request.approve',
+    raiseOwn: 'service_request.raise.own',
+    raiseBehalf: 'service_request.raise.behalf',
+  },
+  letter: { canonicalIssue: 'letter.canonical.issue' },
+  calendar: { read: 'calendar.read', manage: 'calendar.manage', readOwn: 'calendar.read.own' },
   comms: {
     announcement: 'announcement.manage',
     event: 'event.manage',
@@ -65,5 +80,6 @@ export const P = {
     manage: 'sodality.manage',
     memberManage: 'sodality.member.manage',
   },
+  gathering: { read: 'gathering.read', record: 'gathering.record', schedule: 'gathering.schedule' },
   masterData: { manage: 'master_data.manage' },
 } as const;

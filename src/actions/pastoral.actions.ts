@@ -158,6 +158,8 @@ export interface SubmissionQuery {
   status?: string;
   family_id?: string;
   anbiyam_id?: string;
+  mandalam_id?: string;
+  q?: string;
   page?: string;
   limit?: string;
 }

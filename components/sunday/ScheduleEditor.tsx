@@ -1,0 +1,235 @@
+"use client";
+
+import { useState } from "react";
+import Bi from "@/components/liturgy/Bi";
+import { FormError, TIME_RE } from "@/components/liturgy/shared";
+import { useChurches } from "@/hooks/useChurches";
+import {
+  useAddExtraMass, useCancelMass, useMoveMass, useRetireExtraMass, useUpdateScheduleDay,
+} from "@/hooks/useSundayPack";
+import type { Leader, ScheduleDayView, ScheduleRow } from "@/src/types/sunday";
+import { usePrintTime } from "@/hooks/useSundayPack";
+import { dashDate } from "./format";
+import LeaderField from "./LeaderField";
+
+const BOOKED = /intentions are booked/i;
+const newKey = () => `add:${typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : Date.now().toString(36)}`;
+
+/** The week's Mass schedule, day by day: title, rows, leaders; Mass rows change the real timetable. */
+export default function ScheduleEditor({ days, locked }: { days: ScheduleDayView[]; locked: boolean }) {
+  return (
+    <div className="space-y-4">
+      {locked && (
+        <p className="no-print text-sm px-3 py-2 rounded-lg" style={{ backgroundColor: "#f1f5f9" }}>
+          இறுதி செய்யப்பட்டது — மாற்ற மீண்டும் திறக்கவும். / Finalised — reopen to edit.
+        </p>
+      )}
+      {/* Keyed on what the inputs show, so a refetch with new values refreshes them. */}
+      {days.map((d) => <DayBlock key={`${d.date}:${d.stored.title_ta ?? ""}`} day={d} locked={locked} />)}
+    </div>
+  );
+}
+
+function DayBlock({ day, locked: packLocked }: { day: ScheduleDayView; locked: boolean }) {
+  // Locked by this pack being final, or by the finalised schedule of the week before (the shared Sunday).
+  const locked = packLocked || Boolean(day.locked_by);
+  const lockedBy = day.locked_by ? `${day.locked_by.slice(8, 10)}/${day.locked_by.slice(5, 7)}/${day.locked_by.slice(0, 4)}` : null;
+  const save = useUpdateScheduleDay();
+  const [title, setTitle] = useState(day.stored.title_ta ?? "");
+  const [error, setError] = useState<string | null>(null);
+
+  async function patch(payload: Parameters<typeof save.mutateAsync>[0]["payload"]) {
+    setError(null);
+    const res = await save.mutateAsync({ date: day.date, payload });
+    if (!res.success) setError(res.message || "சேமிக்க இயலவில்லை / Could not save");
+  }
+
+  /** One row's edit, merged on the server into that row alone, so quick edits never overwrite each other. */
+  function editRow(key: string, change: { text_ta?: string; leader?: Leader | null }) {
+    const added = day.stored.added_rows.find((a) => a.key === key);
+    if (added) return patch({ update_added_row: { ...added, ...change } });
+    const label = day.rows.find((r) => r.key === key)?.text_ta;
+    return patch({ row_edit: { key, ...change, ...(label ? { label } : {}) } });
+  }
+
+  return (
+    <section className="bg-white rounded-xl border" style={{ borderColor: "#e2e8f0" }}>
+      <header className="flex flex-wrap items-center gap-3 px-4 py-3 border-b" style={{ borderColor: "#e2e8f0" }}>
+        <h3 className="font-bold w-40" style={{ color: "#0D5C63" }}>{dashDate(day.date)} {day.weekday_ta}</h3>
+        <input
+          className="flex-1 min-w-[14rem] border rounded-md px-2 py-1 text-sm"
+          style={{ borderColor: "#cbd5e1" }}
+          value={title}
+          disabled={locked}
+          placeholder={day.title_computed ?? "நாளின் தலைப்பு / Day title"}
+          onChange={(e) => setTitle(e.target.value)}
+          onBlur={() => { if ((day.stored.title_ta ?? "") !== title.trim()) patch({ title_ta: title.trim() || null }); }}
+          aria-label="நாளின் தலைப்பு / Day title"
+        />
+      </header>
+      {lockedBy && !packLocked && (
+        <p className="no-print text-xs px-4 py-2" style={{ backgroundColor: "#f1f5f9", color: "#475569" }}>
+          🔒 {lockedBy} இறுதி அட்டவணையில் உள்ளது — மாற்ற அதை மீண்டும் திறக்கவும் / On the finalised {lockedBy} schedule — reopen it to change
+        </p>
+      )}
+      <FormError message={error} />
+      <ul className="divide-y" style={{ borderColor: "#f1f5f9" }}>
+        {day.rows.map((r) => <Row key={`${r.key}:${r.text_ta}`} day={day} row={r} locked={locked} onEdit={editRow} onPatch={patch} />)}
+        {day.rows.length === 0 && <li className="px-4 py-3 text-sm text-slate-500">நிகழ்வு இல்லை / Nothing on this day</li>}
+      </ul>
+      {!locked && <AddRow day={day} onPatch={patch} />}
+    </section>
+  );
+}
+
+function Row({
+  day, row, locked, onEdit, onPatch,
+}: {
+  day: ScheduleDayView;
+  row: ScheduleRow;
+  locked: boolean;
+  onEdit: (key: string, change: { text_ta?: string; leader?: Leader | null }) => Promise<void>;
+  onPatch: (p: { remove_key?: string; remove_added_key?: string; label?: string }) => Promise<void>;
+}) {
+  const printTime = usePrintTime();
+  const cancel = useCancelMass();
+  const move = useMoveMass();
+  const retire = useRetireExtraMass();
+  const churches = (useChurches().data?.data ?? []).filter((c) => c.status === "active");
+  const [text, setText] = useState(row.text_ta);
+  const [moving, setMoving] = useState(false);
+  const [newTime, setNewTime] = useState(row.time ?? "");
+  const [newChurch, setNewChurch] = useState(row.church_id ?? "");
+  const [error, setError] = useState<string | null>(null);
+  const isMass = row.row_type !== "note";
+
+  async function cancelThisWeek() {
+    setError(null);
+    if (!row.slot_id) return;
+    let res = await cancel.mutateAsync({ date: day.date, slot_id: row.slot_id });
+    if (!res.success && BOOKED.test(res.message ?? "")) {
+      if (!window.confirm(res.message)) return;
+      res = await cancel.mutateAsync({ date: day.date, slot_id: row.slot_id, confirm: true });
+    }
+    if (!res.success) setError(res.message || "ரத்து செய்ய இயலவில்லை / Could not cancel");
+  }
+
+  async function submitMove() {
+    setError(null);
+    if (!TIME_RE.test(newTime)) { setError("24 மணி HH:mm / 24-hour HH:mm"); return; }
+    const res = await move.mutateAsync({
+      date: day.date, time: newTime, substation_id: newChurch || null,
+      ...(row.slot_id ? { slot_id: row.slot_id } : { exception_id: row.exception_id }),
+    });
+    if (!res.success) setError(res.message || "மாற்ற இயலவில்லை / Could not move");
+    else setMoving(false);
+  }
+
+  async function removeRow() {
+    setError(null);
+    if (row.source === "manual") return onPatch({ remove_added_key: row.key });
+    if (row.source === "exception" && row.exception_id) {
+      if (!window.confirm("இந்தக் கூடுதல் திருப்பலியை நீக்கவா? / Remove this extra Mass?")) return;
+      let res = await retire.mutateAsync({ id: row.exception_id });
+      // Intentions are booked on it: the server gives the count and asks again.
+      if (!res.success && /intentions are booked/i.test(res.message ?? "") && window.confirm(res.message)) {
+        res = await retire.mutateAsync({ id: row.exception_id, confirm: true });
+      }
+      if (!res.success) setError(res.message);
+      return;
+    }
+    return onPatch({ remove_key: row.key, label: row.text_ta });
+  }
+
+  return (
+    <li className="px-4 py-2.5">
+      <div className="flex flex-wrap items-start gap-3">
+        <span className="w-24 text-sm font-semibold pt-1">{printTime(row.time)}</span>
+        <input
+          className="flex-1 min-w-[12rem] border rounded-md px-2 py-1 text-sm"
+          style={{ borderColor: "#cbd5e1" }}
+          value={text}
+          disabled={locked}
+          onChange={(e) => setText(e.target.value)}
+          onBlur={() => { if (text.trim() && text.trim() !== row.text_ta) onEdit(row.key, { text_ta: text.trim() }); }}
+          aria-label="வரி / Row text"
+        />
+        <LeaderField value={row.leader} disabled={locked} onChange={(l) => onEdit(row.key, { leader: l })} />
+        {!locked && (
+          <div className="flex flex-wrap gap-2 text-xs font-semibold pt-1">
+            {isMass && (
+              <button type="button" className="underline" onClick={() => setMoving((m) => !m)}>
+                <Bi ta="நேரம் / இடம் மாற்று" en="Change time/place" />
+              </button>
+            )}
+            {isMass && row.source === "slot" ? (
+              <button type="button" className="underline text-red-700" disabled={cancel.isPending} onClick={cancelThisWeek}>
+                <Bi ta="இந்த வாரம் ரத்து" en="Cancel this week" />
+              </button>
+            ) : (
+              <button type="button" className="underline text-red-700" onClick={removeRow}>
+                <Bi ta="நீக்கு" en="Remove" />
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+      {moving && !locked && (
+        <div className="flex flex-wrap items-center gap-2 mt-2 ml-24">
+          <input className="w-20 border rounded-md px-2 py-1 text-sm" style={{ borderColor: "#cbd5e1" }} value={newTime} onChange={(e) => setNewTime(e.target.value)} placeholder="07:00" aria-label="புதிய நேரம் / New time" />
+          <select className="border rounded-md px-2 py-1 text-sm" style={{ borderColor: "#cbd5e1" }} value={newChurch} onChange={(e) => setNewChurch(e.target.value)} aria-label="ஆலயம் / Church">
+            {churches.map((c) => <option key={c.id ?? "parish"} value={c.id ?? ""}>{c.name_ta}</option>)}
+          </select>
+          <button type="button" disabled={move.isPending} onClick={submitMove} className="px-3 py-1 rounded-md text-xs font-bold" style={{ backgroundColor: "#0D5C63", color: "#fff" }}>
+            <Bi ta="மாற்று" en="Move" />
+          </button>
+          <span className="text-[11px] text-slate-500">பதிவான கருத்துகளும் மாற்றப்படும் / Booked intentions move too</span>
+        </div>
+      )}
+      <FormError message={error} />
+    </li>
+  );
+}
+
+function AddRow({ day, onPatch }: { day: ScheduleDayView; onPatch: (p: { add_row: ScheduleDayView["stored"]["added_rows"][number] }) => Promise<void> }) {
+  const add = useAddExtraMass();
+  const churches = (useChurches().data?.data ?? []).filter((c) => c.status === "active");
+  const [type, setType] = useState<"mass" | "service" | "note">("note");
+  const [time, setTime] = useState("");
+  const [text, setText] = useState("");
+  const [church, setChurch] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  async function submit() {
+    setError(null);
+    if (!text.trim()) { setError("உரை தேவை / Text required"); return; }
+    if (time && !TIME_RE.test(time)) { setError("24 மணி HH:mm / 24-hour HH:mm"); return; }
+    if (type === "note") {
+      await onPatch({ add_row: { key: newKey(), time: time || null, text_ta: text.trim(), church_id: church || null } });
+    } else {
+      if (!time) { setError("நேரம் தேவை / Time required"); return; }
+      const res = await add.mutateAsync({ date: day.date, time, name_ta: text.trim(), substation_id: church || null, row_type: type });
+      if (!res.success) { setError(res.message || "சேர்க்க இயலவில்லை / Could not add"); return; }
+    }
+    setText(""); setTime("");
+  }
+
+  return (
+    <div className="no-print flex flex-wrap items-center gap-2 px-4 py-3 border-t" style={{ borderColor: "#f1f5f9" }}>
+      <select className="border rounded-md px-2 py-1 text-sm" style={{ borderColor: "#cbd5e1" }} value={type} onChange={(e) => setType(e.target.value as typeof type)} aria-label="வகை / Type">
+        <option value="note">குறிப்பு / Note</option>
+        <option value="mass">கூடுதல் திருப்பலி / Extra Mass</option>
+        <option value="service">வழிபாடு / Service</option>
+      </select>
+      <input className="w-20 border rounded-md px-2 py-1 text-sm" style={{ borderColor: "#cbd5e1" }} value={time} onChange={(e) => setTime(e.target.value)} placeholder="18:30" aria-label="நேரம் / Time" />
+      <input className="flex-1 min-w-[12rem] border rounded-md px-2 py-1 text-sm" style={{ borderColor: "#cbd5e1" }} value={text} onChange={(e) => setText(e.target.value)} placeholder="செபமாலை, நற்கருணை ஆசீர்" aria-label="உரை / Text" />
+      <select className="border rounded-md px-2 py-1 text-sm" style={{ borderColor: "#cbd5e1" }} value={church} onChange={(e) => setChurch(e.target.value)} aria-label="ஆலயம் / Church">
+        {churches.map((c) => <option key={c.id ?? "parish"} value={c.id ?? ""}>{c.name_ta}</option>)}
+      </select>
+      <button type="button" disabled={add.isPending} onClick={submit} className="px-3 py-1 rounded-md text-xs font-bold" style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}>
+        <Bi ta="+ சேர்" en="Add" />
+      </button>
+      <FormError message={error} />
+    </div>
+  );
+}

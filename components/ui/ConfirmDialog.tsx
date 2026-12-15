@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useEscapeLayer } from "./escapeStack";
 
 /**
  * Destructive confirmation. `requireTyping` asks the user to type a
@@ -12,6 +13,7 @@ export default function ConfirmDialog({
   title,
   message,
   confirmLabel = "Confirm",
+  cancelLabel = "Cancel",
   tone = "danger",
   requireTyping,
   onConfirm,
@@ -20,6 +22,7 @@ export default function ConfirmDialog({
   title: string;
   message: string;
   confirmLabel?: string;
+  cancelLabel?: string;
   tone?: "danger" | "primary";
   requireTyping?: string;
   onConfirm: () => void | Promise<void>;
@@ -32,6 +35,9 @@ export default function ConfirmDialog({
   // case and runs of spaces, so what the reader sees is what satisfies it.
   const same = (a: string, b: string) =>
     a.trim().replace(/\s+/g, " ").toLowerCase() === b.trim().replace(/\s+/g, " ").toLowerCase();
+  useEscapeLayer(open, () => {
+    if (!busy) setOpen(false);
+  });
   const blocked = requireTyping ? !same(typed, requireTyping) : false;
 
   async function run() {
@@ -76,7 +82,7 @@ export default function ConfirmDialog({
                 className="px-4 py-2 rounded-lg text-sm font-medium border"
                 style={{ borderColor: "#dce3e9", color: "#596065" }}
               >
-                Cancel
+                {cancelLabel}
               </button>
               <button
                 onClick={run}
