@@ -31,6 +31,7 @@ export const P = {
     update: 'member.update',
     delete: 'member.delete',
     move: 'member.move',
+    markDeceased: 'member.mark_deceased',
   },
   visit: { read: 'visit.read', record: 'visit.record', roundManage: 'visit.round.manage' },
   request: {

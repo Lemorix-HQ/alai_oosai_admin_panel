@@ -898,7 +898,6 @@ export interface SubmitSittingPayload {
     relationship_to_head: string;
     shares_household_phone?: boolean;
   })[];
-  deceased?: { member_id: string; reason?: string }[];
 }
 
 // --------------------------------------- self-service submissions, for staff

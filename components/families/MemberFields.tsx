@@ -1,6 +1,8 @@
 "use client";
 
 import { DateInput, Field, Select, TamilTextArea, TamilTextInput, TextInput } from "@/components/ui/Field";
+import { useSession } from "@/src/session/SessionProvider";
+import { P } from "@/src/session/permissions";
 import LookupCombobox from "@/components/ui/LookupCombobox";
 import AvatarUpload from "@/components/ui/AvatarUpload";
 import { uploadMemberPhotoAction } from "@/actions/upload.actions";
@@ -287,6 +289,11 @@ export default function MemberFields({
   showStatus?: boolean;
 }) {
   const set = (patch: Partial<MemberValues>) => setV({ ...v, ...patch });
+  // Passing away is the parish priest's to record. Everyone else still sees the
+  // other statuses, and a person already marked deceased stays locked.
+  const { can } = useSession();
+  const canMarkDeceased = can(P.member.markDeceased);
+  const statusLocked = !canMarkDeceased && v.status === "deceased";
 
   return (
     <>
@@ -399,10 +406,20 @@ export default function MemberFields({
         {showStatus && (
           <Field
             label="Status"
-            hint="A death is recorded in the death register. This field is the projection of that entry, not a substitute for it."
+            hint={
+              canMarkDeceased
+                ? "Deceased means passed away. A death is recorded in the death register; this field is the projection of that entry, not a substitute for it."
+                : "Only the parish priest can mark a member as passed away."
+            }
           >
-            <Select value={v.status} onChange={(e) => set({ status: e.target.value })}>
-              {Object.entries(MEMBER_STATUS_LABEL).map(([value, label]) => (
+            <Select
+              value={v.status}
+              disabled={statusLocked}
+              onChange={(e) => set({ status: e.target.value })}
+            >
+              {Object.entries(MEMBER_STATUS_LABEL)
+                .filter(([value]) => canMarkDeceased || value !== "deceased" || statusLocked)
+                .map(([value, label]) => (
                 <option key={value} value={value}>
                   {label}
                 </option>

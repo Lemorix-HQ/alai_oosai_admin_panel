@@ -413,7 +413,6 @@ interface MemberState {
   original: MemberDraft;
   draft: MemberDraft;
   open: boolean;
-  dead: boolean;
 }
 
 function EditHousehold({
@@ -431,7 +430,7 @@ function EditHousehold({
     Object.fromEntries(
       snapshot.members.map((m: HouseholdMember) => {
         const d = draftFrom(m);
-        return [m.id, { original: d, draft: d, open: false, dead: false }];
+        return [m.id, { original: d, draft: d, open: false }];
       }),
     ),
   );
@@ -461,13 +460,8 @@ function EditHousehold({
     if (phone.trim() !== (snapshot.family.primary_phone ?? "")) family.primary_phone = phone.trim();
 
     const members: NonNullable<SubmitSittingPayload["members"]> = [];
-    const deceased: NonNullable<SubmitSittingPayload["deceased"]> = [];
 
     for (const [id, st] of Object.entries(people)) {
-      if (st.dead) {
-        deceased.push({ member_id: id });
-        continue;
-      }
       // Before anything is compared: a section switched on with nothing picked
       // sends the same `null` as a section switched off, so letting it through
       // would ERASE the school already on the record.
@@ -493,7 +487,7 @@ function EditHousehold({
     }
 
     const count =
-      (Object.keys(family).length ? 1 : 0) + members.length + new_members.length + deceased.length;
+      (Object.keys(family).length ? 1 : 0) + members.length + new_members.length;
     if (count === 0) {
       return "எதையும் மாற்றவில்லை — nothing has been changed yet.";
     }
@@ -505,7 +499,6 @@ function EditHousehold({
       ...(Object.keys(family).length ? { family } : {}),
       ...(members.length ? { members } : {}),
       ...(new_members.length ? { new_members } : {}),
-      ...(deceased.length ? { deceased } : {}),
     };
   }
 
@@ -585,40 +578,18 @@ function EditHousehold({
                         </p>
                       </div>
                       <div className="flex items-stretch gap-2 shrink-0">
-                        {!st.dead && (
-                          <button
-                            type="button"
-                            onClick={() => setPerson(m.id, { open: !st.open })}
-                            className="flex-1 sm:flex-none px-3 py-2 rounded-lg border text-xs font-bold"
-                            style={{ borderColor: "#e2e8f0", color: "#0D5C63" }}
-                          >
-                            {st.open ? "மூடு (close)" : "திருத்து (edit)"}
-                          </button>
-                        )}
                         <button
                           type="button"
-                          onClick={() => setPerson(m.id, { dead: !st.dead, open: false })}
+                          onClick={() => setPerson(m.id, { open: !st.open })}
                           className="flex-1 sm:flex-none px-3 py-2 rounded-lg border text-xs font-bold"
-                          style={{
-                            borderColor: "#e2e8f0",
-                            color: st.dead ? "#92400e" : "#dc2626",
-                            backgroundColor: st.dead ? "#fef3c7" : undefined,
-                          }}
+                          style={{ borderColor: "#e2e8f0", color: "#0D5C63" }}
                         >
-                          {st.dead ? "மீட்டமை (undo)" : "காலமானார் (passed away)"}
+                          {st.open ? "மூடு (close)" : "திருத்து (edit)"}
                         </button>
                       </div>
                     </div>
 
-                    {st.dead && (
-                      <p className="px-3 pb-3 text-xs" style={{ color: "#92400e" }}>
-                        பங்குத் தந்தையிடம் தெரிவிக்கப்படும் — this will be reported to the priest, with
-                        our prayers for the family. The date of death is recorded in the parish
-                        register, not here.
-                      </p>
-                    )}
-
-                    {st.open && !st.dead && (
+                    {st.open && (
                       <div className="px-3 pb-3 border-t pt-3" style={{ borderColor: "#e2e8f0" }}>
                         <HouseholdMemberFields
                           v={st.draft}
