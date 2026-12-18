@@ -5,11 +5,16 @@ import SlideOver from "@/components/ui/SlideOver";
 import { DateInput, Select, TamilTextArea, TamilTextInput, TextArea, TextInput } from "@/components/ui/Field";
 import { useSubstations } from "@/hooks/useStructure";
 import { useCreateCalendarEntry, useUpdateCalendarEntry } from "@/hooks/useParishCalendar";
+import { useMassRules, usePreviewMassRule } from "@/hooks/useLiturgy";
+import ClashDialog from "@/components/liturgy/ClashDialog";
+import type { CalendarEntryPayload } from "@/actions/calendar.actions";
+import type { ClashChoice, RulePreview } from "@/src/types/liturgy";
 import type { CalendarEntry } from "@/src/types/calendar";
 import { BField, FormButtons, FormError, NOT_TAMIL, TAMIL_RE, TIME_RE, optEdit } from "@/components/liturgy/shared";
 import BannsFields, { bannsValuesOf, partnerPayload, validateBanns, validateReadingDates, type BannsValues } from "./BannsFields";
 import { formatDate, todayIST } from "@/lib/utils";
 import { CATEGORIES, bannsSundays } from "./categories";
+import MassChangeFields, { NO_MASS_CHANGE, massChangePayload, massChangeValuesOf, previewRuleOf, validateMassChange, type MassChangeValues } from "./MassChangeFields";
 
 /** What a NEW entry shows in the app by default: parishioner-facing kinds yes, internal ones no. */
 const HIDDEN_BY_DEFAULT = new Set(["funeral", "council", "office"]);
@@ -57,6 +62,14 @@ function Inner({ entry, defaultDate, onClose }: { entry: CalendarEntry | null; d
   const busy = create.isPending || update.isPending;
   const isBanns = category === "banns";
 
+  // The Mass this entry changes, if any: read from the rule the entry made, so editing shows what is in force.
+  const rules = useMassRules().data?.data;
+  const ownRule = entry ? rules?.find((r) => r.calendar_entry_id === entry._id && r.kind === "change" && r.is_active && !r.change?.drop_only) : undefined;
+  const [mc, setMc] = useState<MassChangeValues | null>(null);
+  const mcValues = mc ?? (ownRule ? massChangeValuesOf(ownRule, false) : NO_MASS_CHANGE);
+  const preview = usePreviewMassRule();
+  const [clashes, setClashes] = useState<RulePreview["clashes"] | null>(null);
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     const errs: Record<string, string> = {};
@@ -64,6 +77,7 @@ function Inner({ entry, defaultDate, onClose }: { entry: CalendarEntry | null; d
     if (endDate && date && endDate < date) errs.end_date = "முடிவு தேதி முன்னதாக உள்ளது / End is before start";
     if (time.trim() && !TIME_RE.test(time.trim())) errs.time = "24 மணி HH:mm / 24-hour HH:mm";
     if (!TAMIL_RE.test(titleTa)) errs.title_ta = NOT_TAMIL;
+    if (!isBanns) Object.assign(errs, validateMassChange(mcValues));
     if (isBanns) {
       Object.assign(errs, validateBanns(banns));
       // Untouched readings are not sent; the server works them out from the wedding date.
@@ -74,7 +88,24 @@ function Inner({ entry, defaultDate, onClose }: { entry: CalendarEntry | null; d
     if (Object.keys(errs).length) return;
     setError(null);
 
-    const payload = {
+    const wantsMassChange = !isBanns && mcValues.on;
+    if (wantsMassChange) {
+      const res = await preview.mutateAsync(previewRuleOf(mcValues, date, titleTa.trim(), entry?._id));
+      if (!res.success) { setError(res.message || "சரிபார்க்க இயலவில்லை / Could not check the Mass times"); return; }
+      if (res.data?.replaced_conflict) {
+        setError("இந்தத் திருப்பலியை மாற்றும் மற்றொரு விதி ஏற்கனவே உள்ளது / Another rule already replaces that Mass on the same day. Retire it in Mass settings → Rules first.");
+        return;
+      }
+      if (res.data?.clashes.length) { setClashes(res.data.clashes); return; }
+    }
+    await save([]);
+  }
+
+  /** Writes the entry (and its Mass change). `choices` answer the overlap dialog. */
+  async function save(choices: ClashChoice[]) {
+    setClashes(null);
+    setError(null);
+    const payload: CalendarEntryPayload = {
       date,
       end_date: isBanns ? null : endDate || (editing ? null : undefined),
       time: time.trim() ? time.trim() : editing ? null : undefined,
@@ -96,8 +127,16 @@ function Inner({ entry, defaultDate, onClose }: { entry: CalendarEntry | null; d
           ...(readingsTouched ? { reading_dates: [...readingDates].sort() } : {}),
         },
       } : {}),
+      // null takes an existing Mass change off; leaving it out keeps it.
+      ...(!isBanns && mcValues.on ? { mass_change: { ...massChangePayload(mcValues), clash_choices: choices } } : {}),
+      ...(!isBanns && !mcValues.on && ownRule ? { mass_change: null } : {}),
     };
-    const res = entry ? await update.mutateAsync({ id: entry._id, payload }) : await create.mutateAsync(payload);
+    const send = (p: CalendarEntryPayload) => (entry ? update.mutateAsync({ id: entry._id, payload: p }) : create.mutateAsync(p));
+    let res = await send(payload);
+    // Booked intentions are affected: the server names how many and asks first.
+    if (!res.success && payload.mass_change && /intentions are booked/i.test(res.message ?? "") && window.confirm(res.message)) {
+      res = await send({ ...payload, mass_change: { ...payload.mass_change, confirm: true } });
+    }
     if (res.success) onClose();
     else setError(res.message || "சேமிக்க இயலவில்லை / Could not save");
   }
@@ -188,13 +227,15 @@ function Inner({ entry, defaultDate, onClose }: { entry: CalendarEntry | null; d
             முதல் அறிவிப்பு ஞாயிறு ({formatDate(firstReading as string)}) கடந்துவிட்டது. / The first reading Sunday ({formatDate(firstReading as string)}) has already passed.
           </p>
         )}
+        {!isBanns && <MassChangeFields values={mcValues} errors={errors} onChange={setMc} category={category} />}
         <div className="space-y-2">
           {check(<>ஞாயிறு அறிவிப்பில் <span className="text-[11px] text-slate-500">/ Announce on Sunday</span></>, announce, setAnnounce)}
           {check(<>செயலியில் காட்டு <span className="text-[11px] text-slate-500">/ Show in app</span></>, showInApp, (v) => { setShowTouched(true); setShowInApp(v); })}
         </div>
         <FormError message={error} />
-        <FormButtons busy={busy} onClose={onClose} />
+        <FormButtons busy={busy || preview.isPending} onClose={onClose} />
       </form>
+      {clashes && <ClashDialog clashes={clashes} busy={busy} onConfirm={save} onCancel={() => setClashes(null)} />}
     </SlideOver>
   );
 }

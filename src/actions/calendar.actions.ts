@@ -2,6 +2,20 @@
 
 import { deleteRequest, getRequest, patchRequest, postRequest } from '@/services/api';
 import type { BannsDetails, CalendarEntry } from '@/types/calendar';
+import type { ClashChoice } from '@/types/liturgy';
+
+/** A Mass that changes on the entry's day. null on an edit takes it off; leaving it out keeps it. */
+export interface MassChangePayload {
+  time: string;
+  substation_id?: string | null;
+  replaces?: { church_scope: 'one'; substation_id: string | null; mass_ordinal: number } | null;
+  accepts_intentions: boolean;
+  repeat: 'once' | 'yearly_date' | 'yearly_nth';
+  clash_choices?: ClashChoice[];
+  /** Booked intentions are affected: the server answers 409 with a count until this is true. */
+  confirm?: boolean;
+  bookings_action?: 'keep' | 'move' | 'cancel';
+}
 
 export interface CalendarEntryPayload {
   date: string;
@@ -17,6 +31,7 @@ export interface CalendarEntryPayload {
   announce_on_sunday?: boolean;
   show_in_app?: boolean;
   banns?: Partial<BannsDetails>;
+  mass_change?: MassChangePayload | null;
 }
 
 export async function listCalendarEntriesAction(from: string, to: string) {

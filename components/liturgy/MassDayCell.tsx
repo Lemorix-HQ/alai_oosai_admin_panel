@@ -45,7 +45,7 @@ export default function MassDayCell({
             <span className="block text-slate-500">
               {m.booked_names}{m.max_names != null ? ` / ${m.max_names}` : ""}
               {held > 0 && <span style={{ color: "#b45309" }}> (+{held} நிலுவையில் / pending)</span>}
-              {!m.accepts_intentions && " · கருத்து இல்லை / none"}
+              {!m.accepts_intentions && ` · ${m.closed_reason_ta ?? "கருத்து இல்லை / none"}`}
             </span>
           </button>
         );

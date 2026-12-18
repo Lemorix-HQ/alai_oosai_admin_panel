@@ -6,7 +6,7 @@ import SlideOver from "@/components/ui/SlideOver";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { TextArea } from "@/components/ui/Field";
 import { formatDate, formatPaise } from "@/lib/utils";
-import { useIntentionList, useMarkIntentionsOffered, useUpdateIntention } from "@/hooks/useLiturgy";
+import { useCancelForMass, useClearRefund, useCreateMassRule, useIntentionList, useMarkIntentionsOffered, useUpdateIntention } from "@/hooks/useLiturgy";
 import type { BookingStatus, CalendarMass, IntentionBooking } from "@/src/types/liturgy";
 import AffectedBanner from "./AffectedBanner";
 import Bi from "./Bi";
@@ -49,6 +49,8 @@ export default function MassDrawer({
   onOffice: (m: CalendarMass) => void;
 }) {
   const mark = useMarkIntentionsOffered();
+  const createRule = useCreateMassRule();
+  const cancelAll = useCancelForMass();
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const { data: res, isLoading } = useIntentionList(
@@ -71,6 +73,42 @@ export default function MassDrawer({
     else setError(r.message || "செய்ய இயலவில்லை / Could not mark offered");
   }
 
+  /** Opens or closes intentions on this one Mass for this one day, over any general rule. */
+  async function overrideDay() {
+    if (!mass?.slot_id) return;
+    setError(null);
+    setNotice(null);
+    const opening = !mass.accepts_intentions;
+    const payload = {
+      kind: "intentions" as const,
+      selector: { church_scope: "all" as const, slot_id: mass.slot_id },
+      pattern: { type: "once" as const, date },
+      accepts_intentions: opening,
+      reason_ta: opening ? "இந்த நாளில் கருத்து ஏற்கப்படும்" : "இந்த நாளில் கருத்து இல்லை",
+      reason_en: opening ? "Intentions taken on this day" : "No intentions on this day",
+    };
+    let r = await createRule.mutateAsync(payload);
+    if (!r.success && /intentions are booked/i.test(r.message ?? "") && window.confirm(r.message)) {
+      r = await createRule.mutateAsync({ ...payload, confirm: true });
+    }
+    if (!r.success) setError(r.message || "செய்ய இயலவில்லை / Could not change");
+  }
+
+  /** The Mass is off or changed: every booking on it is cancelled and each paid one marked refund due. */
+  async function cancelBookings() {
+    if (!mass) return;
+    setError(null);
+    setNotice(null);
+    const r = await cancelAll.mutateAsync({
+      date,
+      ...(mass.slot_id ? { slot_id: mass.slot_id } : { exception_id: mass.exception_id ?? undefined }),
+      reason_ta: "திருப்பலி மாற்றம்",
+      reason_en: "Mass changed",
+    });
+    if (r.success) setNotice(`ரத்து: ${r.data?.cancelled ?? 0}, பணம் திருப்ப: ${r.data?.refund_due ?? 0} / Cancelled: ${r.data?.cancelled ?? 0}, refund due: ${r.data?.refund_due ?? 0}`);
+    else setError(r.message || "செய்ய இயலவில்லை / Could not cancel");
+  }
+
   // eslint-disable-next-line react-hooks/purity -- a one-off read at render; the button re-checks on each open
   const notStarted = mass ? Date.now() < startOf(date, mass.time) : false;
   const title = mass ? `${mass.time} · ${mass.name_ta} — ${formatDate(date)}` : `${formatDate(date)}`;
@@ -91,10 +129,35 @@ export default function MassDrawer({
               {mass.booked_names}{mass.max_names != null ? ` / ${mass.max_names}` : ""} பெயர்கள் / names
               {(mass.held_names ?? 0) > 0 && <span style={{ color: "#b45309" }}> (+{mass.held_names} நிலுவையில் / pending)</span>}
             </p>
+            {!mass.accepts_intentions && (
+              <p className="text-sm rounded-lg px-3 py-2" style={{ backgroundColor: "#fef3c7", color: "#92400e" }}>
+                <Bi ta={mass.closed_reason_ta ?? "இந்தத் திருப்பலியில் கருத்து ஏற்கப்படாது"} en={mass.closed_reason_en ?? "This Mass does not take intentions"} />
+              </p>
+            )}
             <div className="flex flex-wrap gap-2">
               <button type="button" onClick={() => onOffice(mass)} disabled={!mass.accepts_intentions} className="px-3 py-2 rounded-lg text-xs font-bold disabled:opacity-50" style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}>
                 <Bi ta="+ அலுவலகப் பதிவு" en="Office booking" />
               </button>
+              {mass.slot_id && (
+                <button type="button" onClick={overrideDay} disabled={createRule.isPending} className="px-3 py-2 rounded-lg border text-xs font-bold disabled:opacity-50" style={{ borderColor: "#dce3e9", color: "#0D5C63" }}>
+                  {mass.accepts_intentions ? <Bi ta="இந்த நாளில் கருத்து நிறுத்து" en="Close intentions this day" /> : <Bi ta="இந்த நாளில் கருத்து திற" en="Open intentions this day" />}
+                </button>
+              )}
+              {mass.bookings_count > 0 && (
+                <ConfirmDialog
+                  tone="danger"
+                  title="அனைத்துப் பதிவுகளையும் ரத்து செய்யவா? / Cancel every booking on this Mass?"
+                  message="ஒவ்வொரு பதிவும் ரத்து செய்யப்படும்; பணம் செலுத்தியவை திருப்பித் தரப்பட வேண்டியவையாகக் குறிக்கப்படும். / Each booking is cancelled and every paid one is marked refund due."
+                  confirmLabel="ரத்து செய் / Cancel all"
+                  cancelLabel="வேண்டாம் / Keep"
+                  onConfirm={cancelBookings}
+                  trigger={
+                    <button type="button" className="px-3 py-2 rounded-lg border text-xs font-bold" style={{ borderColor: "#fca5a5", color: "#991b1b" }}>
+                      <Bi ta="அனைத்தையும் ரத்து செய்" en="Cancel all bookings" />
+                    </button>
+                  }
+                />
+              )}
               <Link href={`/mass-intentions/reading-sheet?${massQuery}`} className="px-3 py-2 rounded-lg border text-xs font-bold" style={{ borderColor: "#dce3e9", color: "#0D5C63" }}>
                 <Bi ta="வாசிப்புத் தாள்" en="Reading sheet" />
               </Link>
@@ -144,6 +207,7 @@ export default function MassDrawer({
 
 function BookingRow({ b }: { b: IntentionBooking }) {
   const update = useUpdateIntention();
+  const clearRefund = useClearRefund();
   const [cancelling, setCancelling] = useState(false);
   const [editingNames, setEditingNames] = useState(false);
   const [slots, setSlots] = useState<Slot[]>([]);
@@ -208,6 +272,11 @@ function BookingRow({ b }: { b: IntentionBooking }) {
         {b.requested_by_phone ? ` · ${b.requested_by_phone}` : ""}
       </p>
       {b.cancel_reason && <p className="text-xs" style={{ color: "#991b1b" }}>ரத்து காரணம் / Cancelled: {b.cancel_reason}</p>}
+      {b.refund_due && (
+        <button type="button" disabled={clearRefund.isPending} onClick={() => clearRefund.mutate(b.id)} className="px-3 py-1.5 rounded-lg border text-xs font-semibold disabled:opacity-50" style={{ borderColor: "#dce3e9", color: "#0D5C63" }}>
+          <Bi ta="திருப்பிக் கொடுத்தாயிற்று" en="Mark refunded" />
+        </button>
+      )}
 
       {b.status === "confirmed" && !cancelling && !editingNames && !started && (
         <button type="button" onClick={beginEdit} className="mr-2 px-3 py-1.5 rounded-lg border text-xs font-semibold" style={{ borderColor: "#dce3e9", color: "#0D5C63" }}>
