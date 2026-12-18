@@ -38,7 +38,9 @@ export default function FamilyAttendanceDialog({
   const families = [...(roster?.families ?? [])].sort((a, b) => a.serial_in_anbiyam - b.serial_in_anbiyam);
   const rows = families.map((f) => ({ family: f, came: f.members.filter((m) => m.present) }));
   const row = roster?.row;
-  const presentFamilies = rows.filter((r) => r.came.length > 0).length;
+  // The month's own figures (taken when it was saved); the list below is today's roll.
+  const shownPresent = row?.families_present ?? rows.filter((r) => r.came.length > 0).length;
+  const shownTotal = row?.families_total ?? families.length;
   const former = roster?.former_attendees ?? [];
 
   return (
@@ -58,7 +60,7 @@ export default function FamilyAttendanceDialog({
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <span className="font-bold" style={{ color: "#0D5C63" }}>
-              Families {presentFamilies} / {families.length}
+              Families {shownPresent} / {shownTotal}
             </span>
             <span className="text-slate-600">
               · Members {row.present ?? 0} / {row.eligible ?? "—"}

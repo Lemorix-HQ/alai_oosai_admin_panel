@@ -113,7 +113,17 @@ function Dashboard() {
   const familyAverage = famTotal > 0 ? Math.round((famPresent / famTotal) * 1000) / 10 : null;
   // The charts draw one percentage; the toggle picks which.
   const chartMonthly = by === "family" ? monthly.map((m) => ({ ...m, percent: m.family_percent })) : monthly;
-  const chartRanking = by === "family" ? ranking.map((r) => ({ ...r, percent: r.family_percent })) : ranking;
+  // The server orders by member %, so family mode re-sorts: best first, nothing-held last.
+  const chartRanking =
+    by === "family"
+      ? ranking
+          .map((r) => ({ ...r, percent: r.family_percent }))
+          .sort((x, y) =>
+            x.percent === null || y.percent === null
+              ? x.percent === y.percent ? x.code.localeCompare(y.code) : x.percent === null ? 1 : -1
+              : y.percent - x.percent || x.code.localeCompare(y.code),
+          )
+      : ranking;
   const held = monthly.reduce((t, m) => t + m.held, 0);
   const rangeLabel = `${periodLabel(from)} – ${periodLabel(to)}`;
 
