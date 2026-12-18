@@ -966,6 +966,8 @@ export interface SubmissionDecisionResult {
 
 // ------------------------------------------------------------------ gatherings
 
+export type GatheringVerification = 'pending' | 'verified' | 'sent_back';
+
 export type GatheringStatus = 'unscheduled' | 'upcoming' | 'due' | 'held' | 'cancelled' | 'missed';
 
 export interface GatheringRow {
@@ -979,6 +981,12 @@ export interface GatheringRow {
   percent: number | null;
   meeting_id: string | null;
   schedule_label: string | null;
+  /** A month with nothing stored counts as verified. */
+  verification: GatheringVerification;
+  /** Held months with a saved family total only; otherwise null. */
+  families_present: number | null;
+  families_total: number | null;
+  family_percent: number | null;
 }
 
 export interface GatheringRoster {
@@ -991,15 +999,26 @@ export interface GatheringRoster {
   }[];
   host_family_id: string | null;
   notes: string | null;
+  /** Why a verifier returned this month; null unless it is sent back. */
+  send_back_reason: string | null;
   /** A held month's attendees no longer on the roll. Sent back unchanged on save; empty otherwise. */
   former_attendees: { _id: string; name: string; name_ta?: string | null }[];
 }
 
 export interface GatheringStats {
   /** Ascending by period. Percent is pooled: sum(present) / sum(eligible), 1 decimal. */
-  monthly: { period: string; held: number; present: number; eligible: number; percent: number | null }[];
+  monthly: {
+    period: string;
+    held: number;
+    present: number;
+    eligible: number;
+    percent: number | null;
+    families_present: number;
+    families_total: number;
+    family_percent: number | null;
+  }[];
   /** Percent descending; Anbiyams with nothing held come last. */
-  ranking: { anbiyam_id: string; code: string; name: string; name_ta?: string; held: number; percent: number | null }[];
+  ranking: { anbiyam_id: string; code: string; name: string; name_ta?: string; held: number; percent: number | null; family_percent: number | null }[];
   missed: { anbiyam_id: string; code: string; name: string; name_ta?: string; period: string; date: string }[];
 }
 
@@ -1007,6 +1026,12 @@ export interface Absentee {
   member_id: string;
   name: string;
   name_ta?: string;
+  family_id: string;
+  family_code: string;
+  missed: number;
+}
+
+export interface FamilyAbsentee {
   family_id: string;
   family_code: string;
   missed: number;

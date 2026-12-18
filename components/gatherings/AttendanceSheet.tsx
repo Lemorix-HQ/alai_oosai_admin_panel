@@ -50,17 +50,23 @@ const btn = "min-h-[44px] px-4 rounded-lg border bg-white text-sm font-semibold"
 export default function AttendanceSheet({
   roster,
   canRecord,
+  canVerify,
   canSchedule,
 }: {
   roster: GatheringRoster;
   canRecord: boolean;
+  canVerify: boolean;
   canSchedule: boolean;
 }) {
   const router = useRouter();
   const record = useRecordAttendance();
   const { row } = roster;
   const backHref = `/gatherings?period=${row.period}`;
-  const readOnly = !canRecord;
+  // Someone who cannot verify may not touch a held month once it is awaiting a
+  // priest or verified; only a month sent back is theirs to correct and resubmit.
+  const held = row.status === "held";
+  const locked = held && !canVerify && row.verification !== "sent_back";
+  const readOnly = !canRecord || locked;
 
   const initialDate = (row.meeting_date ?? row.scheduled_date ?? "").slice(0, 10);
   // People recorded at a held gathering who have since left the Anbiyam. They
@@ -209,6 +215,31 @@ export default function AttendanceSheet({
         )}
       </div>
 
+      {held && row.verification === "pending" && (
+        <p
+          role="status"
+          className="mb-3 rounded-lg px-3 py-2 text-sm"
+          style={{ backgroundColor: "#fffbeb", color: "#744800", border: "1px solid #F59E0B" }}
+        >
+          {canVerify
+            ? "Saved by an Anbiyam head and awaiting verification. Saving here verifies it."
+            : "Waiting for a priest to verify this attendance. It can't be edited until then."}
+        </p>
+      )}
+      {held && row.verification === "sent_back" && (
+        <p
+          role="alert"
+          className="mb-3 rounded-lg px-3 py-2 text-sm"
+          style={{ backgroundColor: "#fef2f2", color: "#991b1b", border: "1px solid #fecaca" }}
+        >
+          Sent back for correction{roster.send_back_reason ? `: ${roster.send_back_reason}` : "."} Fix it and save to
+          send it again.
+        </p>
+      )}
+      {locked && row.verification === "verified" && (
+        <p className="mb-3 text-xs text-slate-600">Verified. Ask a priest if it needs changing.</p>
+      )}
+
       <label className="block mb-3 text-sm font-medium text-slate-700">
         Date of the gathering
         <div className="mt-1">
@@ -269,7 +300,7 @@ export default function AttendanceSheet({
         className="sticky bottom-0 -mx-4 sm:mx-0 mt-4 px-4 py-3 border-t bg-white sm:rounded-xl sm:border shadow-[0_-4px_12px_rgba(0,0,0,0.06)]"
         style={{ borderColor: "#dce3e9" }}
       >
-        {canRecord && dateProblem && (
+        {canRecord && !locked && dateProblem && (
           <p className="text-xs mb-2" style={{ color: "#744800" }}>
             {dateProblem}
           </p>
@@ -283,7 +314,7 @@ export default function AttendanceSheet({
           <span className="font-bold tabular-nums" style={{ color: "#0D5C63" }}>
             Present {presentCount} / {outOf}
           </span>
-          {canRecord ? (
+          {canRecord && !locked ? (
             <button
               type="button"
               onClick={save}
@@ -291,7 +322,13 @@ export default function AttendanceSheet({
               className="ml-auto min-h-[44px] px-6 rounded-lg text-sm font-bold disabled:opacity-50"
               style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}
             >
-              {record.isPending ? "Saving…" : saved ? "Saved" : "Save"}
+              {record.isPending
+                ? "Saving…"
+                : saved
+                  ? "Saved"
+                  : canVerify
+                    ? "Save"
+                    : "Save for verification"}
             </button>
           ) : (
             <span className="ml-auto text-xs text-slate-500">View only</span>
@@ -305,7 +342,7 @@ export default function AttendanceSheet({
           className="fixed left-1/2 -translate-x-1/2 bottom-24 z-[70] px-4 py-2.5 rounded-lg text-sm font-semibold shadow-lg"
           style={{ backgroundColor: "#065f46", color: "#ffffff" }}
         >
-          Attendance saved
+          {canVerify ? "Attendance saved" : "Attendance saved — sent for verification"}
         </div>
       )}
 

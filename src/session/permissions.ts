@@ -81,6 +81,11 @@ export const P = {
     manage: 'sodality.manage',
     memberManage: 'sodality.member.manage',
   },
-  gathering: { read: 'gathering.read', record: 'gathering.record', schedule: 'gathering.schedule' },
+  gathering: {
+    read: 'gathering.read',
+    record: 'gathering.record',
+    schedule: 'gathering.schedule',
+    verify: 'gathering.verify',
+  },
   masterData: { manage: 'master_data.manage' },
 } as const;
