@@ -117,6 +117,8 @@ export interface ParishSettings {
   /** The parish church's patron feast; feast_date is mm-dd. */
   feast_ta?: string | null;
   feast_date?: string | null;
+  /** Two Masses closer than this many minutes are flagged as overlapping. Default 60. */
+  overlap_gap_minutes?: number;
 }
 
 export interface Parish {

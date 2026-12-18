@@ -34,6 +34,7 @@ function SettingsForm({ parish }: { parish: Parish }) {
     parish_priest_name_ta: settings?.parish_priest_name_ta ?? "",
     feast_ta: settings?.feast_ta ?? "",
     feast_date: settings?.feast_date ?? "",
+    overlap_gap_minutes: String(settings?.overlap_gap_minutes ?? 60),
   });
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
@@ -62,6 +63,12 @@ function SettingsForm({ parish }: { parish: Parish }) {
       }
     }
 
+    const gap = Number(values.overlap_gap_minutes);
+    if (!Number.isInteger(gap) || gap < 0 || gap > 600) {
+      setError("Overlap gap must be a whole number of minutes, 0 to 600.");
+      return;
+    }
+
     const payload: Partial<ParishSettings> = {
       min_age_for_head: age,
       allow_head_change_to_son: values.allow_head_change_to_son === "true",
@@ -74,6 +81,7 @@ function SettingsForm({ parish }: { parish: Parish }) {
       parish_priest_name_ta: values.parish_priest_name_ta.trim() || null,
       feast_ta: values.feast_ta.trim() || null,
       feast_date: values.feast_date || null,
+      overlap_gap_minutes: gap,
     };
 
     const res = await update.mutateAsync(payload);
@@ -178,6 +186,23 @@ function SettingsForm({ parish }: { parish: Parish }) {
           </Field>
           <Field label="திருவிழா நாள் / Feast day (every year)">
             <FeastDatePicker value={values.feast_date} onChange={(d) => setValues((v) => ({ ...v, feast_date: d }))} />
+          </Field>
+        </div>
+      </FormCard>
+
+      <FormCard
+        title="திருப்பலி நேரம் / Mass times"
+        description="When you save a Mass change, any other Mass starting within this many minutes is flagged so you can cancel, move or keep it."
+      >
+        <div className="grid sm:grid-cols-2 gap-4">
+          <Field label="ஒன்றுக்கொன்று அருகில் (நிமிடங்கள்) / Overlap gap (minutes)" hint="A warning only — it never blocks saving.">
+            <TextInput
+              type="number"
+              min={0}
+              max={600}
+              value={values.overlap_gap_minutes}
+              onChange={(e) => setValues((v) => ({ ...v, overlap_gap_minutes: e.target.value }))}
+            />
           </Field>
         </div>
       </FormCard>

@@ -8,9 +8,14 @@ import type {
   IntentionReason,
   IntentionReport,
   IntentionTemplate,
+  ClashChoice,
+  MassRule,
   MassSlot,
   MassSlotException,
   ReadingSheet,
+  RulePattern,
+  RulePreview,
+  RuleSelector,
 } from '@/types/liturgy';
 
 /** Drops undefined/empty values: the GET helper turns params into a query string as-is. */
@@ -202,4 +207,56 @@ export async function getReadingSheetAction(query: ReadingSheetQuery) {
 
 export async function getIntentionReportAction(query: RangeQuery) {
   return getRequest<Record<string, string>, IntentionReport>('/mass-intentions/report', clean(query));
+}
+
+// ------------------------------------------------------------------ Mass rules
+
+export interface MassRulePayload {
+  kind: 'intentions' | 'change';
+  selector: RuleSelector;
+  pattern: RulePattern;
+  starts_on?: string | null;
+  ends_on?: string | null;
+  accepts_intentions: boolean;
+  reason_ta: string;
+  reason_en?: string;
+  change?: Record<string, unknown> | null;
+  clash_choices?: ClashChoice[];
+  /** Saving a rule that touches booked Masses is refused with a count (409) until this is true. */
+  confirm?: boolean;
+  /** What happens to bookings on the affected Masses. Default keep. */
+  bookings_action?: 'keep' | 'move' | 'cancel';
+}
+
+export async function listMassRulesAction() {
+  return getRequest<undefined, MassRule[]>('/mass-rules');
+}
+export async function createMassRuleAction(payload: MassRulePayload) {
+  return postRequest<MassRulePayload, MassRule>('/mass-rules', payload);
+}
+export async function updateMassRuleAction(id: string, payload: Partial<MassRulePayload>) {
+  return patchRequest<Partial<MassRulePayload>, MassRule>(`/mass-rules/${id}`, payload);
+}
+export async function retireMassRuleAction(id: string, confirm = false) {
+  return postRequest<{ confirm: boolean }, MassRule>(`/mass-rules/${id}/retire`, { confirm });
+}
+/** Writes nothing: the dates a rule would land on and the Masses it would clash with. */
+export async function previewMassRuleAction(payload: MassRulePayload) {
+  return postRequest<MassRulePayload, RulePreview>('/mass-rules/preview', payload);
+}
+
+export interface CancelForMassPayload {
+  date: string;
+  slot_id?: string;
+  exception_id?: string;
+  reason_ta: string;
+  reason_en?: string;
+}
+/** Cancels every booking on one Mass; each paid one is marked refund due. */
+export async function cancelForMassAction(payload: CancelForMassPayload) {
+  return postRequest<CancelForMassPayload, { cancelled: number; refund_due: number }>('/mass-intentions/cancel-for-mass', payload);
+}
+/** The office has paid the money back. */
+export async function clearRefundAction(id: string) {
+  return patchRequest<Record<string, never>, { _id: string }>(`/mass-intentions/${id}/refund-cleared`, {});
 }

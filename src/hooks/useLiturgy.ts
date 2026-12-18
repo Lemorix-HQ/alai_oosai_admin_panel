@@ -2,7 +2,14 @@
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  cancelForMassAction,
+  clearRefundAction,
   createIntentionReasonAction,
+  createMassRuleAction,
+  listMassRulesAction,
+  previewMassRuleAction,
+  retireMassRuleAction,
+  updateMassRuleAction,
   createIntentionTemplateAction,
   createMassSlotAction,
   createOfficeIntentionAction,
@@ -21,7 +28,9 @@ import {
   updateIntentionTemplateAction,
   updateMassSlotAction,
   updateSlotExceptionAction,
+  type CancelForMassPayload,
   type IntentionListQuery,
+  type MassRulePayload,
   type IntentionReasonPayload,
   type IntentionTemplatePayload,
   type MarkOfferedPayload,
@@ -61,6 +70,10 @@ export function useIntentionReasons() {
 }
 export function useIntentionTemplates() {
   return useQuery({ queryKey: ['liturgy', 'templates'], queryFn: () => listIntentionTemplatesAction() });
+}
+
+export function useMassRules() {
+  return useQuery({ queryKey: ['liturgy', 'rules'], queryFn: () => listMassRulesAction() });
 }
 
 // --------------------------------------------------------------- config mutations
@@ -124,6 +137,46 @@ export function useUpdateIntentionTemplate() {
     mutationFn: (v: { id: string; payload: Partial<IntentionTemplatePayload> }) =>
       updateIntentionTemplateAction(v.id, v.payload),
     onSuccess: (res) => { if (res.success) invalidateConfig(qc, 'templates'); },
+  });
+}
+
+// A rule changes what the calendar shows and what can be booked.
+export function useCreateMassRule() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (p: MassRulePayload) => createMassRuleAction(p),
+    onSuccess: (res) => { if (res.success) { invalidateConfig(qc, 'rules'); invalidateBookings(qc); } },
+  });
+}
+export function useUpdateMassRule() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { id: string; payload: Partial<MassRulePayload> }) => updateMassRuleAction(v.id, v.payload),
+    onSuccess: (res) => { if (res.success) { invalidateConfig(qc, 'rules'); invalidateBookings(qc); } },
+  });
+}
+export function useRetireMassRule() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { id: string; confirm?: boolean }) => retireMassRuleAction(v.id, v.confirm),
+    onSuccess: (res) => { if (res.success) { invalidateConfig(qc, 'rules'); invalidateBookings(qc); } },
+  });
+}
+export function usePreviewMassRule() {
+  return useMutation({ mutationFn: (p: MassRulePayload) => previewMassRuleAction(p) });
+}
+export function useCancelForMass() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (p: CancelForMassPayload) => cancelForMassAction(p),
+    onSuccess: (res) => { if (res.success) invalidateBookings(qc); },
+  });
+}
+export function useClearRefund() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => clearRefundAction(id),
+    onSuccess: (res) => { if (res.success) invalidateBookings(qc); },
   });
 }
 
