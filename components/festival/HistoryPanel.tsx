@@ -1,0 +1,40 @@
+"use client";
+
+import SlideOver from "@/components/ui/SlideOver";
+import StatusPill from "@/components/ui/StatusPill";
+import Bi from "@/components/liturgy/Bi";
+import { useFestivalHistory } from "@/hooks/useFestivals";
+import { formatDate } from "@/lib/utils";
+import { STATUS_LABEL } from "./status";
+import type { Festival } from "@/src/types/festival";
+
+/** Every year this festival has been kept, oldest first. */
+export default function HistoryPanel({ seriesId, onOpen, onClose }: { seriesId: string; onOpen: (f: Festival) => void; onClose: () => void }) {
+  const q = useFestivalHistory(seriesId);
+  const rows = q.data?.data ?? [];
+  return (
+    <SlideOver open title="ஆண்டு வரலாறு / History by year" onClose={onClose}>
+      {q.isLoading && <p className="text-sm text-slate-500">ஏற்றுகிறது… / Loading…</p>}
+      <ul className="space-y-2">
+        {rows.map((f) => {
+          const recorded = f.days.filter((d) => d.record).length;
+          const s = STATUS_LABEL[f.status];
+          return (
+            <li key={f._id}>
+              <button type="button" onClick={() => onOpen(f)} className="w-full text-left rounded-lg border px-3 py-2 bg-white hover:bg-slate-50" style={{ borderColor: "#e2e8f0" }}>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-bold">{f.year}</span>
+                  <StatusPill label={`${s.ta} / ${s.en}`} tone={s.tone} />
+                </div>
+                <div className="text-xs text-slate-600 mt-1">
+                  {f.start_date ? formatDate(f.start_date) : ""} – {f.end_date ? formatDate(f.end_date) : ""} · {f.days.length} <Bi ta="நாட்கள்" en="days" className="inline" />
+                  {recorded > 0 && ` · ${recorded} recorded`}
+                </div>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </SlideOver>
+  );
+}

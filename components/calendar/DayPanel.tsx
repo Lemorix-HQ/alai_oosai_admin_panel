@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import SlideOver from "@/components/ui/SlideOver";
+import Link from "next/link";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { formatDate } from "@/lib/utils";
 import { useDeleteCalendarEntry } from "@/hooks/useParishCalendar";
@@ -76,7 +77,13 @@ export default function DayPanel({
                     <p className="text-[11px] text-slate-500">
                       {e.announce_on_sunday ? "ஞாயிறு அறிவிப்பு / Sunday sheet" : "அறிவிப்பில் இல்லை / Not on sheet"} · {e.show_in_app ? "செயலியில் / In app" : "செயலியில் இல்லை / Not in app"}
                     </p>
-                    {canManage && (
+                    {e.festival_id && (
+                      <p className="text-xs font-semibold pt-1" style={{ color: "#0D5C63" }}>
+                        <span className="material-symbols-outlined text-[14px] align-middle">celebration</span>{" "}
+                        திருவிழா — <Link href="/festivals" className="underline">திருவிழாக்கள் பக்கத்தில் திருத்தவும் / Edit in Festivals</Link>
+                      </p>
+                    )}
+                    {canManage && !e.festival_id && (
                       <div className="flex gap-2 pt-1">
                         <EditButton onClick={() => onEdit(e)} />
                         <ConfirmDialog
