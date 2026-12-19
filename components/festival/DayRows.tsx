@@ -87,7 +87,6 @@ function RecordControl({ festivalId, day }: { festivalId: string; day: FestivalD
   );
 }
 
-const iconBtn = "p-1.5 rounded-lg border bg-white";
 const quickBtn = "px-3 py-2 rounded-lg border bg-white text-xs font-semibold text-left";
 
 /**
