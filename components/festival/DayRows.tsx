@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { TAMIL_RE } from "@/components/liturgy/shared";
-import { DateInput, Select, TextInput } from "@/components/ui/Field";
+import { DateInput, Select, TamilTextInput, TextInput } from "@/components/ui/Field";
 import Bi from "@/components/liturgy/Bi";
 import { CEREMONIES, CEREMONY_KEYS } from "@/src/lib/ceremonies";
 import { formatDate, todayIST } from "@/lib/utils";
@@ -138,7 +138,7 @@ export default function DayRows({
             </Select>
             {d.ceremony === "nava_naal_thirupali" && (
               <div className="space-y-2 rounded-lg p-2" style={{ backgroundColor: "#f0fdfa" }}>
-                <TextInput value={d.title_ta} onChange={(e) => set(i, { title_ta: e.target.value })} placeholder="திருப்பலியின் தலைப்பு (தமிழ்) / Mass title in Tamil" disabled={readOnly} />
+                <TamilTextInput value={d.title_ta} onChange={(e) => set(i, { title_ta: e.target.value })} placeholder="திருப்பலியின் தலைப்பு (தமிழ்) / Mass title in Tamil" disabled={readOnly} />
                 {errors[`day${i}.title_ta`] && <p className="text-xs" style={{ color: "#dc2626" }}>{errors[`day${i}.title_ta`]}</p>}
                 <TextInput value={d.title_en} onChange={(e) => set(i, { title_en: e.target.value })} placeholder="Mass title in English" disabled={readOnly} />
                 <label className="flex items-center gap-2 text-xs">
@@ -147,7 +147,7 @@ export default function DayRows({
                 </label>
               </div>
             )}
-            <TextInput value={d.notes_ta} onChange={(e) => set(i, { notes_ta: e.target.value })} placeholder="குறிப்பு / Note" disabled={readOnly} />
+            <TamilTextInput value={d.notes_ta} onChange={(e) => set(i, { notes_ta: e.target.value })} placeholder="குறிப்பு / Note" disabled={readOnly} />
             {festivalId && saved1 && saved1.date <= today && <RecordControl festivalId={festivalId} day={saved1} />}
             {saved1?.record && saved1.date <= today && (
               <p className="text-[11px] text-slate-500">{formatDate(saved1.date)} — {RECORD[saved1.record.status].ta} / {RECORD[saved1.record.status].en}{saved1.record.note ? `: ${saved1.record.note}` : ""}</p>
@@ -175,7 +175,7 @@ export default function DayRows({
             <label className="text-xs space-y-1"><Bi ta="நாட்கள்" en="Days before" /><TextInput value={nCount} onChange={(e) => setNCount(e.target.value)} inputMode="numeric" maxLength={2} /></label>
             <label className="text-xs space-y-1"><Bi ta="நேரம்" en="Time" /><TextInput value={nTime} onChange={(e) => setNTime(e.target.value)} maxLength={5} inputMode="numeric" /></label>
           </div>
-          <TextInput value={nTitleTa} onChange={(e) => setNTitleTa(e.target.value)} placeholder="திருப்பலியின் தலைப்பு (தமிழ்) / Mass title in Tamil" />
+          <TamilTextInput value={nTitleTa} onChange={(e) => setNTitleTa(e.target.value)} placeholder="திருப்பலியின் தலைப்பு (தமிழ்) / Mass title in Tamil" />
           <TextInput value={nTitleEn} onChange={(e) => setNTitleEn(e.target.value)} placeholder="Mass title in English" />
           {nError && <p role="alert" className="text-xs" style={{ color: "#dc2626" }}>{nError}</p>}
           <button type="button" onClick={addNovena} className="px-3 py-2 rounded-lg text-sm font-bold" style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}>
