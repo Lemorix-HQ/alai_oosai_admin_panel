@@ -28,6 +28,8 @@ export default function FestivalsPage() {
   const [church, setChurch] = useState("");
   const [open, setOpen] = useState<{ festival: Festival | null } | null>(null);
   const [historyOf, setHistoryOf] = useState<string | null>(null);
+  // A cancelled festival stays on record but is out of the way until asked for.
+  const [showCancelled, setShowCancelled] = useState(false);
 
   const q = useFestivals({ year: year ? Number(year) : undefined, substation_id: church || undefined }, allowed);
   const { data: subRes } = useSubstations();
@@ -44,7 +46,9 @@ export default function FestivalsPage() {
     );
   }
 
-  const rows = q.data?.data ?? [];
+  const all = q.data?.data ?? [];
+  const hidden = showCancelled ? 0 : all.filter((f) => f.status === "cancelled").length;
+  const rows = showCancelled ? all : all.filter((f) => f.status !== "cancelled");
   return (
     <PageShell title="திருவிழாக்கள் / Festivals" subtitle="ஒவ்வொரு ஆலயத்தின் ஆண்டுத் திருவிழா நிகழ்ச்சி நிரல் / Each church's yearly festival programme">
       <div className="flex flex-wrap items-center gap-2 mb-4">
@@ -57,6 +61,10 @@ export default function FestivalsPage() {
           <option value="main">பங்குக் கோயில் / Main church</option>
           {(subRes?.data ?? []).filter((s) => s.status === "active").map((s) => <option key={s._id} value={s._id}>{s.name_ta || s.name}</option>)}
         </Select>
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={showCancelled} onChange={(e) => setShowCancelled(e.target.checked)} />
+          <span>ரத்தானவற்றைக் காட்டு <span className="text-[11px] text-slate-500">/ Show cancelled</span></span>
+        </label>
         {canManage && (
           <button type="button" onClick={() => setOpen({ festival: null })} className="ml-auto px-4 py-2 rounded-lg text-sm font-bold" style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}>
             <Bi ta="புதிய திருவிழா" en="New festival" />
@@ -68,8 +76,11 @@ export default function FestivalsPage() {
       {q.data && !q.data.success && <FormError message={q.data.message || "ஏற்ற இயலவில்லை / Could not load"} />}
       {q.data?.success && rows.length === 0 && (
         <div className="bg-white rounded-xl border" style={{ borderColor: "#e2e8f0" }}>
-          <EmptyState icon="celebration" title="திருவிழாக்கள் இல்லை / No festivals yet" description="புதிய திருவிழாவைச் சேர்க்கவும். / Add the first festival." />
+          <EmptyState icon="celebration" title="திருவிழாக்கள் இல்லை / No festivals yet" description={hidden > 0 ? "ரத்தானவை மட்டுமே உள்ளன — காட்ட மேலே தேர்வு செய்யவும். / Only cancelled festivals exist — tick Show cancelled to see them." : "புதிய திருவிழாவைச் சேர்க்கவும். / Add the first festival."} />
         </div>
+      )}
+      {hidden > 0 && rows.length > 0 && (
+        <p className="text-xs text-slate-500 mb-2">{hidden} ரத்தானவை மறைக்கப்பட்டுள்ளன / {hidden} cancelled hidden</p>
       )}
       <ul className="space-y-2">
         {rows.map((f) => {
