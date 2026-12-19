@@ -6,6 +6,7 @@ import Bi from "@/components/liturgy/Bi";
 import { useFestivalHistory } from "@/hooks/useFestivals";
 import { formatDate } from "@/lib/utils";
 import { STATUS_LABEL } from "./status";
+import { festivalCounts } from "./counts";
 import type { Festival } from "@/src/types/festival";
 
 /** Every year this festival has been kept, oldest first. */
@@ -27,7 +28,7 @@ export default function HistoryPanel({ seriesId, onOpen, onClose }: { seriesId: 
                   <StatusPill label={`${s.ta} / ${s.en}`} tone={s.tone} />
                 </div>
                 <div className="text-xs text-slate-600 mt-1">
-                  {f.start_date ? formatDate(f.start_date) : ""} – {f.end_date ? formatDate(f.end_date) : ""} · {f.days.length} <Bi ta="நாட்கள்" en="days" className="inline" />
+                  {f.start_date ? formatDate(f.start_date) : ""} – {f.end_date ? formatDate(f.end_date) : ""} · {festivalCounts(f).days} <Bi ta="நாட்கள்" en="days" className="inline" /> · {festivalCounts(f).ceremonies} <Bi ta="நிகழ்வுகள்" en="ceremonies" className="inline" />
                   {recorded > 0 && ` · ${recorded} recorded`}
                 </div>
               </button>

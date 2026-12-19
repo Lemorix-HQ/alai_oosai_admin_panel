@@ -10,6 +10,7 @@ import { FormError } from "@/components/liturgy/shared";
 import FestivalForm from "@/components/festival/FestivalForm";
 import HistoryPanel from "@/components/festival/HistoryPanel";
 import { STATUS_LABEL } from "@/components/festival/status";
+import { festivalCounts } from "@/components/festival/counts";
 import { useFestivals } from "@/hooks/useFestivals";
 import { useSubstations } from "@/hooks/useStructure";
 import { formatDate, todayIST } from "@/lib/utils";
@@ -97,7 +98,7 @@ export default function FestivalsPage() {
                   {attention && <StatusPill label="உறுதி செய்ய வேண்டும் / Needs confirming" tone="warning" icon="priority_high" />}
                 </div>
                 <div className="text-xs text-slate-600 mt-1">
-                  {f.substation_id ? names.get(f.substation_id) ?? "—" : "பங்குக் கோயில் / Main church"} · {f.start_date ? formatDate(f.start_date) : ""} – {f.end_date ? formatDate(f.end_date) : ""} · {f.days.length} <Bi ta="நாட்கள்" en="days" className="inline" />
+                  {f.substation_id ? names.get(f.substation_id) ?? "—" : "பங்குக் கோயில் / Main church"} · {f.start_date ? formatDate(f.start_date) : ""} – {f.end_date ? formatDate(f.end_date) : ""} · {festivalCounts(f).days} <Bi ta="நாட்கள்" en="days" className="inline" /> · {festivalCounts(f).ceremonies} <Bi ta="நிகழ்வுகள்" en="ceremonies" className="inline" />
                 </div>
               </button>
             </li>
