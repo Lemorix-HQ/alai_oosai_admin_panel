@@ -69,6 +69,7 @@ export const P = {
   },
   letter: { canonicalIssue: 'letter.canonical.issue' },
   calendar: { read: 'calendar.read', manage: 'calendar.manage', readOwn: 'calendar.read.own' },
+  festival: { read: 'festival.read', manage: 'festival.manage' },
   comms: {
     announcement: 'announcement.manage',
     event: 'event.manage',

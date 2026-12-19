@@ -233,6 +233,15 @@ export const PERMISSION_HELP: Record<string, PermissionHelp> = {
     description: "A parishioner sees the entries the parish has chosen to show in the app.",
   },
 
+  "festival.read": {
+    title: "திருவிழாக்கள் பார்வை / See festivals",
+    description: "View each church's festivals, their days and ceremonies, and the history of past years.",
+  },
+  "festival.manage": {
+    title: "திருவிழா நிர்வாகம் / Manage festivals",
+    description: "Create, edit, confirm and cancel festivals, and record what happened on each day. Confirming puts the days on the parish calendar and may replace overlapping feast entries.",
+  },
+
   // ---------------------------------------------------------- office services
   "service_request.read": {
     title: "அலுவலக கோரிக்கைகள் பார்வை / See office requests",
