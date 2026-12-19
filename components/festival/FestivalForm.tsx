@@ -99,6 +99,10 @@ function Inner({ festival, canManage, onClose, onHistory }: { festival: Festival
     }
   }
 
+  // Confirm puts the SAVED days on the calendar, so it waits until the form has nothing unsaved.
+  const [savedJson] = useState(() => JSON.stringify(payload()));
+  const dirty = JSON.stringify(payload()) !== savedJson;
+
   const s = status ? STATUS_LABEL[status] : null;
   const act = (run: () => Promise<{ success: boolean; message: string }>) => async () => {
     setError(null);
@@ -157,9 +161,12 @@ function Inner({ festival, canManage, onClose, onHistory }: { festival: Festival
         {canManage && editing && (
           <div className="flex flex-wrap gap-2 pt-3 border-t" style={{ borderColor: "#e2e8f0" }}>
             {status === "draft" && (
-              <button type="button" disabled={busy} onClick={() => withOverlap((c) => confirm.mutateAsync({ id: festival!._id, confirm: c }), onClose)} className="px-4 py-2 rounded-lg text-sm font-bold" style={{ backgroundColor: "#0D5C63", color: "#fff" }}>
-                <Bi ta="உறுதி செய்" en="Confirm onto the calendar" />
-              </button>
+              <>
+                <button type="button" disabled={busy || dirty} onClick={() => withOverlap((c) => confirm.mutateAsync({ id: festival!._id, confirm: c }), onClose)} className="px-4 py-2 rounded-lg text-sm font-bold disabled:opacity-50" style={{ backgroundColor: "#0D5C63", color: "#fff" }}>
+                  <Bi ta="உறுதி செய்" en="Confirm onto the calendar" />
+                </button>
+                {dirty && <p className="w-full text-xs" style={{ color: "#92400e" }}>சேமிக்காத மாற்றங்கள் உள்ளன — முதலில் சேமிக்கவும். / You have unsaved changes — save first, then confirm.</p>}
+              </>
             )}
             {(status === "draft" || status === "confirmed") && (
               <ConfirmDialog
