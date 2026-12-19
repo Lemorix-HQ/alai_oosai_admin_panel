@@ -82,24 +82,24 @@ export default function DayRows({
         const saved1 = saved?.find((s) => s._id === d._id);
         return (
           <div key={d._id ?? `new-${i}`} className="rounded-lg border p-3 space-y-2" style={{ borderColor: "#e2e8f0" }}>
-            <div className="grid grid-cols-[1fr_1.4fr_5.5rem_auto] gap-2 items-start">
+            <div className="grid grid-cols-[minmax(9.5rem,1fr)_5.5rem_auto] gap-2 items-start">
               <div>
                 <DateInput value={d.date} onValueChange={(v) => set(i, { date: v })} disabled={readOnly} />
                 {errors[`day${i}.date`] && <p className="text-xs mt-1" style={{ color: "#dc2626" }}>{errors[`day${i}.date`]}</p>}
               </div>
-              <Select value={d.ceremony} onChange={(e) => set(i, { ceremony: e.target.value as CeremonyKey })} disabled={readOnly}>
-                {CEREMONY_KEYS.map((k) => <option key={k} value={k}>{CEREMONIES[k].ta} / {CEREMONIES[k].en}</option>)}
-              </Select>
               <div>
                 <TextInput value={d.time} onChange={(e) => set(i, { time: e.target.value })} placeholder="18:30" maxLength={5} inputMode="numeric" disabled={readOnly} />
                 {errors[`day${i}.time`] && <p className="text-xs mt-1" style={{ color: "#dc2626" }}>{errors[`day${i}.time`]}</p>}
               </div>
-              {!readOnly && (
+              {!readOnly ? (
                 <button type="button" aria-label="Remove day" onClick={() => onChange(days.filter((_, j) => j !== i))} className="p-2 rounded-lg border bg-white" style={{ borderColor: "#dce3e9" }}>
                   <span className="material-symbols-outlined text-base align-middle">delete</span>
                 </button>
-              )}
+              ) : <span />}
             </div>
+            <Select value={d.ceremony} onChange={(e) => set(i, { ceremony: e.target.value as CeremonyKey })} disabled={readOnly}>
+              {CEREMONY_KEYS.map((k) => <option key={k} value={k}>{CEREMONIES[k].ta} / {CEREMONIES[k].en}</option>)}
+            </Select>
             <TextInput value={d.notes_ta} onChange={(e) => set(i, { notes_ta: e.target.value })} placeholder="குறிப்பு / Note" disabled={readOnly} />
             {festivalId && saved1 && saved1.date <= today && <RecordControl festivalId={festivalId} day={saved1} />}
             {saved1?.record && saved1.date <= today && (
