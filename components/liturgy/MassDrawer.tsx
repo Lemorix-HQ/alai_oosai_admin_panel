@@ -75,13 +75,14 @@ export default function MassDrawer({
 
   /** Opens or closes intentions on this one Mass for this one day, over any general rule. */
   async function overrideDay() {
-    if (!mass?.slot_id) return;
+    if (!mass?.slot_id && !mass?.exception_id) return;
     setError(null);
     setNotice(null);
     const opening = !mass.accepts_intentions;
     const payload = {
       kind: "intentions" as const,
-      selector: { church_scope: "all" as const, slot_id: mass.slot_id },
+      // A timetable Mass is named by its slot; an extra Mass by its own row.
+      selector: { church_scope: "all" as const, ...(mass.slot_id ? { slot_id: mass.slot_id } : { exception_id: mass.exception_id }) },
       pattern: { type: "once" as const, date },
       accepts_intentions: opening,
       reason_ta: opening ? "இந்த நாளில் கருத்து ஏற்கப்படும்" : "இந்த நாளில் கருத்து இல்லை",
@@ -138,7 +139,7 @@ export default function MassDrawer({
               <button type="button" onClick={() => onOffice(mass)} disabled={!mass.accepts_intentions} className="px-3 py-2 rounded-lg text-xs font-bold disabled:opacity-50" style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}>
                 <Bi ta="+ அலுவலகப் பதிவு" en="Office booking" />
               </button>
-              {mass.slot_id && (
+              {(mass.slot_id || mass.exception_id) && (
                 <button type="button" onClick={overrideDay} disabled={createRule.isPending} className="px-3 py-2 rounded-lg border text-xs font-bold disabled:opacity-50" style={{ borderColor: "#dce3e9", color: "#0D5C63" }}>
                   {mass.accepts_intentions ? <Bi ta="இந்த நாளில் கருத்து நிறுத்து" en="Close intentions this day" /> : <Bi ta="இந்த நாளில் கருத்து திற" en="Open intentions this day" />}
                 </button>

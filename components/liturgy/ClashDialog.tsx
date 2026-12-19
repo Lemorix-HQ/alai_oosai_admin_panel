@@ -8,7 +8,7 @@ import type { ClashChoice, MassOccurrence } from "@/src/types/liturgy";
 import Bi from "./Bi";
 import { FormError, TIME_RE } from "./shared";
 
-type Clash = { date: string; mass: MassOccurrence };
+type Clash = { date: string; mass: MassOccurrence; booked?: number };
 type Row = { action: ClashChoice["action"]; repeats: boolean; time: string };
 
 const keyOf = (c: Clash) => `${c.date}|${c.mass.slot_id ?? ""}|${c.mass.exception_id ?? ""}`;
@@ -63,6 +63,11 @@ export default function ClashDialog({
                 <p className="text-sm font-semibold">
                   {formatDate(c.date)} · {c.mass.time} · <Bi ta={c.mass.name_ta} en={c.mass.name_en} />
                 </p>
+                {(c.booked ?? 0) > 0 && (
+                  <p className="text-xs font-semibold" style={{ color: "#b45309" }}>
+                    {c.booked} கருத்துகள் பதிவாகியுள்ளன / {c.booked} intention(s) booked on it
+                  </p>
+                )}
                 <Select value={r.action} onChange={(e) => set(c, { action: e.target.value as Row["action"] })}>
                   <option value="keep">இரண்டையும் வைக்கவும் / Keep both</option>
                   <option value="cancel">அதை ரத்து செய் / Cancel it</option>

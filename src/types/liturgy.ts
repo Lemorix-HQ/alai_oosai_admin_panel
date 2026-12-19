@@ -184,6 +184,8 @@ export interface RuleSelector {
   /** The nth Mass of the day at one church. */
   mass_ordinal?: number | null;
   slot_id?: string | null;
+  /** One extra Mass (an exception row), for a one-day rule on it. */
+  exception_id?: string | null;
 }
 
 export interface MassRule {
@@ -216,6 +218,7 @@ export interface ClashChoice {
 
 export interface RulePreview {
   dates: string[];
-  clashes: { date: string; mass: MassOccurrence }[];
+  /** `booked` = live bookings on that clashing Mass. */
+  clashes: { date: string; mass: MassOccurrence; booked?: number }[];
   replaced_conflict?: { rule_id: string };
 }
