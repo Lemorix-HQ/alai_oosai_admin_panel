@@ -11,6 +11,9 @@ export interface FestivalDayPayload {
   time?: string;
   notes_ta?: string;
   notes_en?: string;
+  title_ta?: string;
+  title_en?: string;
+  accepts_intentions?: boolean;
 }
 
 export interface FestivalPayload {
@@ -49,8 +52,9 @@ export async function updateFestivalAction(id: string, payload: Partial<Festival
 export async function confirmFestivalAction(id: string, confirm = false) {
   return postRequest<{ confirm: boolean }, Festival>(`/festivals/${id}/confirm`, { confirm });
 }
-export async function cancelFestivalAction(id: string) {
-  return postRequest<undefined, Festival>(`/festivals/${id}/cancel`);
+/** A novena Mass with intentions booked refuses to go until `confirm` is true. */
+export async function cancelFestivalAction(id: string, confirm = false) {
+  return postRequest<{ confirm: boolean }, Festival>(`/festivals/${id}/cancel`, { confirm });
 }
 export async function nextYearFestivalAction(id: string) {
   return postRequest<undefined, Festival>(`/festivals/${id}/next-year`);

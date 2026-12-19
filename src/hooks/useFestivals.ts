@@ -54,7 +54,7 @@ export function useConfirmFestival() {
 }
 export function useCancelFestival() {
   const qc = useQueryClient();
-  return useMutation({ mutationFn: (id: string) => cancelFestivalAction(id), onSuccess: (res) => { if (res.success) refresh(qc); } });
+  return useMutation({ mutationFn: (v: { id: string; confirm?: boolean }) => cancelFestivalAction(v.id, v.confirm), onSuccess: (res) => { if (res.success) refresh(qc); } });
 }
 export function useNextYearFestival() {
   const qc = useQueryClient();

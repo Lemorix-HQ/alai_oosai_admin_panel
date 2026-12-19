@@ -11,7 +11,7 @@ import { useSubstations } from "@/hooks/useStructure";
 import { useCancelFestival, useConfirmFestival, useCreateFestival, useNextYearFestival, useUpdateFestival } from "@/hooks/useFestivals";
 import type { FestivalPayload } from "@/actions/festival.actions";
 import type { Festival, OverlapRow } from "@/src/types/festival";
-import DayRows, { draftOf, type DayDraft } from "./DayRows";
+import DayRows, { blankDay, draftOf, type DayDraft } from "./DayRows";
 import OverlapWarning from "./OverlapWarning";
 import { STATUS_LABEL } from "./status";
 
@@ -42,10 +42,12 @@ function Inner({ festival, canManage, onClose, onHistory }: { festival: Festival
   const [nameEn, setNameEn] = useState(festival?.name_en ?? "");
   const [repeat, setRepeat] = useState<"yearly_date" | "yearly_nth">(festival?.repeat.type ?? "yearly_date");
   const [stop, setStop] = useState(festival?.stop_repeat ?? false);
-  const [days, setDays] = useState<DayDraft[]>(festival ? festival.days.map(draftOf) : [{ date: "", ceremony: "kodi_etram", time: "", notes_ta: "", notes_en: "" }]);
+  const [days, setDays] = useState<DayDraft[]>(festival ? festival.days.map(draftOf) : [blankDay("kodi_etram")]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState<Pending | null>(null);
+  // Set when a novena Mass has intentions booked: the second "Cancel anyway" carries confirm.
+  const [forceCancel, setForceCancel] = useState(false);
   const busy = create.isPending || update.isPending || confirm.isPending || cancel.isPending || nextYear.isPending;
 
   function payload(): FestivalPayload {
@@ -57,6 +59,9 @@ function Inner({ festival, canManage, onClose, onHistory }: { festival: Festival
         ...(d._id ? { _id: d._id } : {}),
         date: d.date, ceremony: d.ceremony, time: d.time.trim() || undefined,
         notes_ta: d.notes_ta.trim() || undefined, notes_en: d.notes_en.trim() || undefined,
+        ...(d.ceremony === "nava_naal_thirupali"
+          ? { title_ta: d.title_ta.trim() || undefined, title_en: d.title_en.trim() || undefined, accepts_intentions: d.accepts_intentions }
+          : {}),
       })),
     };
   }
@@ -89,6 +94,8 @@ function Inner({ festival, canManage, onClose, onHistory }: { festival: Festival
     days.forEach((d, i) => {
       if (!d.date) errs[`day${i}.date`] = "தேதி தேவை / Date";
       if (d.time.trim() && !TIME_RE.test(d.time.trim())) errs[`day${i}.time`] = "HH:mm";
+      if (d.ceremony === "nava_naal_thirupali" && !d.time.trim()) errs[`day${i}.time`] = "நேரம் தேவை / Time is required for a Mass";
+      if (d.ceremony === "nava_naal_thirupali" && d.title_ta.trim() && !TAMIL_RE.test(d.title_ta)) errs[`day${i}.title_ta`] = NOT_TAMIL;
     });
     setErrors(errs);
     if (Object.keys(errs).length) return;
@@ -104,6 +111,13 @@ function Inner({ festival, canManage, onClose, onHistory }: { festival: Festival
   const dirty = JSON.stringify(payload()) !== savedJson;
 
   const s = status ? STATUS_LABEL[status] : null;
+  async function doCancel() {
+    setError(null);
+    const res = await cancel.mutateAsync({ id: festival!._id, confirm: forceCancel });
+    if (res.success) { onClose(); return; }
+    setError(res.message);
+    if (/booked/i.test(res.message)) setForceCancel(true);
+  }
   const act = (run: () => Promise<{ success: boolean; message: string }>) => async () => {
     setError(null);
     const res = await run();
@@ -170,11 +184,11 @@ function Inner({ festival, canManage, onClose, onHistory }: { festival: Festival
             )}
             {(status === "draft" || status === "confirmed") && (
               <ConfirmDialog
-                trigger={<span className="px-4 py-2 rounded-lg border text-sm font-semibold inline-block" style={{ borderColor: "#fca5a5", color: "#991b1b" }}><Bi ta="திருவிழாவை ரத்து செய்" en="Cancel festival" /></span>}
+                trigger={<span className="px-4 py-2 rounded-lg border text-sm font-semibold inline-block" style={{ borderColor: "#fca5a5", color: "#991b1b" }}>{forceCancel ? <Bi ta="ஆயினும் ரத்து செய்" en="Cancel anyway" /> : <Bi ta="திருவிழாவை ரத்து செய்" en="Cancel festival" />}</span>}
                 title="திருவிழாவை ரத்து செய்யவா? / Cancel this festival?"
                 message="நாட்காட்டியிலிருந்து நாட்கள் நீக்கப்பட்டு, மாற்றப்பட்ட பதிவுகள் திரும்பும். / Its days leave the calendar and any entries it replaced come back."
                 confirmLabel="ரத்து செய் / Cancel festival"
-                onConfirm={act(() => cancel.mutateAsync(festival!._id))}
+                onConfirm={doCancel}
               />
             )}
             {status !== "draft" && (

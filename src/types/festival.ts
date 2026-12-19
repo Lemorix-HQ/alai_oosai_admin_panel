@@ -1,5 +1,5 @@
 /** Mirrors the backend's festival view (festival/festivals.service.ts). Dates are yyyy-mm-dd. */
-export type CeremonyKey = 'vespers' | 'kodi_etram' | 'aaraathanai' | 'thiruvila' | 'kodi_irakkam' | 'other';
+export type CeremonyKey = 'vespers' | 'kodi_etram' | 'aaraathanai' | 'nava_naal_thirupali' | 'thiruvila' | 'kodi_irakkam' | 'other';
 export type FestivalStatus = 'draft' | 'confirmed' | 'held' | 'cancelled';
 export type DayRecordStatus = 'held' | 'cancelled' | 'moved';
 
@@ -16,6 +16,11 @@ export interface FestivalDay {
   time?: string;
   notes_ta?: string;
   notes_en?: string;
+  /** The day's entry title and, for a novena Mass, the Mass's name. */
+  title_ta?: string;
+  title_en?: string;
+  /** Novena Mass only: may families book intentions? Left out = yes. */
+  accepts_intentions?: boolean;
   record?: DayRecord;
 }
 
