@@ -9,7 +9,7 @@ import CalendarMonth, { isoDay, type DayContent } from "@/components/calendar/Ca
 import DayPanel from "@/components/calendar/DayPanel";
 import EntryForm from "@/components/calendar/EntryForm";
 import { daysBetween } from "@/components/calendar/categories";
-import { useCalendarEntries } from "@/hooks/useParishCalendar";
+import { useCalendarEntries, useCalendarMasses } from "@/hooks/useParishCalendar";
 import { useIntentionCalendar } from "@/hooks/useLiturgy";
 import { useGatheringMonth } from "@/hooks/useGatherings";
 import { todayIST } from "@/lib/utils";
@@ -32,10 +32,12 @@ export default function ParishCalendarPage() {
   const period = from.slice(0, 7);
 
   const entriesQ = useCalendarEntries(from, to, allowed);
-  // Masses and gatherings are shown only to those who may read them; the calendar itself never needs them.
-  const canMasses = can(P.liturgy.manage);
+  // Every reader sees the Mass times; only mass_intention.manage sees the booking figures beside them.
+  const canBookings = can(P.liturgy.manage);
   const canGatherings = can(P.gathering.read);
-  const massQ = useIntentionCalendar(allowed && canMasses ? from : undefined, allowed && canMasses ? to : undefined);
+  const bookedQ = useIntentionCalendar(allowed && canBookings ? from : undefined, allowed && canBookings ? to : undefined);
+  const timesQ = useCalendarMasses(from, to, allowed && !canBookings);
+  const massQ = canBookings ? bookedQ : timesQ;
   const gatherQ = useGatheringMonth({ period }, allowed && canGatherings);
 
   const byDate = useMemo(() => {
@@ -111,6 +113,7 @@ export default function ParishCalendarPage() {
           date={day}
           content={byDate.get(day)}
           canManage={canManage}
+          canBookings={canBookings}
           onClose={() => setDay(null)}
           onAdd={() => setForm({ entry: null, date: day })}
           onEdit={openEntry}

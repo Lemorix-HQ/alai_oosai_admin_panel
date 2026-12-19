@@ -75,6 +75,18 @@ export interface MassOccurrence {
   closed_by?: string | null;
 }
 
+/** A Mass on the parish calendar for anyone with calendar.read: time and name, no booking figures. */
+export interface CalendarMassTime {
+  date: string;
+  time: string;
+  slot_id: string | null;
+  exception_id: string | null;
+  substation_id: string | null;
+  name_ta: string;
+  name_en: string | null;
+  row_type?: 'mass' | 'service';
+}
+
 export interface CalendarMass extends MassOccurrence {
   booked_names: number;
   /** Names in fresh unpaid app bookings: not yet counted as booked, but holding places. */

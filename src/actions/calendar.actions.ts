@@ -2,7 +2,7 @@
 
 import { deleteRequest, getRequest, patchRequest, postRequest } from '@/services/api';
 import type { BannsDetails, CalendarEntry } from '@/types/calendar';
-import type { ClashChoice } from '@/types/liturgy';
+import type { CalendarMassTime, ClashChoice } from '@/types/liturgy';
 
 /** A Mass that changes on the entry's day. null on an edit takes it off; leaving it out keeps it. */
 export interface MassChangePayload {
@@ -36,6 +36,10 @@ export interface CalendarEntryPayload {
 
 export async function listCalendarEntriesAction(from: string, to: string) {
   return getRequest<Record<string, string>, CalendarEntry[]>('/calendar-entries', { from, to });
+}
+/** Mass times only (calendar.read); booking counts come from the Mass-intentions calendar. */
+export async function listCalendarMassesAction(from: string, to: string) {
+  return getRequest<Record<string, string>, { days: { date: string; masses: CalendarMassTime[] }[] }>('/calendar-entries/masses', { from, to });
 }
 export async function createCalendarEntryAction(payload: CalendarEntryPayload) {
   return postRequest<CalendarEntryPayload, CalendarEntry>('/calendar-entries', payload);

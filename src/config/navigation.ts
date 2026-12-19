@@ -50,7 +50,7 @@ export const NAVIGATION: NavSection[] = [
   {
     title: 'திருப்பலி கருத்துகள் / Mass intentions',
     items: [
-      { href: '/mass-intentions', icon: 'calendar_month', label: 'நாட்காட்டி / Calendar', anyOf: [P.liturgy.manage], exact: true },
+      { href: '/mass-intentions', icon: 'calendar_month', label: 'திருப்பலி பதிவுகள் / Mass bookings', anyOf: [P.liturgy.manage], exact: true },
       { href: '/mass-intentions/report', icon: 'summarize', label: 'அறிக்கை / Report', anyOf: [P.liturgy.manage] },
       { href: '/mass-intentions/settings', icon: 'settings', label: 'அமைப்புகள் / Settings', allOf: [P.liturgy.manage, P.liturgy.configure] },
     ],
