@@ -14,6 +14,7 @@ import type { Festival, OverlapRow } from "@/src/types/festival";
 import DayRows, { blankDay, draftOf, type DayDraft } from "./DayRows";
 import OverlapWarning from "./OverlapWarning";
 import { STATUS_LABEL } from "./status";
+import { bookedMessage, isBookedRefusal } from "./bookedMessage";
 
 type Pending = { rows: OverlapRow[]; run: () => Promise<void> };
 
@@ -115,8 +116,8 @@ function Inner({ festival, canManage, onClose, onHistory }: { festival: Festival
     setError(null);
     const res = await cancel.mutateAsync({ id: festival!._id, confirm: forceCancel });
     if (res.success) { onClose(); return; }
-    setError(res.message);
-    if (/booked/i.test(res.message)) setForceCancel(true);
+    if (isBookedRefusal(res.message)) { setError(bookedMessage(res.message)); setForceCancel(true); }
+    else setError(res.message);
   }
   const act = (run: () => Promise<{ success: boolean; message: string }>) => async () => {
     setError(null);
@@ -186,7 +187,7 @@ function Inner({ festival, canManage, onClose, onHistory }: { festival: Festival
               <ConfirmDialog
                 trigger={<span className="px-4 py-2 rounded-lg border text-sm font-semibold inline-block" style={{ borderColor: "#fca5a5", color: "#991b1b" }}>{forceCancel ? <Bi ta="ஆயினும் ரத்து செய்" en="Cancel anyway" /> : <Bi ta="திருவிழாவை ரத்து செய்" en="Cancel festival" />}</span>}
                 title="திருவிழாவை ரத்து செய்யவா? / Cancel this festival?"
-                message="நாட்காட்டியிலிருந்து நாட்கள் நீக்கப்பட்டு, மாற்றப்பட்ட பதிவுகள் திரும்பும். / Its days leave the calendar and any entries it replaced come back."
+                message={forceCancel ? (error ?? "") : "நாட்காட்டியிலிருந்து நாட்கள் நீக்கப்பட்டு, மாற்றப்பட்ட பதிவுகள் திரும்பும். / Its days leave the calendar and any entries it replaced come back."}
                 confirmLabel="ரத்து செய் / Cancel festival"
                 onConfirm={doCancel}
               />
