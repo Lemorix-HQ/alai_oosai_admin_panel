@@ -23,6 +23,8 @@ export type ApiResponse<T = unknown> = {
   success: boolean;
   message: string;
   data?: T;
+  /** On a 409 that asks the caller to confirm: what confirming would replace. */
+  overlaps?: unknown[];
 };
 
 /**
@@ -116,6 +118,7 @@ async function request<TPayload, TResponse>(
       return {
         success: false,
         message: typeof raw.message === 'string' ? raw.message : 'Request failed',
+        ...(Array.isArray(raw.overlaps) ? { overlaps: raw.overlaps } : {}),
       } as ApiResponse<TResponse>;
     }
 
