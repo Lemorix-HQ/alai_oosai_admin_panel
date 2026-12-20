@@ -217,9 +217,9 @@ function AddRow({ day, onPatch }: { day: ScheduleDayView; onPatch: (p: { add_row
   return (
     <div className="no-print flex flex-wrap items-center gap-2 px-4 py-3 border-t" style={{ borderColor: "#f1f5f9" }}>
       <select className="border rounded-md px-2 py-1 text-sm" style={{ borderColor: "#cbd5e1" }} value={type} onChange={(e) => setType(e.target.value as typeof type)} aria-label="வகை / Type">
-        <option value="note">குறிப்பு / Note</option>
-        <option value="mass">கூடுதல் திருப்பலி / Extra Mass</option>
-        <option value="service">வழிபாடு / Service</option>
+        <option value="note">அச்சுக் குறிப்பு மட்டும் / Printed note only</option>
+        <option value="mass">புதிய திருப்பலி (அட்டவணையில் சேரும்) / New Mass (adds to timetable)</option>
+        <option value="service">புதிய வழிபாடு (அட்டவணையில் சேரும்) / New service (adds to timetable)</option>
       </select>
       <input className="w-20 border rounded-md px-2 py-1 text-sm" style={{ borderColor: "#cbd5e1" }} value={time} onChange={(e) => setTime(e.target.value)} placeholder="18:30" aria-label="நேரம் / Time" />
       <input className="flex-1 min-w-[12rem] border rounded-md px-2 py-1 text-sm" style={{ borderColor: "#cbd5e1" }} value={text} onChange={(e) => setText(e.target.value)} placeholder="செபமாலை, நற்கருணை ஆசீர்" aria-label="உரை / Text" />
@@ -230,6 +230,11 @@ function AddRow({ day, onPatch }: { day: ScheduleDayView; onPatch: (p: { add_row
         <Bi ta="+ சேர்" en="Add" />
       </button>
       <FormError message={error} />
+      <p className="basis-full text-xs" style={{ color: "var(--on-surface-variant)" }}>
+        {type === "note"
+          ? <Bi ta="இந்த வார அச்சுத் தாளில் மட்டும் ஒரு வரி; நேரம் விருப்பம். திருப்பலி அட்டவணையில் சேராது." en="A line on this week's printed sheet only; time is optional. Not added to the Mass timetable." />
+          : <Bi ta="உண்மையான திருப்பலி/வழிபாடு உருவாகும்; நேரம் தேவை. திருப்பலி நோக்கங்களில் தெரியும்." en="Creates a real Mass/service in the timetable; time required. It appears in Mass intentions." />}
+      </p>
     </div>
   );
 }
