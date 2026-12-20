@@ -58,7 +58,7 @@ export default function GlobalDashboardPage() {
             <Link
               key={p._id}
               href={`/global-dashboard/${p._id}`}
-              className="bg-surface-container-lowest rounded-xl border p-5 hover:shadow-sm transition-shadow"
+              className="bg-surface-container-lowest rounded-xl p-5 shadow-sm lift"
               style={{ borderColor: "var(--outline-variant)" }}
             >
               <div className="flex items-start justify-between gap-2 mb-3">

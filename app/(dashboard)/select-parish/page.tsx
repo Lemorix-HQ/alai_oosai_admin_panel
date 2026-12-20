@@ -94,7 +94,7 @@ export default function SelectParishPage() {
                 key={v._id}
                 onClick={() => handleSelect(v._id)}
                 disabled={pendingId !== null}
-                className="bg-surface-container-lowest p-6 rounded-xl shadow-sm border text-left flex flex-col gap-4 hover:shadow-md hover:border-primary-container transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+                className="bg-surface-container-lowest p-6 rounded-xl shadow-sm lift text-left flex flex-col gap-4 disabled:opacity-60 disabled:cursor-not-allowed"
                 style={{ borderColor: "var(--outline-variant)" }}
               >
                 <div

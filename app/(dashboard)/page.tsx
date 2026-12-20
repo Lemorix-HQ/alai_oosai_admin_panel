@@ -87,7 +87,7 @@ export default async function DashboardPage() {
         <div className="grid sm:grid-cols-2 gap-3 mb-6">
           <Link
             href="/families?verification_status=not_visited"
-            className="rounded-xl border p-5 bg-surface-container-lowest hover:shadow-sm transition-shadow"
+            className="rounded-xl p-5 bg-surface-container-lowest shadow-sm lift"
             style={{ borderColor: "var(--outline-variant)" }}
           >
             <p className="text-2xl font-black" style={{ color: "var(--on-orange-container)" }}>
@@ -99,7 +99,7 @@ export default async function DashboardPage() {
           </Link>
           <Link
             href="/families?members_complete=false"
-            className="rounded-xl border p-5 bg-surface-container-lowest hover:shadow-sm transition-shadow"
+            className="rounded-xl p-5 bg-surface-container-lowest shadow-sm lift"
             style={{ borderColor: "var(--outline-variant)" }}
           >
             <p className="text-2xl font-black" style={{ color: "var(--on-primary-container)" }}>
