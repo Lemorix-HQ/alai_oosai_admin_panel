@@ -12,7 +12,7 @@ export default function RegistersPage() {
   if (!can(P.register.read)) return <NoAccess title={title} />;
   return (
     <PageShell title={title} subtitle="பங்கின் திருவருட்சாதனப் பதிவேடுகளைத் தேடுக / Search the parish sacramental registers">
-      <div className="bg-surface-container-lowest rounded-xl border p-4 sm:p-5 max-w-5xl" style={{ borderColor: "var(--outline-variant)" }}>
+      <div className="bg-surface-container-lowest rounded-xl p-4 sm:p-5 max-w-5xl shadow-sm">
         <RegisterSearch canCreate={can(P.register.create)} />
       </div>
     </PageShell>

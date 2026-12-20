@@ -211,7 +211,7 @@ export function FormActions({
 
 export function FormCard({ title, description, children }: { title?: string; description?: string; children: React.ReactNode }) {
   return (
-    <div className="bg-surface-container-lowest rounded-xl border p-4 sm:p-6 space-y-4" style={{ borderColor: "var(--outline-variant)" }}>
+    <div className="bg-surface-container-lowest rounded-xl p-4 sm:p-6 space-y-4 shadow-sm">
       {title && (
         <div>
           <h2 className="font-bold" style={{ color: "var(--primary)" }}>{title}</h2>

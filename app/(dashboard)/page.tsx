@@ -134,7 +134,7 @@ export default async function DashboardPage() {
       )}
 
       {!stats && !tree && quickActions.length === 0 && (
-        <div className="bg-surface-container-lowest rounded-xl border p-8 text-center" style={{ borderColor: "var(--outline-variant)" }}>
+        <div className="bg-surface-container-lowest rounded-xl p-8 text-center shadow-sm">
           <p className="text-sm text-on-surface-variant">
             Your account has no permissions yet. Ask the parish priest to grant you a role.
           </p>

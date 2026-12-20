@@ -65,7 +65,7 @@ export default function OfficeFeesPage() {
       {res && !res.success && <FormError message={res.message} />}
       <FormError message={error} />
       {isLoading && <p className="text-sm text-on-surface-variant">ஏற்றுகிறது… / Loading…</p>}
-      <div className="bg-surface-container-lowest rounded-xl border overflow-x-auto" style={{ borderColor: "var(--outline-variant)" }}>
+      <div className="bg-surface-container-lowest rounded-xl overflow-x-auto shadow-sm">
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-xs text-on-surface-variant border-b" style={{ borderColor: "var(--outline-variant)" }}>

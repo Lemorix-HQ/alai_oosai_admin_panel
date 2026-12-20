@@ -36,8 +36,7 @@ export default function FamilyCard({
 
   return (
     <section
-      className="bg-surface-container-lowest rounded-xl border overflow-hidden"
-      style={{ borderColor: "var(--outline-variant)" }}
+      className="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm"
     >
       <label
         className="flex items-center gap-3 px-4 min-h-[44px] py-2 border-b cursor-pointer"

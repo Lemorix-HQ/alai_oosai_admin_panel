@@ -38,7 +38,7 @@ export default function ResourceTable<T extends { _id: string }>({
 }) {
   if (rows.length === 0) {
     return (
-      <div className="bg-surface-container-lowest rounded-xl border" style={{ borderColor: "var(--outline-variant)" }}>
+      <div className="bg-surface-container-lowest rounded-xl shadow-sm">
         <EmptyState {...empty} />
       </div>
     );
@@ -54,8 +54,7 @@ export default function ResourceTable<T extends { _id: string }>({
         {rows.map((row) => {
           const body = (
             <div
-              className="bg-surface-container-lowest rounded-xl border p-4 space-y-2"
-              style={{ borderColor: "var(--outline-variant)" }}
+              className="bg-surface-container-lowest rounded-xl p-4 space-y-2 shadow-sm"
             >
               <div className="font-bold text-sm" style={{ color: "var(--primary)" }}>
                 {primary.render(row)}
@@ -84,8 +83,7 @@ export default function ResourceTable<T extends { _id: string }>({
 
       {/* Table — sm and up */}
       <div
-        className="hidden sm:block bg-surface-container-lowest rounded-xl border overflow-hidden"
-        style={{ borderColor: "var(--outline-variant)" }}
+        className="hidden sm:block bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm"
       >
         <div className="overflow-x-auto">
           <table className="w-full text-sm">

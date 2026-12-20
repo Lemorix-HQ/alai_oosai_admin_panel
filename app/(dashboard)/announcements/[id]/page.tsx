@@ -69,7 +69,7 @@ export default function AnnouncementViewPage() {
 
       <div className="max-w-3xl mx-auto space-y-6">
         {/* Main Card */}
-        <div className="bg-surface-container-lowest rounded-xl shadow-sm border p-8" style={{ borderColor: "var(--outline-variant)" }}>
+        <div className="bg-surface-container-lowest rounded-xl shadow-sm p-8">
           <div className="flex items-center gap-3 mb-6 border-b pb-6" style={{ borderColor: "var(--outline-variant)" }}>
             <div className="p-3 rounded-full" style={{ backgroundColor: "var(--warning-container)" }}>
               <span className="material-symbols-outlined" style={{ color: "var(--on-warning-container)" }}>campaign</span>
@@ -96,7 +96,7 @@ export default function AnnouncementViewPage() {
 
         {/* Media Card */}
         {(announcement.image || announcement.video || announcement.voiceNote) && (
-          <div className="bg-surface-container-lowest rounded-xl shadow-sm border p-6" style={{ borderColor: "var(--outline-variant)" }}>
+          <div className="bg-surface-container-lowest rounded-xl shadow-sm p-6">
             <h3 className="font-extrabold text-sm uppercase tracking-wider mb-4" style={{ color: "var(--on-surface-variant)" }}>
               Media Attachments
             </h3>

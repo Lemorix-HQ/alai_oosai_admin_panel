@@ -35,8 +35,7 @@ export default function ReportsTable({ initialReports }: ReportsTableProps) {
   return (
     <>
       <div
-        className="bg-surface-container-lowest rounded-xl shadow-sm border overflow-hidden"
-        style={{ borderColor: "var(--outline-variant)" }}
+        className="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden"
       >
         {isLoading ? (
           <div className="p-12 text-center text-outline font-medium">Loading reports...</div>

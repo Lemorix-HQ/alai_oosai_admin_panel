@@ -15,7 +15,7 @@ export default function StatCard({
 }) {
   const body = (
     <div
-      className={`bg-surface-container-lowest rounded-xl border p-4 sm:p-5 h-full shadow-sm ${href ? "lift" : ""}`}
+      className={`bg-surface-container-lowest rounded-xl p-4 sm:p-5 h-full shadow-sm ${href ? "lift" : ""}`}
       style={{ borderColor: "var(--outline-variant)" }}
     >
       <div className="flex items-start justify-between gap-2">

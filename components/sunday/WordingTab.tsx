@@ -32,7 +32,7 @@ export default function WordingTab() {
         const rows = lines.filter((l) => l.group === g.key);
         const changed = rows.filter((l) => l.value_ta).length;
         return (
-          <section key={g.key} className="bg-surface-container-lowest rounded-xl border" style={{ borderColor: "var(--outline-variant)" }}>
+          <section key={g.key} className="bg-surface-container-lowest rounded-xl shadow-sm">
             <button type="button" onClick={() => setOpen(open === g.key ? null : g.key)} className="w-full flex justify-between items-center px-4 py-3 text-left">
               <span className="font-bold" style={{ color: "var(--primary)" }}><Bi ta={g.ta} en={g.en} /></span>
               <span className="text-xs text-on-surface-variant">{rows.length} · {changed ? `${changed} மாற்றப்பட்டது / changed` : "இயல்புநிலை / defaults"} {open === g.key ? "▴" : "▾"}</span>

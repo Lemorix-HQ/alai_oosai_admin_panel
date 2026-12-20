@@ -251,7 +251,7 @@ export default function NewAnnouncementPage() {
 
       {/* Form Container */}
       <div className="max-w-5xl">
-        <div className="bg-surface-container-lowest rounded-xl shadow-sm border p-8" style={{ borderColor: "var(--outline-variant)" }}>
+        <div className="bg-surface-container-lowest rounded-xl shadow-sm p-8">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-2xl font-bold" style={{ color: "var(--primary)" }}>
               Create Announcement

@@ -96,8 +96,7 @@ export default function NewReportPage() {
           {/* Main Form Section */}
           <div className="col-span-12 lg:col-span-8">
             <div
-              className="bg-surface-container-lowest rounded-xl shadow-sm border overflow-hidden"
-              style={{ borderColor: "var(--outline-variant)" }}
+              className="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden"
             >
               <div className="p-8">
                 <div className="mb-4">

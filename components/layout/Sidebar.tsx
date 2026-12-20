@@ -40,7 +40,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
       )}
 
       <aside
-        className={`fixed left-0 top-0 h-full w-64 flex flex-col z-50 bg-surface-container-lowest border-r border-outline-variant shadow-xl lg:shadow-md transition-transform duration-200 lg:translate-x-0 ${
+        className={`fixed left-0 top-0 h-full w-64 flex flex-col z-50 bg-sidebar text-sidebar-fg shadow-xl lg:shadow-lg transition-transform duration-200 lg:translate-x-0 ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -48,11 +48,11 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
           <div className="flex items-center gap-3">
             <BrandMark size={40} />
             <div>
-              <h1 className="text-2xl font-black text-primary tracking-tight leading-tight">
+              <h1 className="text-2xl font-black text-sidebar-fg tracking-tight leading-tight">
                 Alai Oosai
               </h1>
               <p
-                className="text-xs font-medium tracking-wider text-on-surface-variant"
+                className="text-xs font-medium tracking-wider text-sidebar-fg-muted"
               >
                 Admin Portal
               </p>
@@ -60,7 +60,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
           </div>
           <button
             onClick={onClose}
-            className="lg:hidden text-on-surface-variant"
+            className="lg:hidden text-sidebar-fg-muted"
             aria-label="Close menu"
           >
             <span className="material-symbols-outlined">close</span>
@@ -72,7 +72,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
             <div key={section.title ?? `section-${i}`} className="mb-2">
               {section.title && (
                 <p
-                  className="px-4 pt-4 pb-2 text-[10px] font-bold uppercase tracking-widest text-outline"
+                  className="px-4 pt-4 pb-2 text-[10px] font-bold uppercase tracking-widest text-sidebar-fg-muted opacity-80"
                 >
                   {section.title}
                 </p>
@@ -84,14 +84,14 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
                     key={item.href}
                     href={item.href}
                     onClick={onClose}
-                    className={`flex items-center px-4 py-3 transition-colors duration-200 text-sm font-medium border-l-4 ${
+                    className={`flex items-center px-4 py-3 transition-colors duration-200 text-sm font-medium border-l-4 rounded-r-lg ${
                       active
-                        ? "bg-primary-container text-on-primary-container border-primary"
-                        : "text-on-surface-variant border-transparent hover:bg-surface-container-low hover:text-on-surface"
+                        ? "bg-sidebar-active text-sidebar-fg border-sidebar-accent"
+                        : "text-sidebar-fg-muted border-transparent hover:bg-sidebar-hover hover:text-sidebar-fg"
                     }`}
                   >
                     <span
-                      className={`material-symbols-outlined mr-3 ${active ? "text-primary" : ""}`}
+                      className={`material-symbols-outlined mr-3 ${active ? "text-sidebar-accent" : ""}`}
                     >
                       {item.icon}
                     </span>
@@ -103,10 +103,10 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
           ))}
         </nav>
 
-        <div className="p-4 border-t border-outline-variant">
+        <div className="p-4 border-t border-sidebar-hover">
           <button
             onClick={handleLogout}
-            className="w-full flex items-center px-4 py-3 rounded-lg transition-colors duration-200 text-sm font-medium cursor-pointer text-on-surface-variant hover:bg-error-container hover:text-error"
+            className="w-full flex items-center px-4 py-3 rounded-lg transition-colors duration-200 text-sm font-medium cursor-pointer text-sidebar-fg-muted hover:bg-sidebar-hover hover:text-sidebar-fg"
           >
             <span className="material-symbols-outlined mr-3">logout</span>
             Logout

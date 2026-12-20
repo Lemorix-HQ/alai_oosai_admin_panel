@@ -36,7 +36,7 @@ export default function SlotTable() {
       {WEEKDAYS_TA.map((day, wd) => {
         const rows = slots.filter((s) => s.weekday === wd).sort((a, b) => a.time.localeCompare(b.time));
         return (
-          <section key={day} className="bg-surface-container-lowest rounded-xl border" style={{ borderColor: "var(--outline-variant)" }}>
+          <section key={day} className="bg-surface-container-lowest rounded-xl shadow-sm">
             <header className="flex items-center justify-between px-4 py-3 border-b" style={{ borderColor: "var(--outline-variant)" }}>
               <h3 className="font-bold" style={{ color: "var(--primary)" }}><Bi ta={day} en={WEEKDAYS_EN[wd]} /></h3>
               <button type="button" onClick={() => setEditing({ slot: null, weekday: wd })} className="px-3 py-1.5 rounded-lg text-xs font-bold" style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}>

@@ -156,7 +156,7 @@ export default function VisitRoundPage({ params }: { params: Promise<{ id: strin
           description="Nothing to visit on this round."
         />
       ) : (
-        <div className="rounded-xl border bg-surface-container-lowest divide-y" style={{ borderColor: "var(--outline-variant)" }}>
+        <div className="rounded-xl bg-surface-container-lowest divide-y shadow-sm">
           {checklist.map(({ family, visit, pending }) => (
             <div
               key={family._id}

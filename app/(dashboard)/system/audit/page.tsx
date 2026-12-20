@@ -109,7 +109,7 @@ function AuditList() {
           },
         ]}
       />
-      <div className="bg-surface-container-lowest rounded-xl border" style={{ borderColor: "var(--outline-variant)" }}>
+      <div className="bg-surface-container-lowest rounded-xl shadow-sm">
         {isLoading ? (
           <p className="p-6 text-sm text-on-surface-variant">Loading…</p>
         ) : rows.length === 0 ? (

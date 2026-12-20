@@ -124,11 +124,11 @@ export default function ChangeRequestPage({ params }: { params: Promise<{ id: st
       }
     >
       <div className="space-y-6 max-w-3xl">
-        <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5">
+        <section className="rounded-xl border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
           <Progress status={request.status} />
         </section>
 
-        <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 space-y-3">
+        <section className="rounded-xl border-outline-variant bg-surface-container-lowest p-5 space-y-3 shadow-sm">
           <h2 className="text-sm font-bold uppercase tracking-wider text-on-surface-variant">
             What was asked
           </h2>
@@ -192,7 +192,7 @@ export default function ChangeRequestPage({ params }: { params: Promise<{ id: st
         </section>
 
         {(open || request.status === "approved") && !ownRequest && (
-          <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 space-y-4">
+          <section className="rounded-xl border-outline-variant bg-surface-container-lowest p-5 space-y-4 shadow-sm">
             <h2 className="text-sm font-bold uppercase tracking-wider text-on-surface-variant">Decision</h2>
 
             <Field label="Note" lang="tamil" hint="Recorded on the request and kept with it.">

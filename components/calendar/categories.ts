@@ -2,7 +2,7 @@ import type { CalendarCategory } from "@/src/types/calendar";
 
 /** Same ten as the backend's categories.ts, with a chip colour each for the month grid. */
 export const CATEGORIES: { key: CalendarCategory; ta: string; en: string; bg: string; fg: string }[] = [
-  { key: "feast", ta: "திருவிழா / பக்தி முயற்சி", en: "Feast / devotion", bg: "var(--warning-container)", fg: "var(--on-warning-container)" },
+  { key: "feast", ta: "திருவிழா / பக்தி முயற்சி", en: "Feast / devotion", bg: "var(--indigo-container)", fg: "var(--on-indigo-container)" },
   { key: "banns", ta: "திருமண அறிவிப்பு", en: "Marriage banns", bg: "var(--pink-container)", fg: "var(--on-pink-container)" },
   { key: "funeral", ta: "இரங்கல்", en: "Funeral", bg: "var(--surface-container)", fg: "var(--on-surface)" },
   { key: "sacrament", ta: "அருட்சாதனம்", en: "Sacrament", bg: "var(--primary-container)", fg: "var(--on-primary-container)" },

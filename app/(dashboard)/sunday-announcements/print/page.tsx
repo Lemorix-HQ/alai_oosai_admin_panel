@@ -46,7 +46,7 @@ function PrintView() {
   if (!allowed) {
     return (
       <PageShell title={title}>
-        <div className="bg-surface-container-lowest rounded-xl border" style={{ borderColor: "var(--outline-variant)" }}>
+        <div className="bg-surface-container-lowest rounded-xl shadow-sm">
           <EmptyState icon="lock" title="அனுமதி இல்லை / You do not have permission" description="இந்தப் பக்கத்தைப் பார்க்க அனுமதி இல்லை. / You are not allowed to view this page." />
         </div>
       </PageShell>
@@ -74,7 +74,7 @@ function PrintView() {
       {failed && <FormError message={res?.message || "ஏற்ற முடியவில்லை / Could not load"} />}
       {missing && <FormError message="இந்த ஞாயிறுக்கு தாள் இல்லை / No sheet for this Sunday." />}
       {sheet && (
-        <article className="force-light sheet bg-surface-container-lowest rounded-xl border p-8 max-w-3xl mx-auto" style={{ borderColor: "var(--outline-variant)" }}>
+        <article className="force-light sheet bg-surface-container-lowest rounded-xl p-8 max-w-3xl mx-auto shadow-sm">
           <div className="sheet-title text-center border-b pb-4 mb-5" style={{ borderColor: "var(--outline-variant)" }}>
             {parish && <p className="text-lg font-bold">{parish.name_ta || parish.name}</p>}
             <h2 className="text-2xl font-bold mt-1">{formatDate(sunday)} ஞாயிறு அறிவிப்புகள்</h2>

@@ -170,7 +170,7 @@ export default function DayRows({
     const novena = row.ceremony === "nava_naal_thirupali";
     const title = row.title_ta || row.title_en;
     return (
-      <li key={row.key} className="rounded-lg border bg-surface-container-lowest overflow-hidden" style={{ borderColor: hasError(index) ? "color-mix(in srgb, var(--error) 45%, transparent)" : "var(--outline-variant)", borderLeft: `4px solid ${tone.fg}` }}>
+      <li key={row.key} className="rounded-lg bg-surface-container-lowest overflow-hidden shadow-sm" style={{ borderColor: hasError(index) ? "color-mix(in srgb, var(--error) 45%, transparent)" : "var(--outline-variant)", borderLeft: `4px solid ${tone.fg}` }}>
         <button type="button" onClick={() => toggle(row.key)} aria-expanded={isOpen} className="w-full flex items-center gap-2 px-3 py-2 text-left">
           <span className="w-12 shrink-0 text-sm font-bold tabular-nums">{row.time || <span className="text-outline">--:--</span>}</span>
           <span className="min-w-0 flex-1">

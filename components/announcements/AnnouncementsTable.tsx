@@ -32,7 +32,7 @@ export default function AnnouncementsTable({ initialAnnouncements }: Announcemen
   return (
     <>
       {/* Data Table Card */}
-      <div className="bg-surface-container-lowest rounded-2xl shadow-sm border overflow-hidden mb-6" style={{ borderColor: "var(--outline-variant)" }}>
+      <div className="bg-surface-container-lowest rounded-2xl shadow-sm overflow-hidden mb-6">
         {isLoading ? (
           <div className="p-12 text-center text-outline font-medium">Loading announcements...</div>
         ) : announcements.length === 0 ? (

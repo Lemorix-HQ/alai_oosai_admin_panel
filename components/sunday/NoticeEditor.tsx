@@ -59,7 +59,7 @@ export default function NoticeEditor({ sunday, locked }: { sunday: string; locke
   return (
     <div className="no-print space-y-4 mb-6">
       {suggestions.length > 0 && !locked && (
-        <section className="bg-surface-container-lowest rounded-xl border p-4" style={{ borderColor: "color-mix(in srgb, var(--warning) 45%, transparent)" }}>
+        <section className="bg-surface-container-lowest rounded-xl p-4 shadow-sm" style={{ borderColor: "color-mix(in srgb, var(--warning) 45%, transparent)" }}>
           <h3 className="font-bold text-sm mb-2" style={{ color: "var(--on-warning-container)" }}><Bi ta="நாட்காட்டியிலிருந்து பரிந்துரைகள்" en="Suggestions from the calendar" /></h3>
           <ul className="space-y-2">
             {suggestions.map((s) => (
@@ -77,7 +77,7 @@ export default function NoticeEditor({ sunday, locked }: { sunday: string; locke
         </section>
       )}
 
-      <section className="bg-surface-container-lowest rounded-xl border" style={{ borderColor: "var(--outline-variant)" }}>
+      <section className="bg-surface-container-lowest rounded-xl shadow-sm">
         <header className="flex items-center justify-between px-4 py-3 border-b" style={{ borderColor: "var(--outline-variant)" }}>
           <h3 className="font-bold" style={{ color: "var(--primary)" }}><Bi ta="அறிவிப்புகள்" en="Announcements" /></h3>
           {!locked && (
@@ -114,7 +114,7 @@ export default function NoticeEditor({ sunday, locked }: { sunday: string; locke
       </section>
 
       {form && (
-        <section className="bg-surface-container-lowest rounded-xl border p-4 space-y-3" style={{ borderColor: "var(--primary)" }}>
+        <section className="bg-surface-container-lowest rounded-xl p-4 space-y-3 shadow-sm" style={{ borderColor: "var(--primary)" }}>
           <TamilTextArea value={form.text} onChange={(e) => setForm({ ...form, text: e.target.value })} rows={4} placeholder="இன்று காலை 9.30 மணிக்கு மறைக்கல்வி நடைபெறும்." />
           <div className="flex flex-wrap gap-4 text-sm">
             <label className="flex items-center gap-1"><input type="radio" checked={form.all} onChange={() => setForm({ ...form, all: true })} /> அனைத்து ஆலயங்களும் / All churches</label>

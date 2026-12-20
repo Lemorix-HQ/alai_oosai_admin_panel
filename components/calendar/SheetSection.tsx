@@ -18,7 +18,7 @@ export default function SheetSection({
     set(next);
   };
   return (
-    <section className="bg-surface-container-lowest rounded-xl border p-4 space-y-3" style={{ borderColor: "var(--outline-variant)" }}>
+    <section className="bg-surface-container-lowest rounded-xl p-4 space-y-3 shadow-sm">
       <h3 className="font-bold text-base" style={{ color: "var(--primary)" }}>{section.title_ta}</h3>
       <ol className="space-y-2">
         {lines.map((l, i) => (

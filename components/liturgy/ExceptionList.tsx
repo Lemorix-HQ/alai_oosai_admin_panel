@@ -36,7 +36,7 @@ export default function ExceptionList() {
   const slotById = new Map((slotsRes?.data ?? []).map((s) => [s._id, s]));
 
   return (
-    <section className="bg-surface-container-lowest rounded-xl border" style={{ borderColor: "var(--outline-variant)" }}>
+    <section className="bg-surface-container-lowest rounded-xl shadow-sm">
       <header className="flex items-center justify-between px-4 py-3 border-b" style={{ borderColor: "var(--outline-variant)" }}>
         <h3 className="font-bold" style={{ color: "var(--primary)" }}><Bi ta="தேதி விதிவிலக்குகள்" en="Date exceptions — extra or cancelled Masses" /></h3>
         <button type="button" onClick={() => setEditing({ ex: null })} className="px-3 py-1.5 rounded-lg text-xs font-bold" style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}>

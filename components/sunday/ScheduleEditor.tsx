@@ -53,7 +53,7 @@ function DayBlock({ day, locked: packLocked }: { day: ScheduleDayView; locked: b
   }
 
   return (
-    <section className="bg-surface-container-lowest rounded-xl border" style={{ borderColor: "var(--outline-variant)" }}>
+    <section className="bg-surface-container-lowest rounded-xl shadow-sm">
       <header className="flex flex-wrap items-center gap-3 px-4 py-3 border-b" style={{ borderColor: "var(--outline-variant)" }}>
         <h3 className="font-bold w-40" style={{ color: "var(--primary)" }}>{dashDate(day.date)} {day.weekday_ta}</h3>
         <input

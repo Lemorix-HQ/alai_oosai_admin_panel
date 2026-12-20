@@ -20,7 +20,7 @@ const SELF_APPROVE = "நீங்கள் எழுப்பிய கோர�
 
 function Card({ ta, en, children }: { ta: string; en: string; children: React.ReactNode }) {
   return (
-    <section className="bg-surface-container-lowest rounded-xl border p-4 sm:p-5 space-y-3" style={{ borderColor: "var(--outline-variant)" }}>
+    <section className="bg-surface-container-lowest rounded-xl p-4 sm:p-5 space-y-3 shadow-sm">
       <h2 className="font-bold" style={{ color: "var(--primary)" }}><Bi ta={ta} en={en} /></h2>
       {children}
     </section>

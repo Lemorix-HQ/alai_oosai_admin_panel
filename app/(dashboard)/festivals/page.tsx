@@ -40,7 +40,7 @@ export default function FestivalsPage() {
   if (!allowed) {
     return (
       <PageShell title="திருவிழாக்கள் / Festivals">
-        <div className="bg-surface-container-lowest rounded-xl border" style={{ borderColor: "var(--outline-variant)" }}>
+        <div className="bg-surface-container-lowest rounded-xl shadow-sm">
           <EmptyState icon="lock" title="அனுமதி இல்லை / You do not have permission" description="இந்தப் பக்கத்தைப் பார்க்க அனுமதி இல்லை. / You are not allowed to view this page." />
         </div>
       </PageShell>
@@ -76,7 +76,7 @@ export default function FestivalsPage() {
 
       {q.data && !q.data.success && <FormError message={q.data.message || "ஏற்ற இயலவில்லை / Could not load"} />}
       {q.data?.success && rows.length === 0 && (
-        <div className="bg-surface-container-lowest rounded-xl border" style={{ borderColor: "var(--outline-variant)" }}>
+        <div className="bg-surface-container-lowest rounded-xl shadow-sm">
           <EmptyState icon="celebration" title="திருவிழாக்கள் இல்லை / No festivals yet" description={hidden > 0 ? "ரத்தானவை மட்டுமே உள்ளன — காட்ட மேலே தேர்வு செய்யவும். / Only cancelled festivals exist — tick Show cancelled to see them." : "புதிய திருவிழாவைச் சேர்க்கவும். / Add the first festival."} />
         </div>
       )}

@@ -67,8 +67,7 @@ export default function EventsTable({ initialEvents }: EventsTableProps) {
     <>
       {/* Filter Card */}
       <div
-        className="bg-surface-container-lowest rounded-xl p-4 shadow-sm border mb-6"
-        style={{ borderColor: "var(--outline-variant)" }}
+        className="bg-surface-container-lowest rounded-xl p-4 shadow-sm mb-6"
       >
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <SearchInput
@@ -121,7 +120,7 @@ export default function EventsTable({ initialEvents }: EventsTableProps) {
       </div>
 
       {/* Table Card */}
-      <div className="bg-surface-container-lowest rounded-xl shadow-sm border overflow-hidden" style={{ borderColor: "var(--outline-variant)" }}>
+      <div className="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden">
         {isLoading ? (
           <div className="p-12 text-center text-outline font-medium">Loading events...</div>
         ) : events.length === 0 ? (

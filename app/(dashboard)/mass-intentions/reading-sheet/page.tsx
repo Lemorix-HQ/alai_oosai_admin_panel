@@ -49,7 +49,7 @@ function ReadingSheetView() {
   if (!allowed) {
     return (
       <PageShell title={title}>
-        <div className="bg-surface-container-lowest rounded-xl border" style={{ borderColor: "var(--outline-variant)" }}>
+        <div className="bg-surface-container-lowest rounded-xl shadow-sm">
           <EmptyState icon="lock" title="அனுமதி இல்லை / You do not have permission" description="இந்தப் பக்கத்தைப் பார்க்க அனுமதி இல்லை. / You are not allowed to view this page." />
         </div>
       </PageShell>
@@ -85,13 +85,13 @@ function ReadingSheetView() {
       {isError && <FormError message={error instanceof Error ? error.message : "ஏற்ற முடியவில்லை / Could not load"} />}
       {failed && <FormError message={res?.message || "ஏற்ற முடியவில்லை / Could not load"} />}
       {gone && (
-        <div className="bg-surface-container-lowest rounded-xl border p-6" style={{ borderColor: "var(--outline-variant)" }}>
+        <div className="bg-surface-container-lowest rounded-xl p-6 shadow-sm">
           <p className="font-bold" style={{ color: "var(--on-error-container)" }}>இந்தத் திருப்பலி இனி இல்லை (ரத்து செய்யப்பட்டது அல்லது நீக்கப்பட்டது)</p>
           <p className="text-sm text-on-surface-variant">This Mass is no longer held (cancelled or removed). Nothing to print.</p>
         </div>
       )}
       {mass && sheet && (
-        <article className="force-light sheet bg-surface-container-lowest rounded-xl border p-8 max-w-3xl mx-auto" style={{ borderColor: "var(--outline-variant)" }}>
+        <article className="force-light sheet bg-surface-container-lowest rounded-xl p-8 max-w-3xl mx-auto shadow-sm">
           <div className="sheet-title text-center border-b pb-4 mb-5" style={{ borderColor: "var(--outline-variant)" }}>
             {parish && (
               <>

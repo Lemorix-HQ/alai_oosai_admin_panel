@@ -28,7 +28,7 @@ export default function MonthCalendar({
   while (cells.length % 7) cells.push(null);
 
   return (
-    <div className="bg-surface-container-lowest rounded-xl border overflow-x-auto" style={{ borderColor: "var(--outline-variant)" }}>
+    <div className="bg-surface-container-lowest rounded-xl overflow-x-auto shadow-sm">
       <div className="min-w-[48rem]">
         <div className="grid grid-cols-7 border-b" style={{ borderColor: "var(--outline-variant)", backgroundColor: "var(--surface-container-low)" }}>
           {WEEKDAYS_TA.map((d, i) => (

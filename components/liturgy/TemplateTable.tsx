@@ -30,7 +30,7 @@ export default function TemplateTable() {
   }
 
   return (
-    <section className="bg-surface-container-lowest rounded-xl border" style={{ borderColor: "var(--outline-variant)" }}>
+    <section className="bg-surface-container-lowest rounded-xl shadow-sm">
       <header className="flex items-center justify-between px-4 py-3 border-b" style={{ borderColor: "var(--outline-variant)" }}>
         <h3 className="font-bold" style={{ color: "var(--primary)" }}><Bi ta="கட்டண வார்ப்புருக்கள்" en="Templates" /></h3>
         <button type="button" onClick={() => setEditing({ t: null })} className="px-3 py-1.5 rounded-lg text-xs font-bold" style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}>

@@ -199,7 +199,7 @@ function StructureContent() {
       {isLoading ? (
         <p className="text-sm text-on-surface-variant">Loading structure…</p>
       ) : !tree || (tree.mandalams.length === 0 && tree.unassigned_anbiyams.length === 0) ? (
-        <div className="bg-surface-container-lowest rounded-xl border" style={{ borderColor: "var(--outline-variant)" }}>
+        <div className="bg-surface-container-lowest rounded-xl shadow-sm">
           <EmptyState
             icon="account_tree"
             title="No structure yet"
@@ -209,7 +209,7 @@ function StructureContent() {
       ) : (
         <div className="space-y-4">
           {tree.mandalams.map((m) => (
-            <div key={m._id} className="bg-surface-container-lowest rounded-xl border p-4" style={{ borderColor: "var(--outline-variant)" }}>
+            <div key={m._id} className="bg-surface-container-lowest rounded-xl p-4 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <div className="min-w-0">
                   <h2 className="font-bold" style={{ color: "var(--primary)" }}>
@@ -267,7 +267,7 @@ function StructureContent() {
           ))}
 
           {tree.unassigned_anbiyams.length > 0 && (
-            <div className="bg-surface-container-lowest rounded-xl border p-4" style={{ borderColor: "var(--outline-variant)" }}>
+            <div className="bg-surface-container-lowest rounded-xl p-4 shadow-sm">
               <h2 className="font-bold mb-1" style={{ color: "var(--primary)" }}>
                 Anbiyams with no Mandalam
               </h2>
@@ -290,7 +290,7 @@ function StructureContent() {
           )}
 
           {substations.length > 0 && (
-            <div className="bg-surface-container-lowest rounded-xl border p-4" style={{ borderColor: "var(--outline-variant)" }}>
+            <div className="bg-surface-container-lowest rounded-xl p-4 shadow-sm">
               <h2 className="font-bold mb-3" style={{ color: "var(--primary)" }}>
                 Substations
               </h2>
@@ -360,7 +360,7 @@ function StructureContent() {
       {/* Deactivating an empty Anbiyam is offered from its own row only when it
           has no families; the API refuses otherwise and says how many. */}
       {canEditAnbiyam && anbiyams.some((a) => a.status === "active" && (a.family_count ?? 0) === 0) && (
-        <div className="mt-6 bg-surface-container-lowest rounded-xl border p-4" style={{ borderColor: "var(--outline-variant)" }}>
+        <div className="mt-6 bg-surface-container-lowest rounded-xl p-4 shadow-sm">
           <h2 className="font-bold mb-2 text-sm" style={{ color: "var(--primary)" }}>
             Empty Anbiyams
           </h2>

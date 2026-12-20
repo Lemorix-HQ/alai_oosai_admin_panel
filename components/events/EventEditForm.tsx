@@ -133,8 +133,7 @@ export default function EventEditForm({ event }: EventEditFormProps) {
         )}
 
         <div
-          className="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden border"
-          style={{ borderColor: "var(--outline-variant)" }}
+          className="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden"
         >
           <div className="p-6 border-b flex items-center justify-between" style={{ borderColor: "var(--outline-variant)" }}>
             <div className="flex items-center gap-3">

@@ -17,7 +17,7 @@ function Table<T extends Tally>({
   total: Tally;
 }) {
   return (
-    <section className="bg-surface-container-lowest rounded-xl border overflow-x-auto" style={{ borderColor: "var(--outline-variant)" }}>
+    <section className="bg-surface-container-lowest rounded-xl overflow-x-auto shadow-sm">
       <h3 className="px-4 pt-4 font-bold" style={{ color: "var(--primary)" }}><Bi ta={title.ta} en={title.en} /></h3>
       <table className="w-full text-sm mt-2">
         <thead>

@@ -23,7 +23,7 @@ export default function AckSlip({ request, parishName }: { request: RequestStaff
   const fee = request.fee;
   const fs = FEE_STATUS[fee?.status ?? "none"];
   return (
-    <div className="force-light slip bg-surface-container-lowest rounded-xl border p-6 max-w-md space-y-3" style={{ borderColor: "var(--outline-variant)" }}>
+    <div className="force-light slip bg-surface-container-lowest rounded-xl p-6 max-w-md space-y-3 shadow-sm">
       <style>{SLIP_PRINT_CSS}</style>
       {parishName && <div className="text-center font-bold">{parishName}</div>}
       <div className="text-center text-sm font-bold"><Bi ta="ஒப்புகைச் சீட்டு" en="Acknowledgement" className="items-center" /></div>

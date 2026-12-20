@@ -93,7 +93,7 @@ export default function NewEventPage() {
 
       {/* Form Card Container */}
       <section className="max-w-5xl mx-auto">
-        <div className="bg-surface-container-lowest rounded-lg shadow-sm border p-8" style={{ borderColor: "var(--outline-variant)" }}>
+        <div className="bg-surface-container-lowest rounded-lg shadow-sm p-8">
           <div className="flex items-center gap-3 mb-8 border-b pb-6" style={{ borderColor: "var(--outline-variant)" }}>
             <span
               className="material-symbols-outlined p-2 rounded-lg"
@@ -434,7 +434,7 @@ export default function NewEventPage() {
 
       {/* Decorative Info Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto mt-8">
-        <div className="bg-surface-container-lowest p-6 rounded-lg border shadow-sm flex items-start gap-4" style={{ borderColor: "var(--outline-variant)" }}>
+        <div className="bg-surface-container-lowest p-6 rounded-lg shadow-sm flex items-start gap-4">
           <div className="p-3 rounded-full" style={{ backgroundColor: "var(--warning-container)" }}>
             <span className="material-symbols-outlined" style={{ color: "var(--on-warning-container)" }}>lightbulb</span>
           </div>
@@ -445,7 +445,7 @@ export default function NewEventPage() {
             </p>
           </div>
         </div>
-        <div className="bg-surface-container-lowest p-6 rounded-lg border shadow-sm flex items-start gap-4" style={{ borderColor: "var(--outline-variant)" }}>
+        <div className="bg-surface-container-lowest p-6 rounded-lg shadow-sm flex items-start gap-4">
           <div className="p-3 rounded-full" style={{ backgroundColor: "var(--primary-container)" }}>
             <span className="material-symbols-outlined" style={{ color: "var(--on-primary-container)" }}>notifications_active</span>
           </div>

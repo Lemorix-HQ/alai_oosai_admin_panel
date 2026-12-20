@@ -110,7 +110,7 @@ export default function CertificatePrintPage() {
       )}
       {c && c.legacy && <p className="no-print text-xs text-on-warning-container mb-3">பதிவின் தற்போதைய நிலையிலிருந்து மீளமைக்கப்பட்டது / Rebuilt from the live entry (issued before snapshots)</p>}
       {c && !c.certificate.revoked && (
-        <article className="force-light sheet bg-surface-container-lowest rounded-xl border p-8 max-w-3xl mx-auto" style={{ borderColor: "var(--outline-variant)" }}>
+        <article className="force-light sheet bg-surface-container-lowest rounded-xl p-8 max-w-3xl mx-auto shadow-sm">
           <Letterhead parish={c.parish} />
           <div className="text-center mb-5">
             <h2 className="text-2xl font-bold">{kind?.ta ?? c.certificate.type} சான்றிதழ்</h2>

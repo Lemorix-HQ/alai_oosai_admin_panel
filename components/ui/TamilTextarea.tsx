@@ -159,8 +159,7 @@ export default function TamilTextarea({
       {showSuggestions && tamilMode && suggestions.length > 0 && (
         <div
           ref={listRef}
-          className="absolute z-50 top-full left-0 mt-1 bg-surface-container-lowest border rounded-lg shadow-lg min-w-[180px] overflow-hidden"
-          style={{ borderColor: "var(--outline-variant)" }}
+          className="absolute z-50 top-full left-0 mt-1 bg-surface-container-lowest rounded-lg shadow-lg min-w-[180px] overflow-hidden"
         >
           {suggestions.map((s, i) => (
             <button

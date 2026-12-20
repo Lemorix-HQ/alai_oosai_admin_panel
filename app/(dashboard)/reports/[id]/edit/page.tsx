@@ -104,8 +104,7 @@ export default function EditReportPage() {
         {/* Main Form */}
         <div className="col-span-12 lg:col-span-8">
           <div
-            className="bg-surface-container-lowest rounded-xl shadow-sm border overflow-hidden"
-            style={{ borderColor: "var(--outline-variant)" }}
+            className="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden"
           >
             <div className="p-6 border-b flex items-center justify-between" style={{ borderColor: "var(--outline-variant)" }}>
               <div className="flex items-center gap-3">
@@ -253,7 +252,7 @@ export default function EditReportPage() {
 
         {/* Sidebar */}
         <div className="col-span-12 lg:col-span-4 space-y-4">
-          <div className="bg-surface-container-lowest rounded-xl shadow-sm border p-6" style={{ borderColor: "var(--outline-variant)" }}>
+          <div className="bg-surface-container-lowest rounded-xl shadow-sm p-6">
             <h4 className="font-bold text-sm mb-3 uppercase tracking-wider" style={{ color: "var(--on-surface-variant)" }}>
               Report Info
             </h4>

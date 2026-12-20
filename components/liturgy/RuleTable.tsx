@@ -34,7 +34,7 @@ export default function RuleTable() {
   }
 
   return (
-    <section className="bg-surface-container-lowest rounded-xl border" style={{ borderColor: "var(--outline-variant)" }}>
+    <section className="bg-surface-container-lowest rounded-xl shadow-sm">
       <header className="flex items-center justify-between px-4 py-3 border-b" style={{ borderColor: "var(--outline-variant)" }}>
         <h3 className="font-bold" style={{ color: "var(--primary)" }}><Bi ta="விதிகள்" en="Rules" /></h3>
         <div className="flex items-center gap-3">

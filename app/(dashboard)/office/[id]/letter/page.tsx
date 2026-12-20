@@ -29,7 +29,7 @@ export default function LetterPage() {
       {r && !staff && <FormError message="இந்தக் கோரிக்கையைக் கையாள அனுமதி இல்லை / You cannot work on this request" />}
       {staff && staff.kind === "certificate" && <FormError message="இது கடிதக் கோரிக்கை அல்ல / This is not a letter request" />}
       {staff && staff.kind !== "certificate" && (
-        <section className="bg-surface-container-lowest rounded-xl border p-4 sm:p-5 space-y-3 max-w-3xl" style={{ borderColor: "var(--outline-variant)" }}>
+        <section className="bg-surface-container-lowest rounded-xl p-4 sm:p-5 space-y-3 max-w-3xl shadow-sm">
           <div className="flex flex-wrap items-center gap-3 text-sm">
             <b>{requestNo(staff._id)}</b><OfficeStatusPill request={staff} />
             {staff.kind === "letter" && <Bi ta={LETTER_TYPE[lt]?.ta ?? lt} en={LETTER_TYPE[lt]?.en} />}

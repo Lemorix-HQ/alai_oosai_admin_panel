@@ -35,7 +35,7 @@ export default function MassIntentionReportPage() {
   if (!allowed) {
     return (
       <PageShell title="அறிக்கை / Report">
-        <div className="bg-surface-container-lowest rounded-xl border" style={{ borderColor: "var(--outline-variant)" }}>
+        <div className="bg-surface-container-lowest rounded-xl shadow-sm">
           <EmptyState icon="lock" title="அனுமதி இல்லை / You do not have permission" description="இந்தப் பக்கத்தைப் பார்க்க அனுமதி இல்லை. / You are not allowed to view this page." />
         </div>
       </PageShell>
@@ -69,7 +69,7 @@ export default function MassIntentionReportPage() {
         <div className="space-y-4 mt-3">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {tiles.map((t) => (
-              <div key={t.en} className="bg-surface-container-lowest rounded-xl border p-4" style={{ borderColor: "var(--outline-variant)" }}>
+              <div key={t.en} className="bg-surface-container-lowest rounded-xl p-4 shadow-sm">
                 <p className="text-xs font-bold text-on-surface-variant"><Bi ta={t.ta} en={t.en} /></p>
                 <p className="text-3xl font-black mt-1" style={{ color: "var(--primary)" }}>{t.v}</p>
               </div>

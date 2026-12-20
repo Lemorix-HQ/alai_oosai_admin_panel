@@ -48,7 +48,7 @@ export default function ReportViewPage() {
 
       <div className="max-w-3xl mx-auto space-y-6">
         {/* Header Card */}
-        <div className="bg-surface-container-lowest rounded-xl shadow-sm border p-8" style={{ borderColor: "var(--outline-variant)" }}>
+        <div className="bg-surface-container-lowest rounded-xl shadow-sm p-8">
           <div className="flex items-start justify-between gap-4 mb-6 border-b pb-6" style={{ borderColor: "var(--outline-variant)" }}>
             <div className="flex items-center gap-3">
               <div className="p-3 rounded-full" style={{ backgroundColor: "var(--error-container)" }}>
@@ -84,7 +84,7 @@ export default function ReportViewPage() {
         </div>
 
         {/* PDF Preview Card */}
-        <div className="bg-surface-container-lowest rounded-xl shadow-sm border p-6" style={{ borderColor: "var(--outline-variant)" }}>
+        <div className="bg-surface-container-lowest rounded-xl shadow-sm p-6">
           <h3 className="font-extrabold text-sm uppercase tracking-wider mb-4" style={{ color: "var(--on-surface-variant)" }}>
             PDF Document
           </h3>

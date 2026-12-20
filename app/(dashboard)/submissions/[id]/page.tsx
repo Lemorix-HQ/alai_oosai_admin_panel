@@ -213,7 +213,7 @@ export default function SubmissionPage({ params }: { params: Promise<{ id: strin
       breadcrumb={[{ href: "/submissions", label: "From families" }, { label: family?.family_code ?? "" }]}
     >
       <div className="space-y-4 max-w-3xl">
-        <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 space-y-3">
+        <section className="rounded-xl border-outline-variant bg-surface-container-lowest p-5 space-y-3 shadow-sm">
           <div className="flex flex-wrap items-center gap-2">
             <StatusPill
               label={SUBMISSION_STATUS_LABEL[s.status] ?? s.status}
@@ -270,7 +270,7 @@ export default function SubmissionPage({ params }: { params: Promise<{ id: strin
           )}
         </section>
 
-        <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 space-y-4">
+        <section className="rounded-xl border-outline-variant bg-surface-container-lowest p-5 space-y-4 shadow-sm">
           <h2 className="text-sm font-bold uppercase tracking-wider text-on-surface-variant">
             What they changed
           </h2>
@@ -300,7 +300,7 @@ export default function SubmissionPage({ params }: { params: Promise<{ id: strin
         </section>
 
         {(open || s.status === "approved") && (
-          <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 space-y-4">
+          <section className="rounded-xl border-outline-variant bg-surface-container-lowest p-5 space-y-4 shadow-sm">
             <h2 className="text-sm font-bold uppercase tracking-wider text-on-surface-variant">
               Decision on the whole sitting
             </h2>

@@ -143,7 +143,7 @@ export default function EditEventPage() {
       </nav>
 
       <div className="max-w-5xl mx-auto space-y-6">
-        <div className="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden border" style={{ borderColor: "var(--outline-variant)" }}>
+        <div className="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden">
           <div className="p-6 border-b flex items-center gap-3" style={{ borderColor: "var(--outline-variant)" }}>
             <h2 className="text-xl font-bold" style={{ color: "var(--primary)" }}>Edit Event</h2>
             <span className="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider" style={{ backgroundColor: "var(--primary-container)", color: "var(--on-primary-container)" }}>

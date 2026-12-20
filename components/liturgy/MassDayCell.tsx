@@ -16,7 +16,7 @@ export default function MassDayCell({
 }) {
   const sorted = [...masses].sort((a, b) => a.time.localeCompare(b.time));
   return (
-    <div className="min-h-[7rem] border-b border-r p-1.5 space-y-1" style={{ borderColor: "var(--outline-variant)", backgroundColor: isToday ? "var(--warning-container)" : undefined }}>
+    <div className="min-h-[7rem] border-b border-r p-1.5 space-y-1" style={{ borderColor: "var(--outline-variant)", backgroundColor: isToday ? "var(--primary-tint)" : undefined }}>
       <div className="flex items-center justify-between">
         <span className={`text-xs font-bold ${isToday ? "px-1.5 rounded-full" : ""}`} style={isToday ? { backgroundColor: "var(--primary)", color: "var(--on-primary)" } : { color: "var(--on-surface-variant)" }}>{day}</span>
         {affectedCount > 0 && (

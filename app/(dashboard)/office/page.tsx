@@ -51,7 +51,7 @@ export default function OfficeQueuePage() {
       subtitle="சான்றிதழ், கடிதம், சந்திப்பு / Certificates, letters and meetings"
       action={can(P.service.manage) ? { href: "/office/counter", label: "கவுண்டர் / Counter", icon: "point_of_sale" } : undefined}
     >
-      <div className="bg-surface-container-lowest rounded-xl border p-4 mb-4 grid gap-3 sm:grid-cols-4 items-end" style={{ borderColor: "var(--outline-variant)" }}>
+      <div className="bg-surface-container-lowest rounded-xl p-4 mb-4 grid gap-3 sm:grid-cols-4 items-end shadow-sm">
         <BField ta="வகை" en="Kind">
           <Select value={kind} onChange={(e) => change(() => setKind(e.target.value))}>
             <option value="">அனைத்தும் / All</option>
@@ -73,7 +73,7 @@ export default function OfficeQueuePage() {
       {res && !res.success && <FormError message={res.message || "ஏற்ற இயலவில்லை / Could not load"} />}
       {isLoading && <p className="text-sm text-on-surface-variant">ஏற்றுகிறது… / Loading…</p>}
 
-      <div className="bg-surface-container-lowest rounded-xl border overflow-x-auto" style={{ borderColor: "var(--outline-variant)" }}>
+      <div className="bg-surface-container-lowest rounded-xl overflow-x-auto shadow-sm">
         {list && list.items.length === 0 ? (
           <EmptyState icon="inbox" title="கோரிக்கைகள் இல்லை / No requests" />
         ) : (

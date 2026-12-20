@@ -19,7 +19,7 @@ const KIND: Record<string, string> = {
 /** The one answer both verify pages give. The server names nobody, and neither does this. */
 export default function VerifyResultCard({ result }: { result: VerifyResult }) {
   return (
-    <div className="rounded-xl border p-5 space-y-2 bg-surface-container-lowest" style={{ borderColor: result.valid ? "color-mix(in srgb, var(--success) 50%, transparent)" : "color-mix(in srgb, var(--error) 45%, transparent)" }}>
+    <div className="rounded-xl p-5 space-y-2 bg-surface-container-lowest shadow-sm" style={{ borderColor: result.valid ? "color-mix(in srgb, var(--success) 50%, transparent)" : "color-mix(in srgb, var(--error) 45%, transparent)" }}>
       <p className="text-lg font-bold" style={{ color: result.valid ? "var(--on-success-container)" : "var(--on-error-container)" }}>
         {result.valid ? "செல்லும் / Valid" : "செல்லாது அல்லது கண்டறியப்படவில்லை / Invalid or not found"}
       </p>

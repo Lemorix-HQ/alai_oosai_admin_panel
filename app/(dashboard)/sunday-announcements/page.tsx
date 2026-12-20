@@ -73,7 +73,7 @@ function SundayDocuments() {
   return (
     <PageShell title="ஞாயிறு ஆவணங்கள் / Sunday documents">
       <div className="space-y-4 max-w-5xl">
-        <div className="bg-surface-container-lowest rounded-xl border p-4 flex flex-wrap items-end gap-3" style={{ borderColor: "var(--outline-variant)" }}>
+        <div className="bg-surface-container-lowest rounded-xl p-4 flex flex-wrap items-end gap-3 shadow-sm">
           <label className="block">
             <span className="text-xs font-bold uppercase tracking-wider text-on-surface-variant"><Bi ta="ஞாயிறு" en="Sunday" /></span>
             <DateInput value={shown} onValueChange={(v) => { setTyped(v); if (isSunday(v)) { setTyped(null); go({ sunday: v }); } }} className="mt-1 block px-3 py-2 rounded-lg border text-sm" style={{ borderColor: "var(--outline-variant)" }} />
@@ -153,7 +153,7 @@ export default function SundayDocumentsPage() {
   if (!can(P.calendar.manage)) {
     return (
       <PageShell title="ஞாயிறு ஆவணங்கள் / Sunday documents">
-        <div className="bg-surface-container-lowest rounded-xl border" style={{ borderColor: "var(--outline-variant)" }}>
+        <div className="bg-surface-container-lowest rounded-xl shadow-sm">
           <EmptyState icon="lock" title="அனுமதி இல்லை / You do not have permission" description="இந்தப் பக்கத்தைப் பார்க்க அனுமதி இல்லை. / You are not allowed to view this page." />
         </div>
       </PageShell>

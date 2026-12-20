@@ -26,7 +26,7 @@ export default function ChurchesTab() {
           <Bi ta="+ ஆலயம் சேர்" en="Add church" />
         </button>
       </div>
-      <ul className="bg-surface-container-lowest rounded-xl border divide-y" style={{ borderColor: "var(--outline-variant)" }}>
+      <ul className="bg-surface-container-lowest rounded-xl shadow-sm divide-y" style={{ borderColor: "var(--outline-variant)" }}>
         {churches.map((c) => (
           <li key={c.id ?? "parish"} className={`flex flex-wrap items-center gap-3 px-4 py-3 ${c.status === "active" ? "" : "opacity-50"}`}>
             <span className="flex-1 min-w-[12rem]">

@@ -45,7 +45,7 @@ export default function WeekHistory({ sunday }: { sunday: string }) {
   const q = useWeekHistory(sunday, open);
   const rows = q.data?.success ? q.data.data ?? [] : [];
   return (
-    <section className="no-print bg-surface-container-lowest rounded-xl border mt-6" style={{ borderColor: "var(--outline-variant)" }}>
+    <section className="no-print bg-surface-container-lowest rounded-xl mt-6 shadow-sm">
       <button type="button" onClick={() => setOpen((o) => !o)} className="w-full flex justify-between items-center px-4 py-3 text-left">
         <span className="font-bold" style={{ color: "var(--primary)" }}><Bi ta="மாற்ற வரலாறு" en="Edit history" /></span>
         <span className="text-xs text-on-surface-variant">{open ? "▴" : "▾"}</span>

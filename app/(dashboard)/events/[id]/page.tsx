@@ -57,7 +57,7 @@ export default function EventViewPage() {
 
       <div className="max-w-4xl mx-auto space-y-6">
         {/* Header Card */}
-        <div className="bg-surface-container-lowest rounded-xl shadow-sm border overflow-hidden" style={{ borderColor: "var(--outline-variant)" }}>
+        <div className="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden">
           {event.image && (
             <div className="h-56 w-full overflow-hidden">
               <img src={event.image} alt={event.title} className="w-full h-full object-cover" />
@@ -108,7 +108,7 @@ export default function EventViewPage() {
         {/* Details Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Info Card */}
-          <div className="bg-surface-container-lowest rounded-xl shadow-sm border p-6 space-y-5" style={{ borderColor: "var(--outline-variant)" }}>
+          <div className="bg-surface-container-lowest rounded-xl shadow-sm p-6 space-y-5">
             <h3 className="font-extrabold text-sm uppercase tracking-wider" style={{ color: "var(--on-surface-variant)" }}>
               Event Information
             </h3>
@@ -153,7 +153,7 @@ export default function EventViewPage() {
           </div>
 
           {/* Description & Tags */}
-          <div className="bg-surface-container-lowest rounded-xl shadow-sm border p-6 space-y-5" style={{ borderColor: "var(--outline-variant)" }}>
+          <div className="bg-surface-container-lowest rounded-xl shadow-sm p-6 space-y-5">
             <h3 className="font-extrabold text-sm uppercase tracking-wider" style={{ color: "var(--on-surface-variant)" }}>
               Description
             </h3>

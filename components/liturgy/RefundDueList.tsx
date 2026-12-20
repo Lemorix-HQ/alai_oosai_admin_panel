@@ -27,7 +27,7 @@ export default function RefundDueList() {
   }
 
   return (
-    <section className="bg-surface-container-lowest rounded-xl border" style={{ borderColor: "color-mix(in srgb, var(--error) 40%, transparent)" }}>
+    <section className="bg-surface-container-lowest rounded-xl shadow-sm" style={{ borderColor: "color-mix(in srgb, var(--error) 40%, transparent)" }}>
       <header className="px-4 py-3 border-b" style={{ borderColor: "color-mix(in srgb, var(--error) 40%, transparent)", color: "var(--on-error-container)" }}>
         <h3 className="font-bold"><Bi ta={`பணம் திருப்பித் தர வேண்டியவை (${rows.length})`} en={`Refunds due (${rows.length})`} /></h3>
       </header>

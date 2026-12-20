@@ -67,8 +67,7 @@ export default function SelectParishPage() {
           <div className="text-outline text-sm">Loading parishes…</div>
         ) : parishes.length === 0 ? (
           <div
-            className="bg-surface-container-lowest rounded-xl shadow-sm border p-10 text-center"
-            style={{ borderColor: "var(--outline-variant)" }}
+            className="bg-surface-container-lowest rounded-xl shadow-sm p-10 text-center"
           >
             <div className="w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center" style={{ backgroundColor: "var(--primary-tint)" }}>
               <span className="material-symbols-outlined text-3xl" style={{ color: "var(--primary)" }}>

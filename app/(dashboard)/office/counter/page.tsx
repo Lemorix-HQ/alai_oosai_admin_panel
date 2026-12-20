@@ -138,7 +138,7 @@ export default function OfficeCounterPage() {
 
   return (
     <PageShell title={title} subtitle="அலுவலகத்தில் நேரில் வந்தவருக்கான கோரிக்கை / A request taken in person at the office">
-      <form onSubmit={submit} className="bg-surface-container-lowest rounded-xl border p-4 sm:p-6 space-y-5 max-w-3xl" style={{ borderColor: "var(--outline-variant)" }}>
+      <form onSubmit={submit} className="bg-surface-container-lowest rounded-xl p-4 sm:p-6 space-y-5 max-w-3xl shadow-sm">
         <section className="space-y-2">
           <div className="text-xs font-bold text-on-surface-variant"><Bi ta="குடும்பம்" en="Family" /></div>
           {familyId ? (

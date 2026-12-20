@@ -44,7 +44,7 @@ export default function GlobalDashboardPage() {
       {isLoading ? (
         <p className="text-sm text-on-surface-variant">Loading parishes…</p>
       ) : parishes.length === 0 ? (
-        <div className="bg-surface-container-lowest rounded-xl border" style={{ borderColor: "var(--outline-variant)" }}>
+        <div className="bg-surface-container-lowest rounded-xl shadow-sm">
           <EmptyState
             icon="church"
             title="No parishes yet"

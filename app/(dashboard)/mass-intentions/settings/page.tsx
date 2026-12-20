@@ -27,7 +27,7 @@ export default function MassIntentionSettingsPage() {
   if (!can(P.liturgy.manage) || !can(P.liturgy.configure)) {
     return (
       <PageShell title="திருப்பலி அமைப்புகள் / Mass settings">
-        <div className="bg-surface-container-lowest rounded-xl border" style={{ borderColor: "var(--outline-variant)" }}>
+        <div className="bg-surface-container-lowest rounded-xl shadow-sm">
           <EmptyState icon="lock" title="அனுமதி இல்லை / You do not have permission" description="இந்தப் பக்கத்தைப் பார்க்க அனுமதி இல்லை. / You are not allowed to view this page." />
         </div>
       </PageShell>
