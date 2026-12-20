@@ -7,7 +7,8 @@ import { join, extname } from "node:path";
 const ROOTS = ["app", "components", "src", "lib", "proxy.ts"];
 const EXTS = new Set([".ts", ".tsx", ".css", ".mjs"]);
 // Files allowed to hold literals. Each entry needs a reason.
-const ALLOW = new Set(["app/globals.css"]);
+// app/layout.tsx and app/manifest.ts: <meta theme-color> and the PWA manifest cannot read CSS variables.
+const ALLOW = new Set(["app/globals.css", "app/layout.tsx", "app/manifest.ts"]);
 const PATTERN = /#[0-9a-fA-F]{8}\b|#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b(?![\w-])|(?<![A-Za-z])rgba?\(|(?<![A-Za-z])hsla?\(/;
 
 const hits = [];
