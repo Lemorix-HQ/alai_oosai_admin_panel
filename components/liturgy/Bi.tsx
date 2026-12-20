@@ -11,7 +11,7 @@ export default function Bi({
   return (
     <span className={`inline-flex flex-col leading-tight ${className}`}>
       <span>{ta}</span>
-      {en ? <span className="text-[11px] font-normal text-slate-500">{en}</span> : null}
+      {en ? <span className="text-[11px] font-normal text-on-surface-variant">{en}</span> : null}
     </span>
   );
 }

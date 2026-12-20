@@ -132,7 +132,7 @@ function Inner({ festival, canManage, onClose, onHistory }: { festival: Festival
           <div className="flex items-center gap-2 flex-wrap">
             <StatusPill label={`${s.ta} / ${s.en}`} tone={s.tone} />
             <span className="text-sm font-bold">{festival!.year}</span>
-            <button type="button" onClick={() => onHistory(festival!.series_id)} className="ml-auto text-xs font-semibold underline" style={{ color: "#0D5C63" }}>
+            <button type="button" onClick={() => onHistory(festival!.series_id)} className="ml-auto text-xs font-semibold underline" style={{ color: "var(--primary)" }}>
               <Bi ta="ஆண்டு வரலாறு" en="History by year" />
             </button>
           </div>
@@ -158,7 +158,7 @@ function Inner({ festival, canManage, onClose, onHistory }: { festival: Festival
         </BField>
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={stop} onChange={(e) => setStop(e.target.checked)} disabled={readOnly} />
-          <span>அடுத்த ஆண்டு வரைவு வேண்டாம் <span className="text-[11px] text-slate-500">/ Do not make next year&apos;s draft</span></span>
+          <span>அடுத்த ஆண்டு வரைவு வேண்டாம் <span className="text-[11px] text-on-surface-variant">/ Do not make next year&apos;s draft</span></span>
         </label>
         <BField ta="நாட்கள்" en="Days" required error={errors.days}>
           <DayRows
@@ -169,23 +169,23 @@ function Inner({ festival, canManage, onClose, onHistory }: { festival: Festival
         </BField>
         <FormError message={error} />
         {readOnly ? (
-          <div className="flex justify-end"><button type="button" onClick={onClose} className="px-4 py-2.5 rounded-lg border bg-white text-sm font-medium" style={{ borderColor: "#dce3e9" }}><Bi ta="மூடு" en="Close" /></button></div>
+          <div className="flex justify-end"><button type="button" onClick={onClose} className="px-4 py-2.5 rounded-lg border bg-surface-container-lowest text-sm font-medium" style={{ borderColor: "var(--outline-variant)" }}><Bi ta="மூடு" en="Close" /></button></div>
         ) : (
           <FormButtons busy={busy} onClose={onClose} />
         )}
         {canManage && editing && (
-          <div className="flex flex-wrap gap-2 pt-3 border-t" style={{ borderColor: "#e2e8f0" }}>
+          <div className="flex flex-wrap gap-2 pt-3 border-t" style={{ borderColor: "var(--outline-variant)" }}>
             {status === "draft" && (
               <>
-                <button type="button" disabled={busy || dirty} onClick={() => withOverlap((c) => confirm.mutateAsync({ id: festival!._id, confirm: c }), onClose)} className="px-4 py-2 rounded-lg text-sm font-bold disabled:opacity-50" style={{ backgroundColor: "#0D5C63", color: "#fff" }}>
+                <button type="button" disabled={busy || dirty} onClick={() => withOverlap((c) => confirm.mutateAsync({ id: festival!._id, confirm: c }), onClose)} className="px-4 py-2 rounded-lg text-sm font-bold disabled:opacity-50" style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}>
                   <Bi ta="உறுதி செய்" en="Confirm onto the calendar" />
                 </button>
-                {dirty && <p className="w-full text-xs" style={{ color: "#92400e" }}>சேமிக்காத மாற்றங்கள் உள்ளன — முதலில் சேமிக்கவும். / You have unsaved changes — save first, then confirm.</p>}
+                {dirty && <p className="w-full text-xs" style={{ color: "var(--on-warning-container)" }}>சேமிக்காத மாற்றங்கள் உள்ளன — முதலில் சேமிக்கவும். / You have unsaved changes — save first, then confirm.</p>}
               </>
             )}
             {(status === "draft" || status === "confirmed") && (
               <ConfirmDialog
-                trigger={<span className="px-4 py-2 rounded-lg border text-sm font-semibold inline-block" style={{ borderColor: "#fca5a5", color: "#991b1b" }}>{forceCancel ? <Bi ta="ஆயினும் ரத்து செய்" en="Cancel anyway" /> : <Bi ta="திருவிழாவை ரத்து செய்" en="Cancel festival" />}</span>}
+                trigger={<span className="px-4 py-2 rounded-lg border text-sm font-semibold inline-block" style={{ borderColor: "color-mix(in srgb, var(--error) 45%, transparent)", color: "var(--on-error-container)" }}>{forceCancel ? <Bi ta="ஆயினும் ரத்து செய்" en="Cancel anyway" /> : <Bi ta="திருவிழாவை ரத்து செய்" en="Cancel festival" />}</span>}
                 title="திருவிழாவை ரத்து செய்யவா? / Cancel this festival?"
                 message={forceCancel ? (error ?? "") : "நாட்காட்டியிலிருந்து நாட்கள் நீக்கப்பட்டு, மாற்றப்பட்ட பதிவுகள் திரும்பும். / Its days leave the calendar and any entries it replaced come back."}
                 confirmLabel="ரத்து செய் / Cancel festival"
@@ -193,7 +193,7 @@ function Inner({ festival, canManage, onClose, onHistory }: { festival: Festival
               />
             )}
             {status !== "draft" && (
-              <button type="button" disabled={busy} onClick={act(() => nextYear.mutateAsync(festival!._id))} className="px-4 py-2 rounded-lg border bg-white text-sm font-semibold" style={{ borderColor: "#dce3e9", color: "#0D5C63" }}>
+              <button type="button" disabled={busy} onClick={act(() => nextYear.mutateAsync(festival!._id))} className="px-4 py-2 rounded-lg border bg-surface-container-lowest text-sm font-semibold" style={{ borderColor: "var(--outline-variant)", color: "var(--primary)" }}>
                 <Bi ta="அடுத்த ஆண்டு வரைவு" en="Make next year's draft" />
               </button>
             )}

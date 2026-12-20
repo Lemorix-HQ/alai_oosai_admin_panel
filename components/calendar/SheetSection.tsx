@@ -18,12 +18,12 @@ export default function SheetSection({
     set(next);
   };
   return (
-    <section className="bg-white rounded-xl border p-4 space-y-3" style={{ borderColor: "#e2e8f0" }}>
-      <h3 className="font-bold text-base" style={{ color: "#0D5C63" }}>{section.title_ta}</h3>
+    <section className="bg-surface-container-lowest rounded-xl border p-4 space-y-3" style={{ borderColor: "var(--outline-variant)" }}>
+      <h3 className="font-bold text-base" style={{ color: "var(--primary)" }}>{section.title_ta}</h3>
       <ol className="space-y-2">
         {lines.map((l, i) => (
           <li key={i} className="flex gap-2 items-start">
-            <span className="pt-2 text-xs text-slate-400 w-5 text-right">{i + 1}</span>
+            <span className="pt-2 text-xs text-outline w-5 text-right">{i + 1}</span>
             <TamilTextArea
               value={l.text_ta}
               disabled={disabled}
@@ -31,20 +31,20 @@ export default function SheetSection({
               aria-label={`${section.title_ta} ${i + 1}`}
               onChange={(e) => set(lines.map((x, j) => (j === i ? { ...x, text_ta: e.target.value } : x)))}
               className="flex-1 px-3 py-2 rounded-lg border text-sm"
-              style={{ borderColor: "#dce3e9" }}
+              style={{ borderColor: "var(--outline-variant)" }}
             />
             {!disabled && (
               <div className="flex flex-col gap-1">
                 <button type="button" className={iconBtn} disabled={i === 0} onClick={() => move(i, -1)} aria-label="மேலே / Move up">↑</button>
                 <button type="button" className={iconBtn} disabled={i === lines.length - 1} onClick={() => move(i, 1)} aria-label="கீழே / Move down">↓</button>
-                <button type="button" className={iconBtn} style={{ color: "#b91c1c", borderColor: "#fecaca" }} onClick={() => set(lines.filter((_, j) => j !== i))} aria-label="நீக்கு / Remove">✕</button>
+                <button type="button" className={iconBtn} style={{ color: "var(--error)", borderColor: "color-mix(in srgb, var(--error) 40%, transparent)" }} onClick={() => set(lines.filter((_, j) => j !== i))} aria-label="நீக்கு / Remove">✕</button>
               </div>
             )}
           </li>
         ))}
       </ol>
       {!disabled && (
-        <button type="button" onClick={() => set([...lines, { text_ta: "" }])} className="px-3 py-1.5 rounded-lg border text-xs font-semibold" style={{ borderColor: "#dce3e9" }}>
+        <button type="button" onClick={() => set([...lines, { text_ta: "" }])} className="px-3 py-1.5 rounded-lg border text-xs font-semibold" style={{ borderColor: "var(--outline-variant)" }}>
           <Bi ta="+ வரி சேர்" en="Add a line" />
         </button>
       )}

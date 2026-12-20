@@ -16,14 +16,14 @@ export default function EditSodalityPage({ params }: { params: Promise<{ id: str
   if (isLoading) {
     return (
       <PageShell title="Sodality">
-        <p className="text-sm text-slate-500">Loading…</p>
+        <p className="text-sm text-on-surface-variant">Loading…</p>
       </PageShell>
     );
   }
   if (!sodality) {
     return (
       <PageShell title="Sodality" breadcrumb={[{ href: "/sodalities", label: "Sodalities" }]}>
-        <p className="text-sm text-slate-500">{data?.message ?? "Sodality not found."}</p>
+        <p className="text-sm text-on-surface-variant">{data?.message ?? "Sodality not found."}</p>
       </PageShell>
     );
   }

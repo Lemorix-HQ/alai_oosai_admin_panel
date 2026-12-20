@@ -27,7 +27,7 @@ export default function RolesPage() {
       render: (r) => (
         <span>
           {r.name}
-          <span className="block text-xs font-mono text-slate-400">{r.key}</span>
+          <span className="block text-xs font-mono text-outline">{r.key}</span>
         </span>
       ),
     },
@@ -83,14 +83,14 @@ export default function RolesPage() {
         if (shared) {
           return (
             <span className="flex justify-end gap-2 whitespace-nowrap">
-              <Link href={`/roles/${r._id}`} className="text-xs font-bold" style={{ color: "#0D5C63" }}>
+              <Link href={`/roles/${r._id}`} className="text-xs font-bold" style={{ color: "var(--primary)" }}>
                 View
               </Link>
               {r.status === "active" && (
                 <Link
                   href={`/roles/new?from=${r._id}`}
                   className="text-xs font-bold"
-                  style={{ color: "#0D5C63" }}
+                  style={{ color: "var(--primary)" }}
                 >
                   Copy
                 </Link>
@@ -100,7 +100,7 @@ export default function RolesPage() {
         }
         return (
         <span className="flex justify-end gap-2 whitespace-nowrap">
-          <Link href={`/roles/${r._id}`} className="text-xs font-bold" style={{ color: "#0D5C63" }}>
+          <Link href={`/roles/${r._id}`} className="text-xs font-bold" style={{ color: "var(--primary)" }}>
             {r.is_immutable ? "View" : "Edit"}
           </Link>
           {/* Retiring used to be one way: nothing in the API could undo it, so a
@@ -108,7 +108,7 @@ export default function RolesPage() {
           {!r.is_immutable && r.status === "inactive" && (
             <button
               className="text-xs font-bold"
-              style={{ color: "#0D5C63" }}
+              style={{ color: "var(--primary)" }}
               onClick={async () => {
                 const res = await reactivate.mutateAsync({
                   id: r._id,
@@ -122,7 +122,7 @@ export default function RolesPage() {
           )}
           {!r.is_immutable && r.status === "active" && (
             <ConfirmDialog
-              trigger={<button className="text-xs font-bold" style={{ color: "#dc2626" }}>Deactivate</button>}
+              trigger={<button className="text-xs font-bold" style={{ color: "var(--error)" }}>Deactivate</button>}
               title={`Deactivate ${r.name}?`}
               message="A role still held by someone cannot be deactivated — revoke those assignments first. The role is kept, not deleted, so past assignments stay readable."
               confirmLabel="Deactivate"
@@ -145,12 +145,12 @@ export default function RolesPage() {
       action={{ href: "/roles/new", label: "New role" }}
     >
       {error && (
-        <div className="mb-4 px-4 py-3 rounded-lg text-sm font-medium" style={{ backgroundColor: "#fee2e2", color: "#991b1b" }}>
+        <div className="mb-4 px-4 py-3 rounded-lg text-sm font-medium" style={{ backgroundColor: "var(--error-container)", color: "var(--on-error-container)" }}>
           {error}
         </div>
       )}
       {isLoading ? (
-        <p className="text-sm text-slate-500">Loading roles…</p>
+        <p className="text-sm text-on-surface-variant">Loading roles…</p>
       ) : (
         <ResourceTable
           rows={roles}

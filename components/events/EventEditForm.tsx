@@ -111,14 +111,14 @@ export default function EventEditForm({ event }: EventEditFormProps) {
   };
 
   return (
-    <main className="pt-0 p-8 min-h-screen" style={{ backgroundColor: "#F5F7FA" }}>
+    <main className="pt-0 p-8 min-h-screen" style={{ backgroundColor: "var(--surface-container-low)" }}>
       {/* Breadcrumb */}
-      <nav className="mb-6 flex items-center text-sm font-medium" style={{ color: "#596065" }}>
+      <nav className="mb-6 flex items-center text-sm font-medium" style={{ color: "var(--on-surface-variant)" }}>
         <Link href="/events" className="hover:underline transition-colors">
           Events
         </Link>
-        <span className="mx-2" style={{ color: "#abb3b9" }}>/</span>
-        <span style={{ color: "#2c3338" }}>Edit Event</span>
+        <span className="mx-2" style={{ color: "var(--outline)" }}>/</span>
+        <span style={{ color: "var(--on-surface)" }}>Edit Event</span>
       </nav>
 
       {/* Form Section */}
@@ -126,24 +126,24 @@ export default function EventEditForm({ event }: EventEditFormProps) {
         {apiError && (
           <div
             className="p-3 rounded-lg text-sm font-medium"
-            style={{ backgroundColor: "rgba(168,56,54,0.1)", color: "#a83836" }}
+            style={{ backgroundColor: "color-mix(in srgb, var(--error) 10%, transparent)", color: "var(--error)" }}
           >
             {apiError}
           </div>
         )}
 
         <div
-          className="bg-white rounded-xl shadow-sm overflow-hidden border"
-          style={{ borderColor: "#dce3e9" }}
+          className="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden border"
+          style={{ borderColor: "var(--outline-variant)" }}
         >
-          <div className="p-6 border-b flex items-center justify-between" style={{ borderColor: "#dce3e9" }}>
+          <div className="p-6 border-b flex items-center justify-between" style={{ borderColor: "var(--outline-variant)" }}>
             <div className="flex items-center gap-3">
-              <h2 className="text-xl font-bold" style={{ color: "#0d5c63" }}>
+              <h2 className="text-xl font-bold" style={{ color: "var(--primary)" }}>
                 Edit Event
               </h2>
               <span
                 className="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider"
-                style={{ backgroundColor: "#abeef6", color: "#0a5b62" }}
+                style={{ backgroundColor: "var(--primary-container)", color: "var(--on-primary-container)" }}
               >
                 Editing
               </span>
@@ -159,15 +159,15 @@ export default function EventEditForm({ event }: EventEditFormProps) {
               {/* Left Column: Details */}
               <div className="space-y-6">
                 <div>
-                  <label className="block text-sm font-semibold mb-1.5" style={{ color: "#596065" }}>
-                    Event Title <span style={{ color: "#a83836" }}>*</span>
+                  <label className="block text-sm font-semibold mb-1.5" style={{ color: "var(--on-surface-variant)" }}>
+                    Event Title <span style={{ color: "var(--error)" }}>*</span>
                   {" "}<LangBadge lang={tamilMode ? "tamil" : "english"} /></label>
                   <TamilInput
                     tamilMode={tamilMode}
                     className="w-full rounded-lg px-4 py-2.5 border outline-none"
                     style={{
-                      borderColor: fieldError("title") ? "#a83836" : "#abb3b9",
-                      backgroundColor: "#ffffff",
+                      borderColor: fieldError("title") ? "var(--error)" : "var(--outline-variant)",
+                      backgroundColor: "var(--surface-container-lowest)",
                     }}
                     name="title"
                     type="text"
@@ -176,21 +176,21 @@ export default function EventEditForm({ event }: EventEditFormProps) {
                     onBlur={formik.handleBlur}
                   />
                   {fieldError("title") && (
-                    <p className="text-xs mt-1" style={{ color: "#a83836" }}>{fieldError("title")}</p>
+                    <p className="text-xs mt-1" style={{ color: "var(--error)" }}>{fieldError("title")}</p>
                   )}
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-semibold mb-1.5" style={{ color: "#596065" }}>
-                      Date <span style={{ color: "#a83836" }}>*</span>
+                    <label className="block text-sm font-semibold mb-1.5" style={{ color: "var(--on-surface-variant)" }}>
+                      Date <span style={{ color: "var(--error)" }}>*</span>
                     </label>
                     <div className="relative">
                       <DateInput
                         className="w-full rounded-lg px-4 py-2.5 border outline-none"
                         style={{
-                          borderColor: fieldError("date") ? "#a83836" : "#abb3b9",
-                          backgroundColor: "#ffffff",
+                          borderColor: fieldError("date") ? "var(--error)" : "var(--outline-variant)",
+                          backgroundColor: "var(--surface-container-lowest)",
                         }}
                         name="date"
                         value={formik.values.date}
@@ -199,19 +199,19 @@ export default function EventEditForm({ event }: EventEditFormProps) {
                       />
                     </div>
                     {fieldError("date") && (
-                      <p className="text-xs mt-1" style={{ color: "#a83836" }}>{fieldError("date")}</p>
+                      <p className="text-xs mt-1" style={{ color: "var(--error)" }}>{fieldError("date")}</p>
                     )}
                   </div>
                   <div>
-                    <label className="block text-sm font-semibold mb-1.5" style={{ color: "#596065" }}>
-                      Time <span style={{ color: "#a83836" }}>*</span>
+                    <label className="block text-sm font-semibold mb-1.5" style={{ color: "var(--on-surface-variant)" }}>
+                      Time <span style={{ color: "var(--error)" }}>*</span>
                     </label>
                     <div className="relative">
                       <input
                         className="w-full rounded-lg pl-10 pr-4 py-2.5 border outline-none"
                         style={{
-                          borderColor: fieldError("time") ? "#a83836" : "#abb3b9",
-                          backgroundColor: "#ffffff",
+                          borderColor: fieldError("time") ? "var(--error)" : "var(--outline-variant)",
+                          backgroundColor: "var(--surface-container-lowest)",
                         }}
                         name="time"
                         type="time"
@@ -221,28 +221,28 @@ export default function EventEditForm({ event }: EventEditFormProps) {
                       />
                       <span
                         className="material-symbols-outlined absolute left-3 top-2.5"
-                        style={{ fontSize: "20px", color: "#abb3b9" }}
+                        style={{ fontSize: "20px", color: "var(--outline)" }}
                       >
                         schedule
                       </span>
                     </div>
                     {fieldError("time") && (
-                      <p className="text-xs mt-1" style={{ color: "#a83836" }}>{fieldError("time")}</p>
+                      <p className="text-xs mt-1" style={{ color: "var(--error)" }}>{fieldError("time")}</p>
                     )}
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold mb-1.5" style={{ color: "#596065" }}>
-                    Location/Place <span style={{ color: "#a83836" }}>*</span>
+                  <label className="block text-sm font-semibold mb-1.5" style={{ color: "var(--on-surface-variant)" }}>
+                    Location/Place <span style={{ color: "var(--error)" }}>*</span>
                   {" "}<LangBadge lang={tamilMode ? "tamil" : "english"} /></label>
                   <div className="relative">
                     <TamilInput
                       tamilMode={tamilMode}
                       className="w-full rounded-lg pl-10 pr-4 py-2.5 border outline-none"
                       style={{
-                        borderColor: fieldError("place") ? "#a83836" : "#abb3b9",
-                        backgroundColor: "#ffffff",
+                        borderColor: fieldError("place") ? "var(--error)" : "var(--outline-variant)",
+                        backgroundColor: "var(--surface-container-lowest)",
                       }}
                       name="place"
                       type="text"
@@ -252,27 +252,27 @@ export default function EventEditForm({ event }: EventEditFormProps) {
                     />
                     <span
                       className="material-symbols-outlined absolute left-3 top-2.5"
-                      style={{ fontSize: "20px", color: "#abb3b9" }}
+                      style={{ fontSize: "20px", color: "var(--outline)" }}
                     >
                       location_on
                     </span>
                   </div>
                   {fieldError("place") && (
-                    <p className="text-xs mt-1" style={{ color: "#a83836" }}>{fieldError("place")}</p>
+                    <p className="text-xs mt-1" style={{ color: "var(--error)" }}>{fieldError("place")}</p>
                   )}
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-semibold mb-1.5" style={{ color: "#596065" }}>
-                      Conductor Name <span style={{ color: "#a83836" }}>*</span>
+                    <label className="block text-sm font-semibold mb-1.5" style={{ color: "var(--on-surface-variant)" }}>
+                      Conductor Name <span style={{ color: "var(--error)" }}>*</span>
                     {" "}<LangBadge lang={tamilMode ? "tamil" : "english"} /></label>
                     <TamilInput
                       tamilMode={tamilMode}
                       className="w-full rounded-lg px-4 py-2.5 border outline-none"
                       style={{
-                        borderColor: fieldError("conductorName") ? "#a83836" : "#abb3b9",
-                        backgroundColor: "#ffffff",
+                        borderColor: fieldError("conductorName") ? "var(--error)" : "var(--outline-variant)",
+                        backgroundColor: "var(--surface-container-lowest)",
                       }}
                       name="conductorName"
                       type="text"
@@ -281,18 +281,18 @@ export default function EventEditForm({ event }: EventEditFormProps) {
                       onBlur={formik.handleBlur}
                     />
                     {fieldError("conductorName") && (
-                      <p className="text-xs mt-1" style={{ color: "#a83836" }}>{fieldError("conductorName")}</p>
+                      <p className="text-xs mt-1" style={{ color: "var(--error)" }}>{fieldError("conductorName")}</p>
                     )}
                   </div>
                   <div>
-                    <label className="block text-sm font-semibold mb-1.5" style={{ color: "#596065" }}>
-                      Event Type <span style={{ color: "#a83836" }}>*</span>
+                    <label className="block text-sm font-semibold mb-1.5" style={{ color: "var(--on-surface-variant)" }}>
+                      Event Type <span style={{ color: "var(--error)" }}>*</span>
                     </label>
                     <select
                       className="w-full rounded-lg px-4 py-2.5 border outline-none"
                       style={{
-                        borderColor: fieldError("type") ? "#a83836" : "#abb3b9",
-                        backgroundColor: "#ffffff",
+                        borderColor: fieldError("type") ? "var(--error)" : "var(--outline-variant)",
+                        backgroundColor: "var(--surface-container-lowest)",
                       }}
                       name="type"
                       value={formik.values.type}
@@ -307,19 +307,19 @@ export default function EventEditForm({ event }: EventEditFormProps) {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold mb-1.5" style={{ color: "#596065" }}>
+                  <label className="block text-sm font-semibold mb-1.5" style={{ color: "var(--on-surface-variant)" }}>
                     Tags
                   {" "}<LangBadge lang={tamilMode ? "tamil" : "english"} /></label>
                   <TamilInput
                     tamilMode={tamilMode}
                     className="w-full rounded-lg px-4 py-2.5 border outline-none"
-                    style={{ borderColor: "#abb3b9", backgroundColor: "#ffffff" }}
+                    style={{ borderColor: "var(--outline-variant)", backgroundColor: "var(--surface-container-lowest)" }}
                     name="tags"
                     type="text"
                     value={formik.values.tags}
                     onChange={formik.handleChange}
                   />
-                  <p className="mt-1.5 text-xs italic" style={{ color: "#747c81" }}>
+                  <p className="mt-1.5 text-xs italic" style={{ color: "var(--outline)" }}>
                     Separate tags with commas
                   </p>
                 </div>
@@ -328,15 +328,15 @@ export default function EventEditForm({ event }: EventEditFormProps) {
               {/* Right Column: Description & Image */}
               <div className="space-y-6">
                 <div>
-                  <label className="block text-sm font-semibold mb-1.5" style={{ color: "#596065" }}>
-                    Description <span style={{ color: "#a83836" }}>*</span>
+                  <label className="block text-sm font-semibold mb-1.5" style={{ color: "var(--on-surface-variant)" }}>
+                    Description <span style={{ color: "var(--error)" }}>*</span>
                   {" "}<LangBadge lang={tamilMode ? "tamil" : "english"} /></label>
                   <TamilTextarea
                     tamilMode={tamilMode}
                     className="w-full rounded-lg px-4 py-2.5 border outline-none"
                     style={{
-                      borderColor: fieldError("description") ? "#a83836" : "#abb3b9",
-                      backgroundColor: "#ffffff",
+                      borderColor: fieldError("description") ? "var(--error)" : "var(--outline-variant)",
+                      backgroundColor: "var(--surface-container-lowest)",
                     }}
                     name="description"
                     rows={4}
@@ -345,26 +345,26 @@ export default function EventEditForm({ event }: EventEditFormProps) {
                     onBlur={formik.handleBlur}
                   />
                   {fieldError("description") && (
-                    <p className="text-xs mt-1" style={{ color: "#a83836" }}>{fieldError("description")}</p>
+                    <p className="text-xs mt-1" style={{ color: "var(--error)" }}>{fieldError("description")}</p>
                   )}
                 </div>
 
                 {event.image && (
                   <div>
-                    <label className="block text-sm font-semibold mb-1.5" style={{ color: "#596065" }}>
+                    <label className="block text-sm font-semibold mb-1.5" style={{ color: "var(--on-surface-variant)" }}>
                       Cover Image
                     </label>
                     <div
                       className="rounded-xl p-4 border"
-                      style={{ backgroundColor: "#e9eef3", borderColor: "#abb3b9" }}
+                      style={{ backgroundColor: "var(--surface-container)", borderColor: "var(--outline-variant)" }}
                     >
                       <div className="flex items-center gap-4">
-                        <div className="w-32 h-24 rounded-lg overflow-hidden flex-shrink-0 shadow-sm border border-white bg-teal-100">
-                          <div className="w-full h-full flex items-center justify-center text-teal-700 text-xs font-bold">
+                        <div className="w-32 h-24 rounded-lg overflow-hidden flex-shrink-0 shadow-sm border border-white bg-primary-container">
+                          <div className="w-full h-full flex items-center justify-center text-primary text-xs font-bold">
                             Current image
                           </div>
                         </div>
-                        <p className="text-xs text-slate-500">Image cannot be replaced after upload.</p>
+                        <p className="text-xs text-on-surface-variant">Image cannot be replaced after upload.</p>
                       </div>
                     </div>
                   </div>
@@ -374,13 +374,13 @@ export default function EventEditForm({ event }: EventEditFormProps) {
               {/* Full Width Actions */}
               <div
                 className="md:col-span-2 pt-6 flex items-center justify-between border-t"
-                style={{ borderColor: "#dce3e9" }}
+                style={{ borderColor: "var(--outline-variant)" }}
               >
                 <button
                   className="px-6 py-2.5 font-bold border-2 rounded-lg transition-colors"
                   style={{
-                    color: "#0d5c63",
-                    borderColor: "rgba(13,92,99,0.1)",
+                    color: "var(--primary)",
+                    borderColor: "color-mix(in srgb, var(--primary) 10%, transparent)",
                   }}
                   type="button"
                   onClick={() => router.push("/events")}
@@ -389,7 +389,7 @@ export default function EventEditForm({ event }: EventEditFormProps) {
                 </button>
                 <button
                   className="px-8 py-2.5 font-extrabold rounded-lg shadow-lg flex items-center gap-2 transition-all transform active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
-                  style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}
+                  style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}
                   type="submit"
                   disabled={formik.isSubmitting}
                 >
@@ -414,7 +414,7 @@ export default function EventEditForm({ event }: EventEditFormProps) {
         <div className="flex justify-start px-2">
           <button
             className="flex items-center gap-2 font-semibold hover:underline group"
-            style={{ color: "#a83836" }}
+            style={{ color: "var(--error)" }}
             onClick={() => setShowDeleteModal(true)}
           >
             <span className="material-symbols-outlined">delete</span>
@@ -425,26 +425,26 @@ export default function EventEditForm({ event }: EventEditFormProps) {
 
       {/* Delete Confirmation Modal */}
       {showDeleteModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim backdrop-blur-sm">
+          <div className="bg-surface-container-lowest rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
             <div className="p-6">
               <div
                 className="w-12 h-12 rounded-full flex items-center justify-center mb-4"
-                style={{ backgroundColor: "#fa746f" }}
+                style={{ backgroundColor: "var(--error)" }}
               >
                 <span
                   className="material-symbols-outlined"
-                  style={{ fontSize: "28px", color: "#6e0a12" }}
+                  style={{ fontSize: "28px", color: "var(--on-error-container)" }}
                 >
                   warning
                 </span>
               </div>
-              <h3 className="text-xl font-extrabold mb-2" style={{ color: "#2c3338" }}>
+              <h3 className="text-xl font-extrabold mb-2" style={{ color: "var(--on-surface)" }}>
                 Delete Event?
               </h3>
-              <p style={{ color: "#596065" }} className="leading-relaxed">
+              <p style={{ color: "var(--on-surface-variant)" }} className="leading-relaxed">
                 Are you sure you want to delete{" "}
-                <span className="font-bold" style={{ color: "#2c3338" }}>
+                <span className="font-bold" style={{ color: "var(--on-surface)" }}>
                   {event.title}
                 </span>
                 ? This action is permanent and cannot be undone. All associated data
@@ -453,11 +453,11 @@ export default function EventEditForm({ event }: EventEditFormProps) {
             </div>
             <div
               className="px-6 py-4 flex flex-col sm:flex-row-reverse gap-3"
-              style={{ backgroundColor: "#f0f4f8" }}
+              style={{ backgroundColor: "var(--surface-container-low)" }}
             >
               <button
-                className="w-full sm:w-auto px-6 py-2.5 font-bold rounded-lg shadow-md transition-colors text-white disabled:opacity-60"
-                style={{ backgroundColor: "#a83836" }}
+                className="w-full sm:w-auto px-6 py-2.5 font-bold rounded-lg shadow-md transition-colors text-on-primary disabled:opacity-60"
+                style={{ backgroundColor: "var(--error)" }}
                 disabled={deleteLoading}
                 onClick={handleDelete}
               >
@@ -465,7 +465,7 @@ export default function EventEditForm({ event }: EventEditFormProps) {
               </button>
               <button
                 className="w-full sm:w-auto px-6 py-2.5 font-bold border rounded-lg transition-colors"
-                style={{ color: "#596065", borderColor: "#abb3b9" }}
+                style={{ color: "var(--on-surface-variant)", borderColor: "var(--outline-variant)" }}
                 onClick={() => setShowDeleteModal(false)}
               >
                 Cancel

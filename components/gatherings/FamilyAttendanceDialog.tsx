@@ -50,19 +50,19 @@ export default function FamilyAttendanceDialog({
       description={row?.meeting_date ? `Met on ${formatDate(row.meeting_date)}` : undefined}
       onClose={onClose}
     >
-      {isLoading && <p className="text-sm text-slate-500">Loading…</p>}
+      {isLoading && <p className="text-sm text-on-surface-variant">Loading…</p>}
       {data && !data.success && (
-        <p role="alert" className="text-sm" style={{ color: "#991b1b" }}>
+        <p role="alert" className="text-sm" style={{ color: "var(--on-error-container)" }}>
           {data.message}
         </p>
       )}
       {row && (
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="font-bold" style={{ color: "#0D5C63" }}>
+            <span className="font-bold" style={{ color: "var(--primary)" }}>
               Families {shownPresent} / {shownTotal}
             </span>
-            <span className="text-slate-600">
+            <span className="text-on-surface-variant">
               · Members {row.present ?? 0} / {row.eligible ?? "—"}
             </span>
             {row.verification !== "verified" && (
@@ -78,16 +78,16 @@ export default function FamilyAttendanceDialog({
               <li
                 key={family._id}
                 className="rounded-lg border px-3 py-2.5"
-                style={{ borderColor: "#e2e8f0" }}
+                style={{ borderColor: "var(--outline-variant)" }}
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-mono font-semibold">{family.family_code}</span>
                   <StatusPill label={came.length ? "Present" : "Absent"} tone={came.length ? "success" : "neutral"} />
                 </div>
                 {came.length > 0 && (
-                  <p className="mt-1 text-sm text-slate-700">
+                  <p className="mt-1 text-sm text-on-surface">
                     {came.map(nameOf).join(", ")}
-                    <span className="text-slate-500">
+                    <span className="text-on-surface-variant">
                       {" "}
                       ({came.length} of {family.members.length})
                     </span>
@@ -98,7 +98,7 @@ export default function FamilyAttendanceDialog({
           </ul>
 
           {former.length > 0 && (
-            <p className="text-xs text-slate-600">
+            <p className="text-xs text-on-surface-variant">
               Also present then, no longer in this Anbiyam: {former.map(nameOf).join(", ")}
             </p>
           )}
@@ -107,7 +107,7 @@ export default function FamilyAttendanceDialog({
             <Link
               href={`/gatherings/${anbiyamId}/${period}`}
               className="inline-block text-sm font-semibold underline"
-              style={{ color: "#0D5C63" }}
+              style={{ color: "var(--primary)" }}
             >
               Open the attendance sheet
             </Link>

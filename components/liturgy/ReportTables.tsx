@@ -17,11 +17,11 @@ function Table<T extends Tally>({
   total: Tally;
 }) {
   return (
-    <section className="bg-white rounded-xl border overflow-x-auto" style={{ borderColor: "#e2e8f0" }}>
-      <h3 className="px-4 pt-4 font-bold" style={{ color: "#0D5C63" }}><Bi ta={title.ta} en={title.en} /></h3>
+    <section className="bg-surface-container-lowest rounded-xl border overflow-x-auto" style={{ borderColor: "var(--outline-variant)" }}>
+      <h3 className="px-4 pt-4 font-bold" style={{ color: "var(--primary)" }}><Bi ta={title.ta} en={title.en} /></h3>
       <table className="w-full text-sm mt-2">
         <thead>
-          <tr className="text-left text-xs text-slate-500">
+          <tr className="text-left text-xs text-on-surface-variant">
             <th className="px-4 py-2"><Bi ta={firstCol.ta} en={firstCol.en} /></th>
             <th className="px-4 py-2 text-right"><Bi ta="பதிவுகள்" en="Bookings" /></th>
             <th className="px-4 py-2 text-right"><Bi ta="பெயர்கள்" en="Names" /></th>
@@ -30,9 +30,9 @@ function Table<T extends Tally>({
         </thead>
         <tbody>
           {rows.length === 0 ? (
-            <tr><td colSpan={4} className="px-4 py-3 text-slate-500">—</td></tr>
+            <tr><td colSpan={4} className="px-4 py-3 text-on-surface-variant">—</td></tr>
           ) : rows.map((r, i) => (
-            <tr key={i} className="border-t" style={{ borderColor: "#f1f5f9" }}>
+            <tr key={i} className="border-t" style={{ borderColor: "var(--outline-variant)" }}>
               <td className="px-4 py-2">{label(r)}</td>
               <td className="px-4 py-2 text-right">{r.bookings}</td>
               <td className="px-4 py-2 text-right">{r.names}</td>
@@ -41,7 +41,7 @@ function Table<T extends Tally>({
           ))}
         </tbody>
         <tfoot>
-          <tr className="border-t font-bold" style={{ borderColor: "#cbd5e1" }}>
+          <tr className="border-t font-bold" style={{ borderColor: "var(--outline-variant)" }}>
             <td className="px-4 py-2"><Bi ta="மொத்தம்" en="Total" /></td>
             <td className="px-4 py-2 text-right">{total.bookings}</td>
             <td className="px-4 py-2 text-right">{total.names}</td>

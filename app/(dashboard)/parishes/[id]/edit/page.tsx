@@ -21,9 +21,9 @@ export default function EditParishPage({ params }: { params: Promise<{ id: strin
       ]}
     >
       {isLoading ? (
-        <p className="text-sm text-slate-500">Loading…</p>
+        <p className="text-sm text-on-surface-variant">Loading…</p>
       ) : !parish ? (
-        <p className="text-sm text-slate-500">Parish not found.</p>
+        <p className="text-sm text-on-surface-variant">Parish not found.</p>
       ) : (
         <ParishForm
           initial={parish}

@@ -129,7 +129,7 @@ function FamiliesList() {
       {viewingArchive && (
         <div
           className="mb-4 px-4 py-3 rounded-lg text-sm font-medium"
-          style={{ backgroundColor: "#ffddb8", color: "#744800" }}
+          style={{ backgroundColor: "var(--warning-container)", color: "var(--on-warning-container)" }}
         >
           {status === "all"
             ? "Showing the census and its history together. A family listed here as anything but active no longer holds its code — the slot may belong to another household now."
@@ -190,7 +190,7 @@ function FamiliesList() {
       />
 
       {isLoading ? (
-        <p className="text-sm text-slate-500">Loading families…</p>
+        <p className="text-sm text-on-surface-variant">Loading families…</p>
       ) : (
         <>
           <ResourceTable
@@ -227,7 +227,7 @@ export default function FamiliesPage() {
           <Link
             href="/families/new"
             className="font-bold py-2.5 px-5 rounded-lg inline-flex items-center gap-2 shadow-sm"
-            style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}
+            style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}
           >
             <span className="material-symbols-outlined text-[20px]">add</span>
             New family
@@ -235,7 +235,7 @@ export default function FamiliesPage() {
         </PermissionGate>
       }
     >
-      <Suspense fallback={<p className="text-sm text-slate-500">Loading…</p>}>
+      <Suspense fallback={<p className="text-sm text-on-surface-variant">Loading…</p>}>
         <FamiliesList />
       </Suspense>
     </PageShell>

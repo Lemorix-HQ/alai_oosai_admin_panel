@@ -47,14 +47,14 @@ function AnbiyamChip({
       className={`rounded-lg border px-3 py-2 flex items-center justify-between gap-2 ${
         highlighted ? "anbiyam-highlight" : ""
       }`}
-      style={{ borderColor: "#e2e8f0" }}
+      style={{ borderColor: "var(--outline-variant)" }}
     >
       <div className="min-w-0">
-        <p className="text-sm font-semibold truncate" style={{ color: "#0D5C63" }}>
+        <p className="text-sm font-semibold truncate" style={{ color: "var(--primary)" }}>
           <span className="font-mono">{a.code}</span>
           {a.name_ta ? ` · ${a.name_ta}` : a.name ? ` · ${a.name}` : ""}
         </p>
-        <p className="text-[11px] text-slate-500">
+        <p className="text-[11px] text-on-surface-variant">
           {(a.family_count ?? 0).toLocaleString()} {a.family_count === 1 ? "family" : "families"}
           {a.meeting_day ? ` · ${a.meeting_day}` : ""}
         </p>
@@ -63,12 +63,12 @@ function AnbiyamChip({
         <Link
           href={`/families?anbiyam_id=${a._id}`}
           className="text-[11px] font-bold"
-          style={{ color: "#0D5C63" }}
+          style={{ color: "var(--primary)" }}
         >
           Families
         </Link>
         {canEdit && (
-          <button onClick={onEdit} className="text-[11px] font-bold" style={{ color: "#596065" }}>
+          <button onClick={onEdit} className="text-[11px] font-bold" style={{ color: "var(--on-surface-variant)" }}>
             Edit
           </button>
         )}
@@ -152,7 +152,7 @@ function StructureContent() {
               <button
                 onClick={() => setPanel({ kind: "substation" })}
                 className="font-bold py-2.5 px-4 rounded-lg border text-sm"
-                style={{ borderColor: "#dce3e9", color: "#0D5C63" }}
+                style={{ borderColor: "var(--outline-variant)", color: "var(--primary)" }}
               >
                 Add substation
               </button>
@@ -161,7 +161,7 @@ function StructureContent() {
               <button
                 onClick={() => setPanel({ kind: "mandalam" })}
                 className="font-bold py-2.5 px-4 rounded-lg border text-sm"
-                style={{ borderColor: "#dce3e9", color: "#0D5C63" }}
+                style={{ borderColor: "var(--outline-variant)", color: "var(--primary)" }}
               >
                 Add Mandalam
               </button>
@@ -170,7 +170,7 @@ function StructureContent() {
               <button
                 onClick={() => setPanel({ kind: "anbiyam" })}
                 className="font-bold py-2.5 px-5 rounded-lg text-sm shadow-sm"
-                style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}
+                style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}
               >
                 Add Anbiyam
               </button>
@@ -180,7 +180,7 @@ function StructureContent() {
       }
     >
       {error && (
-        <div className="mb-4 px-4 py-3 rounded-lg text-sm font-medium" style={{ backgroundColor: "#fee2e2", color: "#991b1b" }}>
+        <div className="mb-4 px-4 py-3 rounded-lg text-sm font-medium" style={{ backgroundColor: "var(--error-container)", color: "var(--on-error-container)" }}>
           {error}
         </div>
       )}
@@ -197,9 +197,9 @@ function StructureContent() {
       </div>
 
       {isLoading ? (
-        <p className="text-sm text-slate-500">Loading structure…</p>
+        <p className="text-sm text-on-surface-variant">Loading structure…</p>
       ) : !tree || (tree.mandalams.length === 0 && tree.unassigned_anbiyams.length === 0) ? (
-        <div className="bg-white rounded-xl border" style={{ borderColor: "#e2e8f0" }}>
+        <div className="bg-surface-container-lowest rounded-xl border" style={{ borderColor: "var(--outline-variant)" }}>
           <EmptyState
             icon="account_tree"
             title="No structure yet"
@@ -209,13 +209,13 @@ function StructureContent() {
       ) : (
         <div className="space-y-4">
           {tree.mandalams.map((m) => (
-            <div key={m._id} className="bg-white rounded-xl border p-4" style={{ borderColor: "#e2e8f0" }}>
+            <div key={m._id} className="bg-surface-container-lowest rounded-xl border p-4" style={{ borderColor: "var(--outline-variant)" }}>
               <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <div className="min-w-0">
-                  <h2 className="font-bold" style={{ color: "#0D5C63" }}>
+                  <h2 className="font-bold" style={{ color: "var(--primary)" }}>
                     <span className="font-mono text-sm">{m.code}</span> {m.name}
                   </h2>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-on-surface-variant">
                     {m.anbiyams.length} {m.anbiyams.length === 1 ? "Anbiyam" : "Anbiyams"} ·{" "}
                     {m.anbiyams.reduce((a, x) => a + (x.family_count ?? 0), 0).toLocaleString()} families
                     {m.patron_saint ? ` · ${m.patron_saint}` : ""}
@@ -228,13 +228,13 @@ function StructureContent() {
                       <button
                         onClick={() => setPanel({ kind: "mandalam", initial: m })}
                         className="text-xs font-bold"
-                        style={{ color: "#0D5C63" }}
+                        style={{ color: "var(--primary)" }}
                       >
                         Edit
                       </button>
                       {m.anbiyams.length === 0 && m.status === "active" && (
                         <ConfirmDialog
-                          trigger={<button className="text-xs font-bold" style={{ color: "#dc2626" }}>Deactivate</button>}
+                          trigger={<button className="text-xs font-bold" style={{ color: "var(--error)" }}>Deactivate</button>}
                           title={`Deactivate ${m.name}?`}
                           message="It is marked inactive, not deleted, so families whose records reference it still read correctly."
                           confirmLabel="Deactivate"
@@ -249,7 +249,7 @@ function StructureContent() {
                 </div>
               </div>
               {m.anbiyams.length === 0 ? (
-                <p className="text-xs text-slate-400">No Anbiyams in this Mandalam yet.</p>
+                <p className="text-xs text-outline">No Anbiyams in this Mandalam yet.</p>
               ) : (
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
                   {m.anbiyams.map((a) => (
@@ -267,11 +267,11 @@ function StructureContent() {
           ))}
 
           {tree.unassigned_anbiyams.length > 0 && (
-            <div className="bg-white rounded-xl border p-4" style={{ borderColor: "#e2e8f0" }}>
-              <h2 className="font-bold mb-1" style={{ color: "#0D5C63" }}>
+            <div className="bg-surface-container-lowest rounded-xl border p-4" style={{ borderColor: "var(--outline-variant)" }}>
+              <h2 className="font-bold mb-1" style={{ color: "var(--primary)" }}>
                 Anbiyams with no Mandalam
               </h2>
-              <p className="text-xs text-slate-500 mb-3">
+              <p className="text-xs text-on-surface-variant mb-3">
                 Legitimate in a parish that does not use zones. In one that does, these are
                 probably waiting to be assigned.
               </p>
@@ -290,8 +290,8 @@ function StructureContent() {
           )}
 
           {substations.length > 0 && (
-            <div className="bg-white rounded-xl border p-4" style={{ borderColor: "#e2e8f0" }}>
-              <h2 className="font-bold mb-3" style={{ color: "#0D5C63" }}>
+            <div className="bg-surface-container-lowest rounded-xl border p-4" style={{ borderColor: "var(--outline-variant)" }}>
+              <h2 className="font-bold mb-3" style={{ color: "var(--primary)" }}>
                 Substations
               </h2>
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
@@ -299,19 +299,19 @@ function StructureContent() {
                   <div
                     key={s._id}
                     className="rounded-lg border px-3 py-2 flex items-center justify-between gap-2"
-                    style={{ borderColor: "#e2e8f0" }}
+                    style={{ borderColor: "var(--outline-variant)" }}
                   >
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold truncate" style={{ color: "#0D5C63" }}>
+                      <p className="text-sm font-semibold truncate" style={{ color: "var(--primary)" }}>
                         <span className="font-mono">{s.code}</span> {s.name}
                       </p>
-                      {s.patron_saint && <p className="text-[11px] text-slate-500">{s.patron_saint}</p>}
+                      {s.patron_saint && <p className="text-[11px] text-on-surface-variant">{s.patron_saint}</p>}
                     </div>
                     <PermissionGate permission={P.structure.substation}>
                       <button
                         onClick={() => setPanel({ kind: "substation", initial: s })}
                         className="text-[11px] font-bold shrink-0"
-                        style={{ color: "#596065" }}
+                        style={{ color: "var(--on-surface-variant)" }}
                       >
                         Edit
                       </button>
@@ -360,8 +360,8 @@ function StructureContent() {
       {/* Deactivating an empty Anbiyam is offered from its own row only when it
           has no families; the API refuses otherwise and says how many. */}
       {canEditAnbiyam && anbiyams.some((a) => a.status === "active" && (a.family_count ?? 0) === 0) && (
-        <div className="mt-6 bg-white rounded-xl border p-4" style={{ borderColor: "#e2e8f0" }}>
-          <h2 className="font-bold mb-2 text-sm" style={{ color: "#0D5C63" }}>
+        <div className="mt-6 bg-surface-container-lowest rounded-xl border p-4" style={{ borderColor: "var(--outline-variant)" }}>
+          <h2 className="font-bold mb-2 text-sm" style={{ color: "var(--primary)" }}>
             Empty Anbiyams
           </h2>
           <div className="flex flex-wrap gap-2">
@@ -373,7 +373,7 @@ function StructureContent() {
                   trigger={
                     <button
                       className="px-3 py-1.5 rounded-lg border text-xs font-bold"
-                      style={{ borderColor: "#e2e8f0", color: "#dc2626" }}
+                      style={{ borderColor: "var(--outline-variant)", color: "var(--error)" }}
                     >
                       Deactivate {a.code}
                     </button>
@@ -396,7 +396,7 @@ function StructureContent() {
 
 export default function StructurePage() {
   return (
-    <Suspense fallback={<p className="p-4 sm:p-6 text-sm text-slate-500">Loading structure…</p>}>
+    <Suspense fallback={<p className="p-4 sm:p-6 text-sm text-on-surface-variant">Loading structure…</p>}>
       <StructureContent />
     </Suspense>
   );

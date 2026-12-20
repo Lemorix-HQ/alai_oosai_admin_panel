@@ -35,7 +35,7 @@ export default function ParishesPage() {
           <Avatar name={p.name} photo={p.logo} size={28} />
           <span>
             {p.name}
-            {p.name_ta && <span className="block text-xs text-slate-500">{p.name_ta}</span>}
+            {p.name_ta && <span className="block text-xs text-on-surface-variant">{p.name_ta}</span>}
           </span>
         </span>
       ),
@@ -58,17 +58,17 @@ export default function ParishesPage() {
       className: "text-right",
       render: (p) => (
         <span className="flex justify-end gap-2 whitespace-nowrap">
-          <Link href={`/global-dashboard/${p._id}`} className="text-xs font-bold" style={{ color: "#0D5C63" }}>
+          <Link href={`/global-dashboard/${p._id}`} className="text-xs font-bold" style={{ color: "var(--primary)" }}>
             Open
           </Link>
-          <Link href={`/parishes/${p._id}/edit`} className="text-xs font-bold" style={{ color: "#0D5C63" }}>
+          <Link href={`/parishes/${p._id}/edit`} className="text-xs font-bold" style={{ color: "var(--primary)" }}>
             Edit
           </Link>
-          <Link href={`/parishes/${p._id}/staff`} className="text-xs font-bold" style={{ color: "#0D5C63" }}>
+          <Link href={`/parishes/${p._id}/staff`} className="text-xs font-bold" style={{ color: "var(--primary)" }}>
             Staff
           </Link>
           <ConfirmDialog
-            trigger={<button className="text-xs font-bold" style={{ color: "#dc2626" }}>Delete</button>}
+            trigger={<button className="text-xs font-bold" style={{ color: "var(--error)" }}>Delete</button>}
             title={`Delete ${p.name}?`}
             message="A parish can only be deleted while nothing references it. If it holds families, staff or announcements, the API will refuse and tell you what is in the way."
             confirmLabel="Delete parish"
@@ -90,7 +90,7 @@ export default function ParishesPage() {
       action={{ href: "/parishes/new", label: "New parish" }}
     >
       {error && (
-        <div className="mb-4 px-4 py-3 rounded-lg text-sm font-medium" style={{ backgroundColor: "#fee2e2", color: "#991b1b" }}>
+        <div className="mb-4 px-4 py-3 rounded-lg text-sm font-medium" style={{ backgroundColor: "var(--error-container)", color: "var(--on-error-container)" }}>
           {error}
         </div>
       )}
@@ -103,7 +103,7 @@ export default function ParishesPage() {
       </div>
 
       {isLoading ? (
-        <p className="text-sm text-slate-500">Loading parishes…</p>
+        <p className="text-sm text-on-surface-variant">Loading parishes…</p>
       ) : (
         <ResourceTable
           rows={parishes}

@@ -25,20 +25,20 @@ export default function WordingTab() {
   const [open, setOpen] = useState<WordingLine["group"] | null>("sunday");
   return (
     <div className="space-y-3">
-      <p className="text-sm text-slate-500">
+      <p className="text-sm text-on-surface-variant">
         {"{n}, {name}, {church}"} போன்ற இடக்குறிகளை மாற்றாமல் வைக்கவும் — ஆவணங்கள் அவற்றை நிரப்பும். / Keep placeholders such as {"{n}"}, {"{name}"}, {"{church}"} — the documents fill them in.
       </p>
       {GROUPS.map((g) => {
         const rows = lines.filter((l) => l.group === g.key);
         const changed = rows.filter((l) => l.value_ta).length;
         return (
-          <section key={g.key} className="bg-white rounded-xl border" style={{ borderColor: "#e2e8f0" }}>
+          <section key={g.key} className="bg-surface-container-lowest rounded-xl border" style={{ borderColor: "var(--outline-variant)" }}>
             <button type="button" onClick={() => setOpen(open === g.key ? null : g.key)} className="w-full flex justify-between items-center px-4 py-3 text-left">
-              <span className="font-bold" style={{ color: "#0D5C63" }}><Bi ta={g.ta} en={g.en} /></span>
-              <span className="text-xs text-slate-500">{rows.length} · {changed ? `${changed} மாற்றப்பட்டது / changed` : "இயல்புநிலை / defaults"} {open === g.key ? "▴" : "▾"}</span>
+              <span className="font-bold" style={{ color: "var(--primary)" }}><Bi ta={g.ta} en={g.en} /></span>
+              <span className="text-xs text-on-surface-variant">{rows.length} · {changed ? `${changed} மாற்றப்பட்டது / changed` : "இயல்புநிலை / defaults"} {open === g.key ? "▴" : "▾"}</span>
             </button>
             {open === g.key && (
-              <ul className="divide-y border-t" style={{ borderColor: "#f1f5f9" }}>
+              <ul className="divide-y border-t" style={{ borderColor: "var(--outline-variant)" }}>
                 {rows.map((l) => <Line key={`${l.key}:${l.value_ta ?? ""}`} line={l} />)}
               </ul>
             )}
@@ -63,26 +63,26 @@ function Line({ line }: { line: WordingLine }) {
 
   return (
     <li className="px-4 py-3 space-y-1">
-      <p className="text-xs text-slate-500">{line.label_en}{line.value_ta ? "" : " · இயல்புநிலை / default"}</p>
+      <p className="text-xs text-on-surface-variant">{line.label_en}{line.value_ta ? "" : " · இயல்புநிலை / default"}</p>
       <div className="flex flex-wrap gap-2 items-start">
         <textarea
           className="flex-1 min-w-[16rem] border rounded-md px-2 py-1 text-sm"
-          style={{ borderColor: "#cbd5e1" }}
+          style={{ borderColor: "var(--outline-variant)" }}
           rows={text.length > 70 ? 3 : 1}
           value={text}
           onChange={(e) => setText(e.target.value)}
           aria-label={line.label_en}
         />
-        <button type="button" disabled={!dirty || save.isPending} onClick={() => submit(text.trim() === line.default_ta ? null : text.trim())} className="px-3 py-1.5 rounded-md text-xs font-bold disabled:opacity-40" style={{ backgroundColor: "#0D5C63", color: "#fff" }}>
+        <button type="button" disabled={!dirty || save.isPending} onClick={() => submit(text.trim() === line.default_ta ? null : text.trim())} className="px-3 py-1.5 rounded-md text-xs font-bold disabled:opacity-40" style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}>
           <Bi ta="சேமி" en="Save" />
         </button>
         {line.value_ta && (
-          <button type="button" disabled={save.isPending} onClick={() => submit(null)} className="px-3 py-1.5 rounded-md text-xs font-bold border" style={{ borderColor: "#cbd5e1" }}>
+          <button type="button" disabled={save.isPending} onClick={() => submit(null)} className="px-3 py-1.5 rounded-md text-xs font-bold border" style={{ borderColor: "var(--outline-variant)" }}>
             <Bi ta="இயல்புநிலை" en="Reset" />
           </button>
         )}
       </div>
-      {line.value_ta && <p className="text-[11px] text-slate-400">இயல்புநிலை / Default: {line.default_ta}</p>}
+      {line.value_ta && <p className="text-[11px] text-outline">இயல்புநிலை / Default: {line.default_ta}</p>}
       <FormError message={error} />
     </li>
   );

@@ -47,13 +47,13 @@ const weekdayOf = (iso: string) => {
 
 /** One colour per ceremony, so the list can be read at a glance. */
 const TONE: Record<CeremonyKey, { bg: string; fg: string }> = {
-  vespers: { bg: "#ede9fe", fg: "#5b21b6" },
-  kodi_etram: { bg: "#fee2e2", fg: "#991b1b" },
-  aaraathanai: { bg: "#fef3c7", fg: "#92400e" },
-  nava_naal_thirupali: { bg: "#ccfbf1", fg: "#115e59" },
-  thiruvila: { bg: "#dcfce7", fg: "#166534" },
-  kodi_irakkam: { bg: "#e0f2fe", fg: "#075985" },
-  other: { bg: "#e2e8f0", fg: "#475569" },
+  vespers: { bg: "var(--purple-container)", fg: "var(--on-purple-container)" },
+  kodi_etram: { bg: "var(--error-container)", fg: "var(--on-error-container)" },
+  aaraathanai: { bg: "var(--warning-container)", fg: "var(--on-warning-container)" },
+  nava_naal_thirupali: { bg: "var(--cyan-container)", fg: "var(--on-cyan-container)" },
+  thiruvila: { bg: "var(--success-container)", fg: "var(--on-success-container)" },
+  kodi_irakkam: { bg: "var(--secondary-container)", fg: "var(--on-secondary-container)" },
+  other: { bg: "var(--surface-container-high)", fg: "var(--on-surface-variant)" },
 };
 
 const RECORD: Record<DayRecordStatus, { ta: string; en: string }> = {
@@ -73,21 +73,21 @@ function RecordControl({ festivalId, day }: { festivalId: string; day: FestivalD
     setMsg(res.success ? "பதிவானது / Recorded" : res.message);
   }
   return (
-    <div className="flex flex-wrap items-center gap-2 pt-2 border-t text-xs" style={{ borderColor: "#e2e8f0" }}>
-      <span className="font-semibold text-slate-600"><Bi ta="நடந்தது என்ன?" en="What happened" /></span>
+    <div className="flex flex-wrap items-center gap-2 pt-2 border-t text-xs" style={{ borderColor: "var(--outline-variant)" }}>
+      <span className="font-semibold text-on-surface-variant"><Bi ta="நடந்தது என்ன?" en="What happened" /></span>
       <Select value={status} onChange={(e) => setStatus(e.target.value as DayRecordStatus)} className="max-w-[9rem]">
         {(Object.keys(RECORD) as DayRecordStatus[]).map((k) => <option key={k} value={k}>{RECORD[k].ta} / {RECORD[k].en}</option>)}
       </Select>
       <TextInput value={note} onChange={(e) => setNote(e.target.value)} placeholder="குறிப்பு / Note" className="flex-1 min-w-[8rem]" />
-      <button type="button" disabled={record.isPending} onClick={save} className="px-3 py-1.5 rounded-lg border bg-white font-semibold" style={{ borderColor: "#dce3e9", color: "#0D5C63" }}>
+      <button type="button" disabled={record.isPending} onClick={save} className="px-3 py-1.5 rounded-lg border bg-surface-container-lowest font-semibold" style={{ borderColor: "var(--outline-variant)", color: "var(--primary)" }}>
         <Bi ta="பதிவு" en="Record" />
       </button>
-      {msg && <span className="text-slate-500">{msg}</span>}
+      {msg && <span className="text-on-surface-variant">{msg}</span>}
     </div>
   );
 }
 
-const quickBtn = "px-3 py-2 rounded-lg border bg-white text-xs font-semibold text-left";
+const quickBtn = "px-3 py-2 rounded-lg border bg-surface-container-lowest text-xs font-semibold text-left";
 
 /**
  * The days of a festival, grouped by date: a heading per day (with its weekday) and, under it, one
@@ -170,56 +170,56 @@ export default function DayRows({
     const novena = row.ceremony === "nava_naal_thirupali";
     const title = row.title_ta || row.title_en;
     return (
-      <li key={row.key} className="rounded-lg border bg-white overflow-hidden" style={{ borderColor: hasError(index) ? "#fca5a5" : "#e2e8f0", borderLeft: `4px solid ${tone.fg}` }}>
+      <li key={row.key} className="rounded-lg border bg-surface-container-lowest overflow-hidden" style={{ borderColor: hasError(index) ? "color-mix(in srgb, var(--error) 45%, transparent)" : "var(--outline-variant)", borderLeft: `4px solid ${tone.fg}` }}>
         <button type="button" onClick={() => toggle(row.key)} aria-expanded={isOpen} className="w-full flex items-center gap-2 px-3 py-2 text-left">
-          <span className="w-12 shrink-0 text-sm font-bold tabular-nums">{row.time || <span className="text-slate-300">--:--</span>}</span>
+          <span className="w-12 shrink-0 text-sm font-bold tabular-nums">{row.time || <span className="text-outline">--:--</span>}</span>
           <span className="min-w-0 flex-1">
             <span className="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold" style={{ backgroundColor: tone.bg, color: tone.fg }}>{label.ta}</span>
-            {title && <span className="block text-xs text-slate-600 truncate mt-0.5">{title}</span>}
-            {novena && !row.accepts_intentions && <span className="block text-[11px] text-slate-500">கருத்துகள் இல்லை / No intentions</span>}
+            {title && <span className="block text-xs text-on-surface-variant truncate mt-0.5">{title}</span>}
+            {novena && !row.accepts_intentions && <span className="block text-[11px] text-on-surface-variant">கருத்துகள் இல்லை / No intentions</span>}
           </span>
           {savedDay?.record && past && (
-            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded" style={{ backgroundColor: "#f1f5f9", color: "#475569" }}>{RECORD[savedDay.record.status].ta}</span>
+            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded" style={{ backgroundColor: "var(--surface-container)", color: "var(--on-surface-variant)" }}>{RECORD[savedDay.record.status].ta}</span>
           )}
-          {hasError(index) && <span className="material-symbols-outlined text-base" style={{ color: "#dc2626" }}>error</span>}
-          <span className="material-symbols-outlined text-base text-slate-400">{isOpen ? "expand_less" : "expand_more"}</span>
+          {hasError(index) && <span className="material-symbols-outlined text-base" style={{ color: "var(--error)" }}>error</span>}
+          <span className="material-symbols-outlined text-base text-outline">{isOpen ? "expand_less" : "expand_more"}</span>
         </button>
         {isOpen && (
-          <div className="px-3 pb-3 pt-1 space-y-2 border-t" style={{ borderColor: "#f1f5f9" }}>
+          <div className="px-3 pb-3 pt-1 space-y-2 border-t" style={{ borderColor: "var(--outline-variant)" }}>
             <div className="grid grid-cols-[minmax(9.5rem,1fr)_5.5rem] gap-2 items-start">
-              <label className="text-[11px] text-slate-500 space-y-1"><Bi ta="தேதி" en="Date" />
+              <label className="text-[11px] text-on-surface-variant space-y-1"><Bi ta="தேதி" en="Date" />
                 <DateInput value={row.date} onValueChange={(v) => set(row.key, { date: v })} disabled={readOnly} />
-                {errors[`day${index}.date`] && <span className="block text-xs" style={{ color: "#dc2626" }}>{errors[`day${index}.date`]}</span>}
+                {errors[`day${index}.date`] && <span className="block text-xs" style={{ color: "var(--error)" }}>{errors[`day${index}.date`]}</span>}
               </label>
-              <label className="text-[11px] text-slate-500 space-y-1"><Bi ta="நேரம்" en="Time" />
+              <label className="text-[11px] text-on-surface-variant space-y-1"><Bi ta="நேரம்" en="Time" />
                 <TextInput value={row.time} onChange={(e) => set(row.key, { time: e.target.value })} placeholder="18:30" maxLength={5} inputMode="numeric" disabled={readOnly} />
-                {errors[`day${index}.time`] && <span className="block text-xs" style={{ color: "#dc2626" }}>{errors[`day${index}.time`]}</span>}
+                {errors[`day${index}.time`] && <span className="block text-xs" style={{ color: "var(--error)" }}>{errors[`day${index}.time`]}</span>}
               </label>
             </div>
-            <label className="block text-[11px] text-slate-500 space-y-1"><Bi ta="நிகழ்வு" en="Ceremony" />
+            <label className="block text-[11px] text-on-surface-variant space-y-1"><Bi ta="நிகழ்வு" en="Ceremony" />
               <Select value={row.ceremony} onChange={(e) => set(row.key, { ceremony: e.target.value as CeremonyKey })} disabled={readOnly}>
                 {CEREMONY_KEYS.map((k) => <option key={k} value={k}>{CEREMONIES[k].ta} / {CEREMONIES[k].en}</option>)}
               </Select>
             </label>
             {novena && (
-              <div className="space-y-2 rounded-lg p-2" style={{ backgroundColor: "#f0fdfa" }}>
+              <div className="space-y-2 rounded-lg p-2" style={{ backgroundColor: "var(--primary-tint)" }}>
                 <TamilTextInput value={row.title_ta} onChange={(e) => set(row.key, { title_ta: e.target.value })} placeholder="திருப்பலியின் தலைப்பு (தமிழ்) / Mass title in Tamil" disabled={readOnly} />
-                {errors[`day${index}.title_ta`] && <p className="text-xs" style={{ color: "#dc2626" }}>{errors[`day${index}.title_ta`]}</p>}
+                {errors[`day${index}.title_ta`] && <p className="text-xs" style={{ color: "var(--error)" }}>{errors[`day${index}.title_ta`]}</p>}
                 <TextInput value={row.title_en} onChange={(e) => set(row.key, { title_en: e.target.value })} placeholder="Mass title in English" disabled={readOnly} />
                 <label className="flex items-center gap-2 text-xs">
                   <input type="checkbox" checked={row.accepts_intentions} onChange={(e) => set(row.key, { accepts_intentions: e.target.checked })} disabled={readOnly} />
-                  <span>கருத்துகள் ஏற்கப்படும் <span className="text-[11px] text-slate-500">/ Takes Mass intentions</span></span>
+                  <span>கருத்துகள் ஏற்கப்படும் <span className="text-[11px] text-on-surface-variant">/ Takes Mass intentions</span></span>
                 </label>
               </div>
             )}
             <TamilTextInput value={row.notes_ta} onChange={(e) => set(row.key, { notes_ta: e.target.value })} placeholder="குறிப்பு / Note" disabled={readOnly} />
             {festivalId && savedDay && past && <RecordControl festivalId={festivalId} day={savedDay} />}
             {savedDay?.record && past && (
-              <p className="text-[11px] text-slate-500">{formatDate(savedDay.date)} — {RECORD[savedDay.record.status].ta} / {RECORD[savedDay.record.status].en}{savedDay.record.note ? `: ${savedDay.record.note}` : ""}</p>
+              <p className="text-[11px] text-on-surface-variant">{formatDate(savedDay.date)} — {RECORD[savedDay.record.status].ta} / {RECORD[savedDay.record.status].en}{savedDay.record.note ? `: ${savedDay.record.note}` : ""}</p>
             )}
             {!readOnly && (
               <div className="flex justify-end">
-                <button type="button" onClick={() => remove(row.key)} className="text-xs font-semibold px-2 py-1 rounded-lg" style={{ color: "#b91c1c" }}>
+                <button type="button" onClick={() => remove(row.key)} className="text-xs font-semibold px-2 py-1 rounded-lg" style={{ color: "var(--error)" }}>
                   <span className="material-symbols-outlined text-[14px] align-middle">delete</span> <Bi ta="நீக்கு" en="Remove" className="inline-flex" />
                 </button>
               </div>
@@ -233,7 +233,7 @@ export default function DayRows({
   return (
     <div className="space-y-3">
       {/* what is here, in one line */}
-      <p className="text-xs text-slate-600">
+      <p className="text-xs text-on-surface-variant">
         {days.length === 0 ? (
           <>இன்னும் நாட்கள் இல்லை / No days yet</>
         ) : (
@@ -245,30 +245,30 @@ export default function DayRows({
       </p>
 
       {!readOnly && (
-        <div className="rounded-lg border p-2 space-y-2" style={{ borderColor: "#e2e8f0", backgroundColor: "#f8fafc" }}>
-          <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wide"><Bi ta="விரைவாகச் சேர்" en="Quick add" /></div>
+        <div className="rounded-lg border p-2 space-y-2" style={{ borderColor: "var(--outline-variant)", backgroundColor: "var(--surface-container-low)" }}>
+          <div className="text-[11px] font-bold text-on-surface-variant uppercase tracking-wide"><Bi ta="விரைவாகச் சேர்" en="Quick add" /></div>
           <div className="grid grid-cols-1 gap-2">
-            <button type="button" onClick={() => add(blankDay())} className={quickBtn} style={{ borderColor: "#dce3e9", color: "#0D5C63" }}>
+            <button type="button" onClick={() => add(blankDay())} className={quickBtn} style={{ borderColor: "var(--outline-variant)", color: "var(--primary)" }}>
               <Bi ta="+ ஒரு நிகழ்வு" en="Add one ceremony" />
             </button>
-            <button type="button" onClick={fillBetween} className={quickBtn} style={{ borderColor: "#dce3e9", color: "#0D5C63" }}>
+            <button type="button" onClick={fillBetween} className={quickBtn} style={{ borderColor: "var(--outline-variant)", color: "var(--primary)" }}>
               <Bi ta="இடைப்பட்ட நாட்களுக்கு மாலை ஆராதனை" en="Aaraathanai on every day between" />
             </button>
-            <button type="button" onClick={() => setNovenaOpen((v) => !v)} aria-expanded={novenaOpen} className={quickBtn} style={{ borderColor: "#dce3e9", color: "#0D5C63" }}>
+            <button type="button" onClick={() => setNovenaOpen((v) => !v)} aria-expanded={novenaOpen} className={quickBtn} style={{ borderColor: "var(--outline-variant)", color: "var(--primary)" }}>
               <Bi ta="நவநாள் திருப்பலிகளைச் சேர்" en="Add Nava naal Masses" />
             </button>
           </div>
           {novenaOpen && (
-            <div className="rounded-lg border p-3 space-y-2" style={{ borderColor: "#99f6e4", backgroundColor: "#f0fdfa" }}>
-              <p className="text-xs text-slate-600">திருவிழா நாளுக்கு முந்தைய நாட்களுக்குத் திருப்பலிகள் சேர்க்கப்படும். / Adds one Mass for each day before the Thiruvila day.</p>
+            <div className="rounded-lg border p-3 space-y-2" style={{ borderColor: "var(--primary-container)", backgroundColor: "var(--primary-tint)" }}>
+              <p className="text-xs text-on-surface-variant">திருவிழா நாளுக்கு முந்தைய நாட்களுக்குத் திருப்பலிகள் சேர்க்கப்படும். / Adds one Mass for each day before the Thiruvila day.</p>
               <div className="grid grid-cols-2 gap-2">
                 <label className="text-xs space-y-1"><Bi ta="நாட்கள்" en="Days before" /><TextInput value={nCount} onChange={(e) => setNCount(e.target.value)} inputMode="numeric" maxLength={2} /></label>
                 <label className="text-xs space-y-1"><Bi ta="நேரம்" en="Time" /><TextInput value={nTime} onChange={(e) => setNTime(e.target.value)} maxLength={5} inputMode="numeric" /></label>
               </div>
               <TamilTextInput value={nTitleTa} onChange={(e) => setNTitleTa(e.target.value)} placeholder="திருப்பலியின் தலைப்பு (தமிழ்) / Mass title in Tamil" />
               <TextInput value={nTitleEn} onChange={(e) => setNTitleEn(e.target.value)} placeholder="Mass title in English" />
-              {nError && <p role="alert" className="text-xs" style={{ color: "#dc2626" }}>{nError}</p>}
-              <button type="button" onClick={addNovena} className="px-3 py-2 rounded-lg text-sm font-bold" style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}>
+              {nError && <p role="alert" className="text-xs" style={{ color: "var(--error)" }}>{nError}</p>}
+              <button type="button" onClick={addNovena} className="px-3 py-2 rounded-lg text-sm font-bold" style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}>
                 <Bi ta="சேர்" en="Add the Masses" />
               </button>
             </div>
@@ -284,15 +284,15 @@ export default function DayRows({
               <header className="flex items-center gap-2 mb-1.5">
                 <div className="min-w-0 flex-1">
                   {g.date ? (
-                    <h4 className="text-sm font-bold" style={{ color: "#0D5C63" }}>
-                      {formatDate(g.date)} <span className="font-normal text-slate-500">· {wd!.ta} / {wd!.en}</span>
+                    <h4 className="text-sm font-bold" style={{ color: "var(--primary)" }}>
+                      {formatDate(g.date)} <span className="font-normal text-on-surface-variant">· {wd!.ta} / {wd!.en}</span>
                     </h4>
                   ) : (
-                    <h4 className="text-sm font-bold" style={{ color: "#92400e" }}><Bi ta="தேதி இன்னும் இல்லை" en="Date not set yet" /></h4>
+                    <h4 className="text-sm font-bold" style={{ color: "var(--on-warning-container)" }}><Bi ta="தேதி இன்னும் இல்லை" en="Date not set yet" /></h4>
                   )}
                 </div>
                 {!readOnly && g.date && (
-                  <button type="button" onClick={() => add({ ...blankDay(), date: g.date })} className="text-xs font-semibold px-2 py-1 rounded-lg border bg-white" style={{ borderColor: "#dce3e9", color: "#0D5C63" }}>
+                  <button type="button" onClick={() => add({ ...blankDay(), date: g.date })} className="text-xs font-semibold px-2 py-1 rounded-lg border bg-surface-container-lowest" style={{ borderColor: "var(--outline-variant)", color: "var(--primary)" }}>
                     <Bi ta="+ இந்த நாளில்" en="Add to this day" />
                   </button>
                 )}

@@ -42,9 +42,9 @@ export default function GlobalDashboardPage() {
       </div>
 
       {isLoading ? (
-        <p className="text-sm text-slate-500">Loading parishes…</p>
+        <p className="text-sm text-on-surface-variant">Loading parishes…</p>
       ) : parishes.length === 0 ? (
-        <div className="bg-white rounded-xl border" style={{ borderColor: "#e2e8f0" }}>
+        <div className="bg-surface-container-lowest rounded-xl border" style={{ borderColor: "var(--outline-variant)" }}>
           <EmptyState
             icon="church"
             title="No parishes yet"
@@ -58,33 +58,33 @@ export default function GlobalDashboardPage() {
             <Link
               key={p._id}
               href={`/global-dashboard/${p._id}`}
-              className="bg-white rounded-xl border p-5 hover:shadow-sm transition-shadow"
-              style={{ borderColor: "#e2e8f0" }}
+              className="bg-surface-container-lowest rounded-xl border p-5 hover:shadow-sm transition-shadow"
+              style={{ borderColor: "var(--outline-variant)" }}
             >
               <div className="flex items-start justify-between gap-2 mb-3">
                 <div className="min-w-0">
-                  <h3 className="font-bold truncate" style={{ color: "#0D5C63" }}>
+                  <h3 className="font-bold truncate" style={{ color: "var(--primary)" }}>
                     {p.name}
                   </h3>
-                  <p className="text-xs font-mono text-slate-400">{p.code}</p>
+                  <p className="text-xs font-mono text-outline">{p.code}</p>
                 </div>
                 <StatusPill
                   label={p.status ?? "active"}
                   tone={p.status === "inactive" ? "neutral" : "success"}
                 />
               </div>
-              {p.diocese && <p className="text-xs text-slate-500 mb-3">{p.diocese}</p>}
+              {p.diocese && <p className="text-xs text-on-surface-variant mb-3">{p.diocese}</p>}
               <dl className="grid grid-cols-3 gap-2 text-center">
                 {[
                   { label: "Families", value: p.family_count ?? 0 },
                   { label: "Members", value: p.member_count ?? 0 },
                   { label: "Staff", value: p.staff_count ?? 0 },
                 ].map((s) => (
-                  <div key={s.label} className="rounded-lg py-2" style={{ backgroundColor: "#f8fafc" }}>
-                    <dd className="font-black" style={{ color: "#0D5C63" }}>
+                  <div key={s.label} className="rounded-lg py-2" style={{ backgroundColor: "var(--surface-container-low)" }}>
+                    <dd className="font-black" style={{ color: "var(--primary)" }}>
                       {s.value.toLocaleString()}
                     </dd>
-                    <dt className="text-[10px] uppercase tracking-wider font-bold text-slate-400">
+                    <dt className="text-[10px] uppercase tracking-wider font-bold text-outline">
                       {s.label}
                     </dt>
                   </div>

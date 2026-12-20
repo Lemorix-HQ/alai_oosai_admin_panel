@@ -2,16 +2,16 @@ import type { CalendarCategory } from "@/src/types/calendar";
 
 /** Same ten as the backend's categories.ts, with a chip colour each for the month grid. */
 export const CATEGORIES: { key: CalendarCategory; ta: string; en: string; bg: string; fg: string }[] = [
-  { key: "feast", ta: "திருவிழா / பக்தி முயற்சி", en: "Feast / devotion", bg: "#fef3c7", fg: "#92400e" },
-  { key: "banns", ta: "திருமண அறிவிப்பு", en: "Marriage banns", bg: "#fce7f3", fg: "#9d174d" },
-  { key: "funeral", ta: "இரங்கல்", en: "Funeral", bg: "#e5e7eb", fg: "#374151" },
-  { key: "sacrament", ta: "அருட்சாதனம்", en: "Sacrament", bg: "#dbeafe", fg: "#1e40af" },
-  { key: "sodality", ta: "சபை / இயக்கம்", en: "Sodality", bg: "#ede9fe", fg: "#5b21b6" },
-  { key: "collection", ta: "காணிக்கை", en: "Collection", bg: "#dcfce7", fg: "#166534" },
-  { key: "diocese", ta: "மறைமாவட்ட அறிவிப்பு", en: "Diocese notice", bg: "#e0f2fe", fg: "#075985" },
-  { key: "council", ta: "பங்குப் பேரவை", en: "Parish council", bg: "#ffedd5", fg: "#9a3412" },
-  { key: "office", ta: "அலுவலக அறிவிப்பு", en: "Office notice", bg: "#ccfbf1", fg: "#115e59" },
-  { key: "general", ta: "பொது அறிவிப்பு", en: "General notice", bg: "#f1f5f9", fg: "#334155" },
+  { key: "feast", ta: "திருவிழா / பக்தி முயற்சி", en: "Feast / devotion", bg: "var(--warning-container)", fg: "var(--on-warning-container)" },
+  { key: "banns", ta: "திருமண அறிவிப்பு", en: "Marriage banns", bg: "var(--pink-container)", fg: "var(--on-pink-container)" },
+  { key: "funeral", ta: "இரங்கல்", en: "Funeral", bg: "var(--surface-container)", fg: "var(--on-surface)" },
+  { key: "sacrament", ta: "அருட்சாதனம்", en: "Sacrament", bg: "var(--primary-container)", fg: "var(--on-primary-container)" },
+  { key: "sodality", ta: "சபை / இயக்கம்", en: "Sodality", bg: "var(--purple-container)", fg: "var(--on-purple-container)" },
+  { key: "collection", ta: "காணிக்கை", en: "Collection", bg: "var(--success-container)", fg: "var(--on-success-container)" },
+  { key: "diocese", ta: "மறைமாவட்ட அறிவிப்பு", en: "Diocese notice", bg: "var(--secondary-container)", fg: "var(--on-secondary-container)" },
+  { key: "council", ta: "பங்குப் பேரவை", en: "Parish council", bg: "var(--orange-container)", fg: "var(--on-orange-container)" },
+  { key: "office", ta: "அலுவலக அறிவிப்பு", en: "Office notice", bg: "var(--cyan-container)", fg: "var(--on-cyan-container)" },
+  { key: "general", ta: "பொது அறிவிப்பு", en: "General notice", bg: "var(--surface-container)", fg: "var(--on-surface)" },
 ];
 
 export const categoryOf = (key: string) => CATEGORIES.find((c) => c.key === key) ?? CATEGORIES[CATEGORIES.length - 1];

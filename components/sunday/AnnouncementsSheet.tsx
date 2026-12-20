@@ -9,7 +9,7 @@ export default function AnnouncementsSheet({ doc }: { doc: AnnouncementsDoc }) {
   return (
     <div className="sheet-wrap space-y-6">
       {doc.pages.map((p, i) => (
-        <article key={p.church_id ?? "parish"} className={`sheet bg-white rounded-xl border p-8 max-w-3xl mx-auto ${i < doc.pages.length - 1 ? "page-break" : ""}`} style={{ borderColor: "#e2e8f0" }}>
+        <article key={p.church_id ?? "parish"} className={`sheet bg-surface-container-lowest rounded-xl border p-8 max-w-3xl mx-auto ${i < doc.pages.length - 1 ? "page-break" : ""}`} style={{ borderColor: "var(--outline-variant)" }}>
           <div className="flex justify-between items-baseline">
             <p className="text-xl font-bold">{p.church_ta}</p>
             <p className="font-bold">{p.date}</p>
@@ -29,7 +29,7 @@ export default function AnnouncementsSheet({ doc }: { doc: AnnouncementsDoc }) {
           <ol className="list-decimal ml-6 mt-4 space-y-2 leading-relaxed text-justify">
             {p.items.map((t, k) => <li key={k}>{t}</li>)}
           </ol>
-          {p.items.length === 0 && <p className="mt-4 text-slate-500">அறிவிப்பு இல்லை / No announcements</p>}
+          {p.items.length === 0 && <p className="mt-4 text-on-surface-variant">அறிவிப்பு இல்லை / No announcements</p>}
         </article>
       ))}
     </div>

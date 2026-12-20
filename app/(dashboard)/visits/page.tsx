@@ -87,7 +87,7 @@ function RoundsList() {
       />
 
       {isLoading ? (
-        <p className="text-sm text-slate-500">Loading rounds…</p>
+        <p className="text-sm text-on-surface-variant">Loading rounds…</p>
       ) : (
         <>
           <ResourceTable
@@ -120,7 +120,7 @@ export default function VisitsPage() {
           <Link
             href="/visits/new"
             className="font-bold py-2.5 px-5 rounded-lg inline-flex items-center gap-2 shadow-sm"
-            style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}
+            style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}
           >
             <span className="material-symbols-outlined text-[20px]">add</span>
             Open a round
@@ -128,7 +128,7 @@ export default function VisitsPage() {
         </PermissionGate>
       }
     >
-      <Suspense fallback={<p className="text-sm text-slate-500">Loading…</p>}>
+      <Suspense fallback={<p className="text-sm text-on-surface-variant">Loading…</p>}>
         <RoundsList />
       </Suspense>
     </PageShell>

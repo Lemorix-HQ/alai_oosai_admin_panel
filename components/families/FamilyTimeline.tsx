@@ -24,15 +24,15 @@ const LOOK: Record<
   FamilyEvent["action"],
   { icon: string; label: string; tone: string }
 > = {
-  "family.open": { icon: "add_home", label: "Card opened", tone: "#0D5C63" },
-  "family.transfer": { icon: "move_down", label: "Transferred", tone: "#0369a1" },
-  "family.close": { icon: "do_not_disturb_on", label: "Card closed", tone: "#92400e" },
-  "family.merge": { icon: "merge", label: "Merged into another card", tone: "#92400e" },
-  "member.add": { icon: "person_add", label: "Added", tone: "#166534" },
-  "member.remove": { icon: "person_remove", label: "Removed", tone: "#9f1239" },
-  "member.move_in": { icon: "login", label: "Moved in", tone: "#166534" },
-  "member.move_out": { icon: "logout", label: "Moved to another card", tone: "#92400e" },
-  "member.left_parish": { icon: "flight_takeoff", label: "Left the parish", tone: "#92400e" },
+  "family.open": { icon: "add_home", label: "Card opened", tone: "var(--primary)" },
+  "family.transfer": { icon: "move_down", label: "Transferred", tone: "var(--on-secondary-container)" },
+  "family.close": { icon: "do_not_disturb_on", label: "Card closed", tone: "var(--on-warning-container)" },
+  "family.merge": { icon: "merge", label: "Merged into another card", tone: "var(--on-warning-container)" },
+  "member.add": { icon: "person_add", label: "Added", tone: "var(--on-success-container)" },
+  "member.remove": { icon: "person_remove", label: "Removed", tone: "var(--error)" },
+  "member.move_in": { icon: "login", label: "Moved in", tone: "var(--on-success-container)" },
+  "member.move_out": { icon: "logout", label: "Moved to another card", tone: "var(--on-warning-container)" },
+  "member.left_parish": { icon: "flight_takeoff", label: "Left the parish", tone: "var(--on-warning-container)" },
 };
 
 /** member.left_parish records its reason as a key; the rest are free text. */
@@ -49,13 +49,13 @@ function People({ members }: { members: FamilyEvent["members"] }) {
     <span>
       {members.map((m, i) => (
         <span key={m._id}>
-          {i > 0 && <span className="text-slate-400">, </span>}
+          {i > 0 && <span className="text-outline">, </span>}
           {/* The members list and the family card both treat the edit page as
               a member's page, so this goes where they already go. */}
           <Link
             href={`/members/${m._id}/edit`}
             className="font-medium hover:underline"
-            style={{ color: "#0D5C63" }}
+            style={{ color: "var(--primary)" }}
           >
             {m.name_ta || m.name || "Unnamed"}
           </Link>
@@ -69,7 +69,7 @@ function Event({ e, last }: { e: FamilyEvent; last: boolean }) {
   const look = LOOK[e.action] ?? {
     icon: "history",
     label: e.action,
-    tone: "#596065",
+    tone: "var(--on-surface-variant)",
   };
 
   return (
@@ -79,13 +79,13 @@ function Event({ e, last }: { e: FamilyEvent; last: boolean }) {
       {!last && (
         <span
           className="absolute left-[15px] top-8 bottom-0 w-px"
-          style={{ backgroundColor: "#e2e8f0" }}
+          style={{ backgroundColor: "var(--surface-container-high)" }}
           aria-hidden
         />
       )}
       <span
-        className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border bg-white"
-        style={{ borderColor: "#e2e8f0", color: look.tone }}
+        className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border bg-surface-container-lowest"
+        style={{ borderColor: "var(--outline-variant)", color: look.tone }}
       >
         <span className="material-symbols-outlined text-[16px]">{look.icon}</span>
       </span>
@@ -102,10 +102,10 @@ function Event({ e, last }: { e: FamilyEvent; last: boolean }) {
             </>
           )}
           {e.family_code && e.action !== "family.transfer" && (
-            <span className="font-mono text-xs text-slate-500"> · {e.family_code}</span>
+            <span className="font-mono text-xs text-on-surface-variant"> · {e.family_code}</span>
           )}
           {e.action === "family.transfer" && (
-            <span className="font-mono text-xs text-slate-500">
+            <span className="font-mono text-xs text-on-surface-variant">
               {" "}
               · {e.old_family_code ?? "—"} → {e.new_family_code ?? "—"}
             </span>
@@ -113,14 +113,14 @@ function Event({ e, last }: { e: FamilyEvent; last: boolean }) {
           {e.from_families && e.from_families.length > 0 && (
             <>
               {" "}
-              <span className="text-slate-500">from</span>{" "}
+              <span className="text-on-surface-variant">from</span>{" "}
               {e.from_families.map((f, i) => (
                 <span key={f._id}>
-                  {i > 0 && <span className="text-slate-400">, </span>}
+                  {i > 0 && <span className="text-outline">, </span>}
                   <Link
                     href={`/families/${f._id}`}
                     className="font-mono text-xs font-bold hover:underline"
-                    style={{ color: "#0D5C63" }}
+                    style={{ color: "var(--primary)" }}
                   >
                     {f.family_code}
                   </Link>
@@ -131,17 +131,17 @@ function Event({ e, last }: { e: FamilyEvent; last: boolean }) {
           {e.to_parish_name && (
             <>
               {" "}
-              <span className="text-slate-500">to</span> {e.to_parish_name}
+              <span className="text-on-surface-variant">to</span> {e.to_parish_name}
             </>
           )}
           {e.to_family && (
             <>
               {" "}
-              <span className="text-slate-500">to</span>{" "}
+              <span className="text-on-surface-variant">to</span>{" "}
               <Link
                 href={`/families/${e.to_family._id}`}
                 className="font-mono text-xs font-bold hover:underline"
-                style={{ color: "#0D5C63" }}
+                style={{ color: "var(--primary)" }}
               >
                 {e.to_family.family_code}
               </Link>
@@ -150,12 +150,12 @@ function Event({ e, last }: { e: FamilyEvent; last: boolean }) {
         </p>
 
         {e.reason && (
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-on-surface-variant mt-0.5">
             {e.action === "member.left_parish" ? LEFT_PARISH_REASON[e.reason] ?? e.reason : e.reason}
           </p>
         )}
 
-        <p className="text-xs text-slate-400 mt-0.5">
+        <p className="text-xs text-outline mt-0.5">
           {formatDate(e.at)}
           {e.actor?.name ? ` · ${e.actor.name}` : ""}
           {!e.recorded && (
@@ -182,9 +182,9 @@ export default function FamilyTimeline({ familyId }: { familyId: string }) {
       description="Everything that has happened to this household, newest first."
     >
       {isLoading ? (
-        <p className="text-sm text-slate-500">Loading history…</p>
+        <p className="text-sm text-on-surface-variant">Loading history…</p>
       ) : events.length === 0 ? (
-        <p className="text-sm text-slate-500">Nothing recorded yet.</p>
+        <p className="text-sm text-on-surface-variant">Nothing recorded yet.</p>
       ) : (
         <>
           <ol className="relative">
@@ -193,8 +193,8 @@ export default function FamilyTimeline({ familyId }: { familyId: string }) {
             ))}
           </ol>
           <div
-            className="text-xs text-slate-400 border-t pt-3 space-y-1"
-            style={{ borderColor: "#f1f5f9" }}
+            className="text-xs text-outline border-t pt-3 space-y-1"
+            style={{ borderColor: "var(--outline-variant)" }}
           >
             {/* Carried over from the card this timeline replaced. The warning
                 is the whole reason old codes are kept at all. */}

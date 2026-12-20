@@ -8,10 +8,10 @@ import { useContainerWidth } from "./useContainerWidth";
 type Month = GatheringStats["monthly"][number];
 
 /** Mark hue — teal-600, validated for chroma and contrast on white (dataviz check). */
-const MARK = "#0D9488";
-const GRID = "#e2e8f0";
-const TEXT = "#2c3338";
-const MUTED = "#64748b"; // slate-500, 4.8:1 on white
+const MARK = "var(--primary)";
+const GRID = "var(--outline-variant)";
+const TEXT = "var(--on-surface)";
+const MUTED = "var(--on-surface-variant)"; // slate-500, 4.8:1 on white
 
 const H = 220;
 const M = { top: 16, right: 48, bottom: 28, left: 40 };
@@ -81,7 +81,7 @@ export default function AttendanceLine({ monthly }: { monthly: Month[] }) {
         aria-describedby={`${uid}-d`}
         aria-label="Monthly attendance chart"
         tabIndex={0}
-        className="block outline-none focus-visible:ring-2 focus-visible:ring-teal-600 rounded"
+        className="block outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
         onPointerMove={(e) => pick(e.clientX, e.currentTarget.getBoundingClientRect())}
         onPointerLeave={() => setActive(null)}
         onFocus={() => setActive(lastIdx ?? n - 1)}
@@ -145,7 +145,7 @@ export default function AttendanceLine({ monthly }: { monthly: Month[] }) {
               cy={y(monthly[r[0]].percent as number)}
               r={4}
               fill={MARK}
-              stroke="#fff"
+              stroke="var(--surface-container-lowest)"
               strokeWidth={2}
             />
           ) : null,
@@ -158,7 +158,7 @@ export default function AttendanceLine({ monthly }: { monthly: Month[] }) {
               cy={y(monthly[lastIdx].percent as number)}
               r={4}
               fill={MARK}
-              stroke="#fff"
+              stroke="var(--surface-container-lowest)"
               strokeWidth={2}
             />
             <text
@@ -176,9 +176,9 @@ export default function AttendanceLine({ monthly }: { monthly: Month[] }) {
 
         {a && active !== null && (
           <g pointerEvents="none">
-            <line x1={x(active)} x2={x(active)} y1={M.top} y2={y(0)} stroke="#94a3b8" strokeWidth={1} />
+            <line x1={x(active)} x2={x(active)} y1={M.top} y2={y(0)} stroke="var(--outline)" strokeWidth={1} />
             {a.percent !== null && (
-              <circle cx={x(active)} cy={y(a.percent)} r={5} fill={MARK} stroke="#fff" strokeWidth={2} />
+              <circle cx={x(active)} cy={y(a.percent)} r={5} fill={MARK} stroke="var(--surface-container-lowest)" strokeWidth={2} />
             )}
           </g>
         )}
@@ -187,7 +187,7 @@ export default function AttendanceLine({ monthly }: { monthly: Month[] }) {
       {a && active !== null && (
         <div
           role="status"
-          className="pointer-events-none absolute top-0 z-10 rounded-lg border bg-white px-3 py-2 text-xs shadow-md"
+          className="pointer-events-none absolute top-0 z-10 rounded-lg border bg-surface-container-lowest px-3 py-2 text-xs shadow-md"
           style={{
             borderColor: GRID,
             left: Math.min(Math.max(x(active) - 70, 0), Math.max(width - 140, 0)),
@@ -197,9 +197,9 @@ export default function AttendanceLine({ monthly }: { monthly: Month[] }) {
           <div className="text-base font-black" style={{ color: TEXT }}>
             {a.percent === null ? "No gatherings" : `${a.percent}%`}
           </div>
-          <div className="font-semibold text-slate-600">{periodLabel(a.period)}</div>
+          <div className="font-semibold text-on-surface-variant">{periodLabel(a.period)}</div>
           {a.percent !== null && (
-            <div className="text-slate-500">
+            <div className="text-on-surface-variant">
               {a.present} of {a.eligible} · {a.held} held
             </div>
           )}

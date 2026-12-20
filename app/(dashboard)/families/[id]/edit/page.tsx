@@ -156,8 +156,8 @@ function EditForm({ family }: { family: FamilyDetail }) {
               key={f}
               className="px-3 py-2 rounded-lg border text-xs font-medium cursor-pointer flex items-center gap-2"
               style={{
-                borderColor: flags.has(f) ? "#0D5C63" : "#e2e8f0",
-                backgroundColor: flags.has(f) ? "#f0fdfc" : "#ffffff",
+                borderColor: flags.has(f) ? "var(--primary)" : "var(--outline-variant)",
+                backgroundColor: flags.has(f) ? "var(--primary-tint)" : "var(--surface-container-lowest)",
               }}
             >
               <input
@@ -206,9 +206,9 @@ export default function EditFamilyPage({ params }: { params: Promise<{ id: strin
       ]}
     >
       {isLoading ? (
-        <p className="text-sm text-slate-500">Loading…</p>
+        <p className="text-sm text-on-surface-variant">Loading…</p>
       ) : !family ? (
-        <p className="text-sm text-slate-500">Family not found.</p>
+        <p className="text-sm text-on-surface-variant">Family not found.</p>
       ) : (
         <EditForm key={family._id} family={family} />
       )}

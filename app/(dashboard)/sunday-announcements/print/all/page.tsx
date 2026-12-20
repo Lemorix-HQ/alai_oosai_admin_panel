@@ -37,7 +37,7 @@ function View() {
   return (
     <PrintFrame title="ஞாயிறு ஆவணங்கள் / Sunday documents" sunday={sunday} ready={ready}>
       {drafts.length > 0 && (
-        <p className="no-print text-sm px-3 py-2 rounded-lg mb-4" style={{ backgroundColor: "#fef3c7", color: "#92400e" }}>
+        <p className="no-print text-sm px-3 py-2 rounded-lg mb-4" style={{ backgroundColor: "var(--warning-container)", color: "var(--on-warning-container)" }}>
           இறுதி செய்யப்படாதவை அச்சிடப்படாது: {drafts.map((d) => DRAFT_TA[d]).join(", ")} / Not finalised, so not printed: {drafts.join(", ")}
         </p>
       )}

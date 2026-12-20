@@ -9,7 +9,7 @@ export default function LetterWarnings({ letter }: { letter: LetterPrint["letter
   const pm = letter.prior_marriage;
   if (!letter.parents_missing && !pm) return null;
   return (
-    <div className="rounded-lg border p-3 space-y-1 text-sm" style={{ borderColor: "#fcd34d", backgroundColor: "#fffbeb", color: "#92400e" }}>
+    <div className="rounded-lg border p-3 space-y-1 text-sm" style={{ borderColor: "color-mix(in srgb, var(--warning) 55%, transparent)", backgroundColor: "var(--warning-container)", color: "var(--on-warning-container)" }}>
       {letter.parents_missing && (
         <p><b><Bi ta="பெற்றோர் பெயர்கள் அச்சிடப்படவில்லை — பதிவில் இல்லை" en="Parents' names are not on the letter: the baptism record has none" /></b></p>
       )}

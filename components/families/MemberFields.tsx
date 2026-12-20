@@ -440,10 +440,10 @@ export default function MemberFields({
         const label = k === "schooling" ? "At school" : k === "college" ? "At college" : "Working";
         const lookupKind = k === "schooling" ? "school" : k === "college" ? "college" : "occupation";
         return (
-          <div key={k} className="border-t pt-3" style={{ borderColor: "#e2e8f0" }}>
+          <div key={k} className="border-t pt-3" style={{ borderColor: "var(--outline-variant)" }}>
             <label
               className="flex items-center gap-2 text-sm font-bold"
-              style={{ color: "#0D5C63" }}
+              style={{ color: "var(--primary)" }}
             >
               <input
                 type="checkbox"
@@ -555,7 +555,7 @@ export default function MemberFields({
         );
       })}
 
-      <div className="border-t pt-3" style={{ borderColor: "#e2e8f0" }}>
+      <div className="border-t pt-3" style={{ borderColor: "var(--outline-variant)" }}>
         <JobSeekingFields
           value={v.job_seeking}
           onChange={(job_seeking) => set({ job_seeking })}
@@ -568,7 +568,7 @@ export default function MemberFields({
       </Field>
 
       {!compact && (
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-on-surface-variant">
           Baptism, communion, confirmation and marriage are register entries, not fields here.
         </p>
       )}

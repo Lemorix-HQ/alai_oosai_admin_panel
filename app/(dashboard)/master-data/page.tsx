@@ -103,7 +103,7 @@ export default function MasterDataPage() {
         ) : (
           <span>
             {r.name}
-            {r.name_ta && <span className="block text-xs text-slate-400">{r.name_ta}</span>}
+            {r.name_ta && <span className="block text-xs text-outline">{r.name_ta}</span>}
           </span>
         ),
     },
@@ -124,14 +124,14 @@ export default function MasterDataPage() {
             <span className="flex justify-end gap-2 whitespace-nowrap">
               <button
                 className="text-xs font-bold"
-                style={{ color: "#0D5C63" }}
+                style={{ color: "var(--primary)" }}
                 onClick={saveEdit}
                 disabled={update.isPending}
               >
                 Save
               </button>
               <button
-                className="text-xs font-bold text-slate-500"
+                className="text-xs font-bold text-on-surface-variant"
                 onClick={() => setEditingId(null)}
               >
                 Cancel
@@ -141,12 +141,12 @@ export default function MasterDataPage() {
         }
         return (
           <span className="flex justify-end gap-2 whitespace-nowrap">
-            <button className="text-xs font-bold" style={{ color: "#0D5C63" }} onClick={() => startEdit(r)}>
+            <button className="text-xs font-bold" style={{ color: "var(--primary)" }} onClick={() => startEdit(r)}>
               Rename
             </button>
             {r.status === "active" ? (
               <ConfirmDialog
-                trigger={<button className="text-xs font-bold" style={{ color: "#dc2626" }}>Retire</button>}
+                trigger={<button className="text-xs font-bold" style={{ color: "var(--error)" }}>Retire</button>}
                 title={`Retire ${r.name}?`}
                 message="It is kept, not deleted — anyone already recorded against it still resolves fine. It just stops being offered for a new entry."
                 confirmLabel="Retire"
@@ -158,7 +158,7 @@ export default function MasterDataPage() {
             ) : (
               <button
                 className="text-xs font-bold"
-                style={{ color: "#0D5C63" }}
+                style={{ color: "var(--primary)" }}
                 onClick={async () => {
                   const res = await update.mutateAsync({ id: r._id, payload: { status: "active" } });
                   if (!res.success) setError(res.message);
@@ -184,8 +184,8 @@ export default function MasterDataPage() {
             key={t.kind}
             className="px-3 py-2 text-sm font-medium"
             style={{
-              color: tab === t.kind ? "#0D5C63" : "#64748b",
-              borderBottom: tab === t.kind ? "2px solid #0D5C63" : "2px solid transparent",
+              color: tab === t.kind ? "var(--primary)" : "var(--on-surface-variant)",
+              borderBottom: tab === t.kind ? "2px solid var(--primary)" : "2px solid transparent",
             }}
             onClick={() => {
               setTab(t.kind);
@@ -201,7 +201,7 @@ export default function MasterDataPage() {
       {error && (
         <div
           className="mb-4 px-4 py-3 rounded-lg text-sm font-medium"
-          style={{ backgroundColor: "#fee2e2", color: "#991b1b" }}
+          style={{ backgroundColor: "var(--error-container)", color: "var(--on-error-container)" }}
         >
           {error}
         </div>
@@ -230,8 +230,8 @@ export default function MasterDataPage() {
           onChange={(e) => setNewNameTa(e.target.value)}
         />
         <button
-          className="rounded px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
-          style={{ backgroundColor: "#0D5C63" }}
+          className="rounded px-4 py-2 text-sm font-bold text-on-primary disabled:opacity-50"
+          style={{ backgroundColor: "var(--primary)" }}
           disabled={creating || !newName.trim()}
           onClick={addNew}
         >
@@ -240,7 +240,7 @@ export default function MasterDataPage() {
       </div>
 
       {isLoading ? (
-        <p className="text-sm text-slate-500">Loading…</p>
+        <p className="text-sm text-on-surface-variant">Loading…</p>
       ) : (
         <ResourceTable
           rows={rows}

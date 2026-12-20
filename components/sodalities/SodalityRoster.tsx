@@ -24,13 +24,13 @@ function MemberRow({ m, sodalityId, canManage }: { m: SodalityMembership; sodali
   const isPast = Boolean(m.left_on);
 
   return (
-    <li className="py-3 flex items-start justify-between gap-3 border-t first:border-t-0" style={{ borderColor: "#e2e8f0" }}>
+    <li className="py-3 flex items-start justify-between gap-3 border-t first:border-t-0" style={{ borderColor: "var(--outline-variant)" }}>
       <div className="min-w-0">
-        <p className="font-semibold text-sm" style={{ color: "#0D5C63" }}>
+        <p className="font-semibold text-sm" style={{ color: "var(--primary)" }}>
           {member ? member.name_ta || member.name : "—"}
-          {member?.name_ta && member?.name && <span className="text-slate-400 font-normal"> · {member.name}</span>}
+          {member?.name_ta && member?.name && <span className="text-outline font-normal"> · {member.name}</span>}
         </p>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-on-surface-variant">
           {ROLE_LABEL[m.role] ?? m.role}
           {" · joined "}
           {formatDateOr(m.joined_on)}
@@ -41,7 +41,7 @@ function MemberRow({ m, sodalityId, canManage }: { m: SodalityMembership; sodali
         {isPast && <StatusPill label="Past" tone="neutral" />}
         {canManage && !isPast && (
           <ConfirmDialog
-            trigger={<button className="text-xs font-bold" style={{ color: "#dc2626" }}>End membership</button>}
+            trigger={<button className="text-xs font-bold" style={{ color: "var(--error)" }}>End membership</button>}
             title={`End this membership?`}
             message="The membership is marked ended, not deleted, so when they were part of this sodality stays on record. They can be enrolled again later."
             confirmLabel="End membership"
@@ -66,15 +66,15 @@ export function SodalityRoster({ sodalityId }: { sodalityId: string }) {
 
   return (
     <FormCard title={`Members (${activeCount})`}>
-      <label className="flex items-center gap-2 text-xs text-slate-500 mb-2">
+      <label className="flex items-center gap-2 text-xs text-on-surface-variant mb-2">
         <input type="checkbox" checked={includePast} onChange={(e) => setIncludePast(e.target.checked)} />
         Show past members
       </label>
 
       {isLoading ? (
-        <p className="text-sm text-slate-500">Loading members…</p>
+        <p className="text-sm text-on-surface-variant">Loading members…</p>
       ) : rows.length === 0 ? (
-        <p className="text-sm text-slate-500">Nobody enrolled yet.</p>
+        <p className="text-sm text-on-surface-variant">Nobody enrolled yet.</p>
       ) : (
         <ul>
           <PermissionGateRows rows={rows} sodalityId={sodalityId} />

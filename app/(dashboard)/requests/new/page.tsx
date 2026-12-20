@@ -188,7 +188,7 @@ function RaiseForm() {
         </Field>
       </FormCard>
 
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-on-surface-variant">
         A request is checked at the door by a faculty member and approved by the priest.
         Nobody can decide a request they raised themselves — including you.
       </p>
@@ -210,7 +210,7 @@ export default function NewRequestPage() {
       subtitle="Ask for a change to a family's record."
       breadcrumb={[{ href: "/requests", label: "Change requests" }, { label: "New" }]}
     >
-      <Suspense fallback={<p className="text-sm text-slate-500">Loading…</p>}>
+      <Suspense fallback={<p className="text-sm text-on-surface-variant">Loading…</p>}>
         <RaiseForm />
       </Suspense>
     </PageShell>

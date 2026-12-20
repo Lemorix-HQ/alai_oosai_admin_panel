@@ -45,24 +45,24 @@ export default function WeekHistory({ sunday }: { sunday: string }) {
   const q = useWeekHistory(sunday, open);
   const rows = q.data?.success ? q.data.data ?? [] : [];
   return (
-    <section className="no-print bg-white rounded-xl border mt-6" style={{ borderColor: "#e2e8f0" }}>
+    <section className="no-print bg-surface-container-lowest rounded-xl border mt-6" style={{ borderColor: "var(--outline-variant)" }}>
       <button type="button" onClick={() => setOpen((o) => !o)} className="w-full flex justify-between items-center px-4 py-3 text-left">
-        <span className="font-bold" style={{ color: "#0D5C63" }}><Bi ta="மாற்ற வரலாறு" en="Edit history" /></span>
-        <span className="text-xs text-slate-500">{open ? "▴" : "▾"}</span>
+        <span className="font-bold" style={{ color: "var(--primary)" }}><Bi ta="மாற்ற வரலாறு" en="Edit history" /></span>
+        <span className="text-xs text-on-surface-variant">{open ? "▴" : "▾"}</span>
       </button>
       {open && (
-        <ul className="divide-y border-t text-sm" style={{ borderColor: "#f1f5f9" }}>
-          {q.isLoading && <li className="px-4 py-3 text-slate-500">ஏற்றுகிறது… / Loading…</li>}
-          {!q.isLoading && rows.length === 0 && <li className="px-4 py-3 text-slate-500">மாற்றங்கள் இல்லை / No changes yet</li>}
+        <ul className="divide-y border-t text-sm" style={{ borderColor: "var(--outline-variant)" }}>
+          {q.isLoading && <li className="px-4 py-3 text-on-surface-variant">ஏற்றுகிறது… / Loading…</li>}
+          {!q.isLoading && rows.length === 0 && <li className="px-4 py-3 text-on-surface-variant">மாற்றங்கள் இல்லை / No changes yet</li>}
           {rows.map((h, i) => {
             const d = describe(h);
             return (
               <li key={i} className="px-4 py-2.5 flex flex-wrap gap-x-4 gap-y-1">
-                <span className="w-40 text-xs text-slate-500">{formatDateTimeIST(h.at)}<br />{h.actor ?? "—"}</span>
+                <span className="w-40 text-xs text-on-surface-variant">{formatDateTimeIST(h.at)}<br />{h.actor ?? "—"}</span>
                 <span className="w-24 text-xs font-semibold">{h.date ? formatDate(h.date) : ""}</span>
                 <span className="flex-1 min-w-[14rem]">
-                  {d.ta} <span className="text-[11px] text-slate-500">/ {d.en}</span>
-                  {d.change && <span className="block text-xs text-slate-600">{d.change}</span>}
+                  {d.ta} <span className="text-[11px] text-on-surface-variant">/ {d.en}</span>
+                  {d.change && <span className="block text-xs text-on-surface-variant">{d.change}</span>}
                 </span>
               </li>
             );

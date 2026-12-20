@@ -40,7 +40,7 @@ export default function FestivalsPage() {
   if (!allowed) {
     return (
       <PageShell title="திருவிழாக்கள் / Festivals">
-        <div className="bg-white rounded-xl border" style={{ borderColor: "#e2e8f0" }}>
+        <div className="bg-surface-container-lowest rounded-xl border" style={{ borderColor: "var(--outline-variant)" }}>
           <EmptyState icon="lock" title="அனுமதி இல்லை / You do not have permission" description="இந்தப் பக்கத்தைப் பார்க்க அனுமதி இல்லை. / You are not allowed to view this page." />
         </div>
       </PageShell>
@@ -64,24 +64,24 @@ export default function FestivalsPage() {
         </Select>
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={showCancelled} onChange={(e) => setShowCancelled(e.target.checked)} />
-          <span>ரத்தானவற்றைக் காட்டு <span className="text-[11px] text-slate-500">/ Show cancelled</span></span>
+          <span>ரத்தானவற்றைக் காட்டு <span className="text-[11px] text-on-surface-variant">/ Show cancelled</span></span>
         </label>
         {canManage && (
-          <button type="button" onClick={() => setOpen({ festival: null })} className="ml-auto px-4 py-2 rounded-lg text-sm font-bold" style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}>
+          <button type="button" onClick={() => setOpen({ festival: null })} className="ml-auto px-4 py-2 rounded-lg text-sm font-bold" style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}>
             <Bi ta="புதிய திருவிழா" en="New festival" />
           </button>
         )}
-        {q.isLoading && <span className="text-sm text-slate-500">ஏற்றுகிறது… / Loading…</span>}
+        {q.isLoading && <span className="text-sm text-on-surface-variant">ஏற்றுகிறது… / Loading…</span>}
       </div>
 
       {q.data && !q.data.success && <FormError message={q.data.message || "ஏற்ற இயலவில்லை / Could not load"} />}
       {q.data?.success && rows.length === 0 && (
-        <div className="bg-white rounded-xl border" style={{ borderColor: "#e2e8f0" }}>
+        <div className="bg-surface-container-lowest rounded-xl border" style={{ borderColor: "var(--outline-variant)" }}>
           <EmptyState icon="celebration" title="திருவிழாக்கள் இல்லை / No festivals yet" description={hidden > 0 ? "ரத்தானவை மட்டுமே உள்ளன — காட்ட மேலே தேர்வு செய்யவும். / Only cancelled festivals exist — tick Show cancelled to see them." : "புதிய திருவிழாவைச் சேர்க்கவும். / Add the first festival."} />
         </div>
       )}
       {hidden > 0 && rows.length > 0 && (
-        <p className="text-xs text-slate-500 mb-2">{hidden} ரத்தானவை மறைக்கப்பட்டுள்ளன / {hidden} cancelled hidden</p>
+        <p className="text-xs text-on-surface-variant mb-2">{hidden} ரத்தானவை மறைக்கப்பட்டுள்ளன / {hidden} cancelled hidden</p>
       )}
       <ul className="space-y-2">
         {rows.map((f) => {
@@ -90,14 +90,14 @@ export default function FestivalsPage() {
           const attention = f.status === "draft" && f.start_date !== null && daysUntil(f.start_date) >= 0 && daysUntil(f.start_date) <= 90;
           return (
             <li key={f._id}>
-              <button type="button" onClick={() => setOpen({ festival: f })} className="w-full text-left rounded-xl border bg-white px-4 py-3 hover:bg-slate-50" style={{ borderColor: attention ? "#f59e0b" : "#e2e8f0" }}>
+              <button type="button" onClick={() => setOpen({ festival: f })} className="w-full text-left rounded-xl border bg-surface-container-lowest px-4 py-3 hover:bg-surface-container-low" style={{ borderColor: attention ? "var(--warning)" : "var(--outline-variant)" }}>
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="font-bold">{f.name_ta}</span>
-                  <span className="text-xs text-slate-500">{f.year}</span>
+                  <span className="text-xs text-on-surface-variant">{f.year}</span>
                   <StatusPill label={`${s.ta} / ${s.en}`} tone={s.tone} />
                   {attention && <StatusPill label="உறுதி செய்ய வேண்டும் / Needs confirming" tone="warning" icon="priority_high" />}
                 </div>
-                <div className="text-xs text-slate-600 mt-1">
+                <div className="text-xs text-on-surface-variant mt-1">
                   {f.substation_id ? names.get(f.substation_id) ?? "—" : "பங்குக் கோயில் / Main church"} · {f.start_date ? formatDate(f.start_date) : ""} – {f.end_date ? formatDate(f.end_date) : ""} · {festivalCounts(f).days} <Bi ta="நாட்கள்" en="days" className="inline" /> · {festivalCounts(f).ceremonies} <Bi ta="நிகழ்வுகள்" en="ceremonies" className="inline" />
                 </div>
               </button>

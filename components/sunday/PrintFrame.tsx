@@ -11,7 +11,7 @@ export default function PrintFrame({ title, sunday, ready, children }: { title: 
       title={title}
       breadcrumb={[{ href: `/sunday-announcements?sunday=${sunday}`, label: "ஞாயிறு ஆவணங்கள் / Sunday documents" }, { label: "அச்சிடு / Print" }]}
       action={ready ? (
-        <button type="button" onClick={() => window.print()} className="no-print px-5 py-2.5 rounded-lg text-sm font-bold" style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}>
+        <button type="button" onClick={() => window.print()} className="no-print px-5 py-2.5 rounded-lg text-sm font-bold" style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}>
           <Bi ta="அச்சிடு / PDF" en="Print / Save as PDF" />
         </button>
       ) : undefined}

@@ -29,7 +29,7 @@ import type { GatheringRow as ApiRow, Mandalam } from "@/src/types";
 /** ResourceTable keys rows by `_id`; a gathering row has none, so the Anbiyam's id stands in. */
 type GatheringRow = ApiRow & { _id: string };
 
-const btn = "px-2.5 py-1 rounded-md border bg-white text-xs font-semibold";
+const btn = "px-2.5 py-1 rounded-md border bg-surface-container-lowest text-xs font-semibold";
 
 function GatheringsList() {
   const params = useSearchParams();
@@ -81,7 +81,7 @@ function GatheringsList() {
       render: (r) => (
         <span>
           <span className="font-mono font-semibold">{r.anbiyam.code}</span>{" "}
-          <span className="text-slate-600">{anbiyamName(r.anbiyam)}</span>
+          <span className="text-on-surface-variant">{anbiyamName(r.anbiyam)}</span>
         </span>
       ),
     },
@@ -146,14 +146,14 @@ function GatheringsList() {
             <Link
               href={`/gatherings/${r.anbiyam._id}/${r.period}`}
               className={btn}
-              style={{ borderColor: "#dce3e9", color: "#0D5C63" }}
+              style={{ borderColor: "var(--outline-variant)", color: "var(--primary)" }}
             >
               {canRecord ? (held ? "Edit" : "Mark") : "View"}
             </Link>
             {canSchedule && r.status === "unscheduled" && (
               <button
                 className={btn}
-                style={{ borderColor: "#F59E0B", color: "#0D5C63" }}
+                style={{ borderColor: "var(--warning)", color: "var(--primary)" }}
                 onClick={() => setScheduling(r)}
               >
                 Schedule
@@ -163,7 +163,7 @@ function GatheringsList() {
               <>
                 <button
                   className={btn}
-                  style={{ borderColor: "#dce3e9" }}
+                  style={{ borderColor: "var(--outline-variant)" }}
                   onClick={() => setDialog({ row: r, mode: "move" })}
                 >
                   Move
@@ -171,7 +171,7 @@ function GatheringsList() {
                 {r.status !== "cancelled" && (
                   <button
                     className={btn}
-                    style={{ borderColor: "#fecaca", color: "#991b1b" }}
+                    style={{ borderColor: "color-mix(in srgb, var(--error) 40%, transparent)", color: "var(--on-error-container)" }}
                     onClick={() => setDialog({ row: r, mode: "cancel" })}
                   >
                     Cancel
@@ -193,7 +193,7 @@ function GatheringsList() {
           onClick={() => go(-1)}
           aria-label="Previous month"
           className={btn}
-          style={{ borderColor: "#dce3e9" }}
+          style={{ borderColor: "var(--outline-variant)" }}
         >
           <span className="material-symbols-outlined text-[18px] align-middle">
             chevron_left
@@ -201,7 +201,7 @@ function GatheringsList() {
         </button>
         <h2
           className="font-bold min-w-36 text-center"
-          style={{ color: "#0D5C63" }}
+          style={{ color: "var(--primary)" }}
         >
           {periodLabel(period)}
         </h2>
@@ -209,7 +209,7 @@ function GatheringsList() {
           onClick={() => go(1)}
           aria-label="Next month"
           className={btn}
-          style={{ borderColor: "#dce3e9" }}
+          style={{ borderColor: "var(--outline-variant)" }}
         >
           <span className="material-symbols-outlined text-[18px] align-middle">
             chevron_right
@@ -232,13 +232,13 @@ function GatheringsList() {
       />
 
       {data && !data.success && (
-        <p role="alert" className="text-sm mb-3" style={{ color: "#991b1b" }}>
+        <p role="alert" className="text-sm mb-3" style={{ color: "var(--on-error-container)" }}>
           {data.message}
         </p>
       )}
 
       {isLoading ? (
-        <p className="text-sm text-slate-500">Loading gatherings…</p>
+        <p className="text-sm text-on-surface-variant">Loading gatherings…</p>
       ) : (
         <ResourceTable
           rows={rows}
@@ -278,8 +278,8 @@ export default function GatheringsPage() {
           <span className="inline-flex flex-wrap gap-2">
           <Link
             href="/gatherings/history"
-            className="font-bold py-2.5 px-5 rounded-lg inline-flex items-center gap-2 border bg-white"
-            style={{ borderColor: "#dce3e9", color: "#0D5C63" }}
+            className="font-bold py-2.5 px-5 rounded-lg inline-flex items-center gap-2 border bg-surface-container-lowest"
+            style={{ borderColor: "var(--outline-variant)", color: "var(--primary)" }}
           >
             <span className="material-symbols-outlined text-[20px]">history</span>
             History
@@ -287,7 +287,7 @@ export default function GatheringsPage() {
           <Link
             href="/gatherings/dashboard"
             className="font-bold py-2.5 px-5 rounded-lg inline-flex items-center gap-2 shadow-sm"
-            style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}
+            style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}
           >
             <span className="material-symbols-outlined text-[20px]">
               monitoring
@@ -298,7 +298,7 @@ export default function GatheringsPage() {
         </PermissionGate>
       }
     >
-      <Suspense fallback={<p className="text-sm text-slate-500">Loading…</p>}>
+      <Suspense fallback={<p className="text-sm text-on-surface-variant">Loading…</p>}>
         <GatheringsList />
       </Suspense>
     </PageShell>

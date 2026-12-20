@@ -79,29 +79,29 @@ export default function NewEventPage() {
   };
 
   return (
-    <main className="p-6 min-h-[calc(100vh-64px)]" style={{ backgroundColor: "#F5F7FA" }}>
+    <main className="p-6 min-h-[calc(100vh-64px)]" style={{ backgroundColor: "var(--surface-container-low)" }}>
       {/* Breadcrumbs */}
-      <nav className="flex items-center text-sm font-medium mb-6" style={{ color: "#596065" }}>
-        <Link href="/events" className="hover:underline transition-colors" style={{ color: "#596065" }}>
+      <nav className="flex items-center text-sm font-medium mb-6" style={{ color: "var(--on-surface-variant)" }}>
+        <Link href="/events" className="hover:underline transition-colors" style={{ color: "var(--on-surface-variant)" }}>
           Events
         </Link>
-        <span className="mx-2" style={{ color: "#747c81" }}>/</span>
-        <span className="font-bold" style={{ color: "#21686f" }}>
+        <span className="mx-2" style={{ color: "var(--outline)" }}>/</span>
+        <span className="font-bold" style={{ color: "var(--primary)" }}>
           Add New Event
         </span>
       </nav>
 
       {/* Form Card Container */}
       <section className="max-w-5xl mx-auto">
-        <div className="bg-white rounded-lg shadow-sm border p-8" style={{ borderColor: "#e2e8f0" }}>
-          <div className="flex items-center gap-3 mb-8 border-b pb-6" style={{ borderColor: "#f1f5f9" }}>
+        <div className="bg-surface-container-lowest rounded-lg shadow-sm border p-8" style={{ borderColor: "var(--outline-variant)" }}>
+          <div className="flex items-center gap-3 mb-8 border-b pb-6" style={{ borderColor: "var(--outline-variant)" }}>
             <span
               className="material-symbols-outlined p-2 rounded-lg"
-              style={{ color: "#0d5c63", backgroundColor: "#abeef6" }}
+              style={{ color: "var(--primary)", backgroundColor: "var(--primary-container)" }}
             >
               add_circle
             </span>
-            <h3 className="text-2xl font-extrabold tracking-tight" style={{ color: "#2c3338" }}>
+            <h3 className="text-2xl font-extrabold tracking-tight" style={{ color: "var(--on-surface)" }}>
               Create Event
             </h3>
           </div>
@@ -111,7 +111,7 @@ export default function NewEventPage() {
           {apiError && (
             <div
               className="p-3 rounded-lg text-sm font-medium mb-6"
-              style={{ backgroundColor: "rgba(168,56,54,0.1)", color: "#a83836" }}
+              style={{ backgroundColor: "color-mix(in srgb, var(--error) 10%, transparent)", color: "var(--error)" }}
             >
               {apiError}
             </div>
@@ -120,16 +120,16 @@ export default function NewEventPage() {
           <form className="space-y-6" onSubmit={formik.handleSubmit}>
             {/* Row 1: Event Title */}
             <div>
-              <label className="block text-sm font-bold mb-1.5" style={{ color: "#2c3338" }} htmlFor="title">
-                Event Title <span style={{ color: "#a83836" }}>*</span>
+              <label className="block text-sm font-bold mb-1.5" style={{ color: "var(--on-surface)" }} htmlFor="title">
+                Event Title <span style={{ color: "var(--error)" }}>*</span>
               {" "}<LangBadge lang={tamilMode ? "tamil" : "english"} /></label>
               <TamilInput
                 tamilMode={tamilMode}
                 className="w-full rounded-lg px-4 py-3 transition-all outline-none border"
                 style={{
-                  borderColor: fieldError("title") ? "#a83836" : "#abb3b9",
-                  backgroundColor: "#f7f9fc",
-                  color: "#2c3338",
+                  borderColor: fieldError("title") ? "var(--error)" : "var(--outline-variant)",
+                  backgroundColor: "var(--surface)",
+                  color: "var(--on-surface)",
                 }}
                 id="title"
                 name="title"
@@ -140,22 +140,22 @@ export default function NewEventPage() {
                 onBlur={formik.handleBlur}
               />
               {fieldError("title") && (
-                <p className="text-xs mt-1" style={{ color: "#a83836" }}>{fieldError("title")}</p>
+                <p className="text-xs mt-1" style={{ color: "var(--error)" }}>{fieldError("title")}</p>
               )}
             </div>
 
             {/* Row 2: Date & Time */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-bold mb-1.5" style={{ color: "#2c3338" }} htmlFor="date">
-                  Date <span style={{ color: "#a83836" }}>*</span>
+                <label className="block text-sm font-bold mb-1.5" style={{ color: "var(--on-surface)" }} htmlFor="date">
+                  Date <span style={{ color: "var(--error)" }}>*</span>
                 </label>
                 <div className="relative">
                   <DateInput
                     className="w-full px-4 py-3 rounded-lg border outline-none transition-all"
                     style={{
-                      borderColor: fieldError("date") ? "#a83836" : "#abb3b9",
-                      backgroundColor: "#f7f9fc",
+                      borderColor: fieldError("date") ? "var(--error)" : "var(--outline-variant)",
+                      backgroundColor: "var(--surface)",
                     }}
                     id="date"
                     name="date"
@@ -165,22 +165,22 @@ export default function NewEventPage() {
                   />
                 </div>
                 {fieldError("date") && (
-                  <p className="text-xs mt-1" style={{ color: "#a83836" }}>{fieldError("date")}</p>
+                  <p className="text-xs mt-1" style={{ color: "var(--error)" }}>{fieldError("date")}</p>
                 )}
               </div>
               <div>
-                <label className="block text-sm font-bold mb-1.5" style={{ color: "#2c3338" }} htmlFor="time">
-                  Time <span style={{ color: "#a83836" }}>*</span>
+                <label className="block text-sm font-bold mb-1.5" style={{ color: "var(--on-surface)" }} htmlFor="time">
+                  Time <span style={{ color: "var(--error)" }}>*</span>
                 </label>
                 <div className="relative">
-                  <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2" style={{ color: "#abb3b9" }}>
+                  <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2" style={{ color: "var(--outline)" }}>
                     schedule
                   </span>
                   <input
                     className="w-full pl-10 pr-4 py-3 rounded-lg border outline-none transition-all"
                     style={{
-                      borderColor: fieldError("time") ? "#a83836" : "#abb3b9",
-                      backgroundColor: "#f7f9fc",
+                      borderColor: fieldError("time") ? "var(--error)" : "var(--outline-variant)",
+                      backgroundColor: "var(--surface)",
                     }}
                     id="time"
                     name="time"
@@ -191,7 +191,7 @@ export default function NewEventPage() {
                   />
                 </div>
                 {fieldError("time") && (
-                  <p className="text-xs mt-1" style={{ color: "#a83836" }}>{fieldError("time")}</p>
+                  <p className="text-xs mt-1" style={{ color: "var(--error)" }}>{fieldError("time")}</p>
                 )}
               </div>
             </div>
@@ -199,19 +199,19 @@ export default function NewEventPage() {
             {/* Row 3: Location & Conductor */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-bold mb-1.5" style={{ color: "#2c3338" }} htmlFor="place">
-                  Location / Place <span style={{ color: "#a83836" }}>*</span>
+                <label className="block text-sm font-bold mb-1.5" style={{ color: "var(--on-surface)" }} htmlFor="place">
+                  Location / Place <span style={{ color: "var(--error)" }}>*</span>
                 {" "}<LangBadge lang={tamilMode ? "tamil" : "english"} /></label>
                 <div className="relative">
-                  <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2" style={{ color: "#abb3b9" }}>
+                  <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2" style={{ color: "var(--outline)" }}>
                     location_on
                   </span>
                   <TamilInput
                     tamilMode={tamilMode}
                     className="w-full pl-10 pr-4 py-3 rounded-lg border outline-none transition-all"
                     style={{
-                      borderColor: fieldError("place") ? "#a83836" : "#abb3b9",
-                      backgroundColor: "#f7f9fc",
+                      borderColor: fieldError("place") ? "var(--error)" : "var(--outline-variant)",
+                      backgroundColor: "var(--surface)",
                     }}
                     id="place"
                     name="place"
@@ -223,23 +223,23 @@ export default function NewEventPage() {
                   />
                 </div>
                 {fieldError("place") && (
-                  <p className="text-xs mt-1" style={{ color: "#a83836" }}>{fieldError("place")}</p>
+                  <p className="text-xs mt-1" style={{ color: "var(--error)" }}>{fieldError("place")}</p>
                 )}
               </div>
               <div>
-                <label className="block text-sm font-bold mb-1.5" style={{ color: "#2c3338" }} htmlFor="conductorName">
-                  Conductor Name <span style={{ color: "#a83836" }}>*</span>
+                <label className="block text-sm font-bold mb-1.5" style={{ color: "var(--on-surface)" }} htmlFor="conductorName">
+                  Conductor Name <span style={{ color: "var(--error)" }}>*</span>
                 {" "}<LangBadge lang={tamilMode ? "tamil" : "english"} /></label>
                 <div className="relative">
-                  <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2" style={{ color: "#abb3b9" }}>
+                  <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2" style={{ color: "var(--outline)" }}>
                     person_pin_circle
                   </span>
                   <TamilInput
                     tamilMode={tamilMode}
                     className="w-full pl-10 pr-4 py-3 rounded-lg border outline-none transition-all"
                     style={{
-                      borderColor: fieldError("conductorName") ? "#a83836" : "#abb3b9",
-                      backgroundColor: "#f7f9fc",
+                      borderColor: fieldError("conductorName") ? "var(--error)" : "var(--outline-variant)",
+                      backgroundColor: "var(--surface)",
                     }}
                     id="conductorName"
                     name="conductorName"
@@ -251,7 +251,7 @@ export default function NewEventPage() {
                   />
                 </div>
                 {fieldError("conductorName") && (
-                  <p className="text-xs mt-1" style={{ color: "#a83836" }}>{fieldError("conductorName")}</p>
+                  <p className="text-xs mt-1" style={{ color: "var(--error)" }}>{fieldError("conductorName")}</p>
                 )}
               </div>
             </div>
@@ -259,14 +259,14 @@ export default function NewEventPage() {
             {/* Row 4: Event Type & CTA */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-bold mb-1.5" style={{ color: "#2c3338" }} htmlFor="type">
-                  Event Type <span style={{ color: "#a83836" }}>*</span>
+                <label className="block text-sm font-bold mb-1.5" style={{ color: "var(--on-surface)" }} htmlFor="type">
+                  Event Type <span style={{ color: "var(--error)" }}>*</span>
                 </label>
                 <select
                   className="w-full rounded-lg px-4 py-3 outline-none border transition-all"
                   style={{
-                    borderColor: fieldError("type") ? "#a83836" : "#abb3b9",
-                    backgroundColor: "#f7f9fc",
+                    borderColor: fieldError("type") ? "var(--error)" : "var(--outline-variant)",
+                    backgroundColor: "var(--surface)",
                   }}
                   id="type"
                   name="type"
@@ -279,17 +279,17 @@ export default function NewEventPage() {
                   <option value="promotion">Promotion</option>
                 </select>
                 {fieldError("type") && (
-                  <p className="text-xs mt-1" style={{ color: "#a83836" }}>{fieldError("type")}</p>
+                  <p className="text-xs mt-1" style={{ color: "var(--error)" }}>{fieldError("type")}</p>
                 )}
               </div>
               <div>
-                <label className="block text-sm font-bold mb-1.5" style={{ color: "#2c3338" }} htmlFor="ctaText">
+                <label className="block text-sm font-bold mb-1.5" style={{ color: "var(--on-surface)" }} htmlFor="ctaText">
                   CTA Text
                 {" "}<LangBadge lang={tamilMode ? "tamil" : "english"} /></label>
                 <TamilInput
                   tamilMode={tamilMode}
                   className="w-full rounded-lg px-4 py-3 outline-none border transition-all"
-                  style={{ borderColor: "#abb3b9", backgroundColor: "#f7f9fc" }}
+                  style={{ borderColor: "var(--outline-variant)", backgroundColor: "var(--surface)" }}
                   id="ctaText"
                   name="ctaText"
                   placeholder="Ex: Join Now, Register"
@@ -302,17 +302,17 @@ export default function NewEventPage() {
 
             {/* Row 5: Tags */}
             <div>
-              <label className="block text-sm font-bold mb-1.5" style={{ color: "#2c3338" }} htmlFor="tags">
+              <label className="block text-sm font-bold mb-1.5" style={{ color: "var(--on-surface)" }} htmlFor="tags">
                 Tags
               {" "}<LangBadge lang={tamilMode ? "tamil" : "english"} /></label>
               <div className="relative">
-                <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2" style={{ color: "#abb3b9" }}>
+                <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2" style={{ color: "var(--outline)" }}>
                   sell
                 </span>
                 <TamilInput
                   tamilMode={tamilMode}
                   className="w-full pl-10 pr-4 py-3 rounded-lg border outline-none transition-all"
-                  style={{ borderColor: "#abb3b9", backgroundColor: "#f7f9fc" }}
+                  style={{ borderColor: "var(--outline-variant)", backgroundColor: "var(--surface)" }}
                   id="tags"
                   name="tags"
                   placeholder="Enter tags separated by commas"
@@ -325,15 +325,15 @@ export default function NewEventPage() {
 
             {/* Row 6: Description */}
             <div>
-              <label className="block text-sm font-bold mb-1.5" style={{ color: "#2c3338" }} htmlFor="description">
-                Description <span style={{ color: "#a83836" }}>*</span>
+              <label className="block text-sm font-bold mb-1.5" style={{ color: "var(--on-surface)" }} htmlFor="description">
+                Description <span style={{ color: "var(--error)" }}>*</span>
               {" "}<LangBadge lang={tamilMode ? "tamil" : "english"} /></label>
               <TamilTextarea
                 tamilMode={tamilMode}
                 className="w-full rounded-lg px-4 py-3 border outline-none transition-all"
                 style={{
-                  borderColor: fieldError("description") ? "#a83836" : "#abb3b9",
-                  backgroundColor: "#f7f9fc",
+                  borderColor: fieldError("description") ? "var(--error)" : "var(--outline-variant)",
+                  backgroundColor: "var(--surface)",
                 }}
                 id="description"
                 name="description"
@@ -344,45 +344,45 @@ export default function NewEventPage() {
                 onBlur={formik.handleBlur}
               />
               {fieldError("description") && (
-                <p className="text-xs mt-1" style={{ color: "#a83836" }}>{fieldError("description")}</p>
+                <p className="text-xs mt-1" style={{ color: "var(--error)" }}>{fieldError("description")}</p>
               )}
             </div>
 
             {/* Row 7: Cover Image */}
             <div>
-              <label className="block text-sm font-bold mb-1.5" style={{ color: "#2c3338" }}>
+              <label className="block text-sm font-bold mb-1.5" style={{ color: "var(--on-surface)" }}>
                 Cover Image
               </label>
               <div
                 className="relative group border-2 border-dashed rounded-xl p-10 flex flex-col items-center justify-center cursor-pointer transition-colors"
-                style={{ borderColor: "rgba(13,92,99,0.3)", backgroundColor: "rgba(171,238,246,0.05)" }}
+                style={{ borderColor: "color-mix(in srgb, var(--primary) 30%, transparent)", backgroundColor: "color-mix(in srgb, var(--primary-container) 5%, transparent)" }}
                 onClick={() => fileInputRef.current?.click()}
               >
                 <div
                   className="w-16 h-16 rounded-full flex items-center justify-center mb-4"
-                  style={{ backgroundColor: "#abeef6" }}
+                  style={{ backgroundColor: "var(--primary-container)" }}
                 >
-                  <span className="material-symbols-outlined text-3xl" style={{ color: "#21686f" }}>
+                  <span className="material-symbols-outlined text-3xl" style={{ color: "var(--primary)" }}>
                     cloud_upload
                   </span>
                 </div>
                 {imageFile ? (
-                  <p className="text-sm font-bold" style={{ color: "#21686f" }}>
+                  <p className="text-sm font-bold" style={{ color: "var(--primary)" }}>
                     {imageFile.name}
                   </p>
                 ) : (
                   <>
-                    <h4 className="text-lg font-bold tracking-tight" style={{ color: "#2c3338" }}>
+                    <h4 className="text-lg font-bold tracking-tight" style={{ color: "var(--on-surface)" }}>
                       Drag & drop image here or click to browse
                     </h4>
-                    <p className="text-sm mt-1 mb-6" style={{ color: "#abb3b9" }}>
+                    <p className="text-sm mt-1 mb-6" style={{ color: "var(--outline)" }}>
                       High resolution landscape images work best (Max 5MB)
                     </p>
                   </>
                 )}
                 <button
                   className="px-6 py-2.5 rounded-lg font-bold hover:brightness-95 active:scale-95 transition-all shadow-sm mt-4"
-                  style={{ backgroundColor: "#865400", color: "#744800" }}
+                  style={{ backgroundColor: "var(--on-warning-container)", color: "var(--on-warning-container)" }}
                   type="button"
                 >
                   Browse File
@@ -401,17 +401,17 @@ export default function NewEventPage() {
           </form>
 
           {/* Footer Buttons */}
-          <div className="flex items-center justify-end gap-4 mt-10 pt-8 border-t" style={{ borderColor: "#f1f5f9" }}>
+          <div className="flex items-center justify-end gap-4 mt-10 pt-8 border-t" style={{ borderColor: "var(--outline-variant)" }}>
             <Link
               href="/events"
               className="px-8 py-3 rounded-lg font-bold border-2 transition-all active:scale-95"
-              style={{ color: "#0D5C63", borderColor: "#0D5C63" }}
+              style={{ color: "var(--primary)", borderColor: "var(--primary)" }}
             >
               Cancel
             </Link>
             <button
               className="px-8 py-3 rounded-lg font-bold flex items-center gap-2 shadow-lg hover:brightness-95 active:scale-95 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
-              style={{ backgroundColor: "#865400", color: "#5b3700" }}
+              style={{ backgroundColor: "var(--on-warning-container)", color: "var(--on-warning-container)" }}
               type="submit"
               disabled={formik.isSubmitting}
               onClick={() => formik.handleSubmit()}
@@ -434,35 +434,35 @@ export default function NewEventPage() {
 
       {/* Decorative Info Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto mt-8">
-        <div className="bg-white p-6 rounded-lg border shadow-sm flex items-start gap-4" style={{ borderColor: "#f1f5f9" }}>
-          <div className="p-3 rounded-full" style={{ backgroundColor: "#ffddb8" }}>
-            <span className="material-symbols-outlined" style={{ color: "#744800" }}>lightbulb</span>
+        <div className="bg-surface-container-lowest p-6 rounded-lg border shadow-sm flex items-start gap-4" style={{ borderColor: "var(--outline-variant)" }}>
+          <div className="p-3 rounded-full" style={{ backgroundColor: "var(--warning-container)" }}>
+            <span className="material-symbols-outlined" style={{ color: "var(--on-warning-container)" }}>lightbulb</span>
           </div>
           <div>
-            <h5 className="font-bold mb-1" style={{ color: "#2c3338" }}>Visual Tip</h5>
-            <p className="text-sm leading-relaxed" style={{ color: "#596065" }}>
+            <h5 className="font-bold mb-1" style={{ color: "var(--on-surface)" }}>Visual Tip</h5>
+            <p className="text-sm leading-relaxed" style={{ color: "var(--on-surface-variant)" }}>
               Use bright, high-contrast posters to catch more attention on the app feed.
             </p>
           </div>
         </div>
-        <div className="bg-white p-6 rounded-lg border shadow-sm flex items-start gap-4" style={{ borderColor: "#f1f5f9" }}>
-          <div className="p-3 rounded-full" style={{ backgroundColor: "#b8dbfe" }}>
-            <span className="material-symbols-outlined" style={{ color: "#2a4e6a" }}>notifications_active</span>
+        <div className="bg-surface-container-lowest p-6 rounded-lg border shadow-sm flex items-start gap-4" style={{ borderColor: "var(--outline-variant)" }}>
+          <div className="p-3 rounded-full" style={{ backgroundColor: "var(--primary-container)" }}>
+            <span className="material-symbols-outlined" style={{ color: "var(--on-primary-container)" }}>notifications_active</span>
           </div>
           <div>
-            <h5 className="font-bold mb-1" style={{ color: "#2c3338" }}>Push Alert</h5>
-            <p className="text-sm leading-relaxed" style={{ color: "#596065" }}>
+            <h5 className="font-bold mb-1" style={{ color: "var(--on-surface)" }}>Push Alert</h5>
+            <p className="text-sm leading-relaxed" style={{ color: "var(--on-surface-variant)" }}>
               Saving this event will automatically notify 450+ parishioners in this zone.
             </p>
           </div>
         </div>
-        <div className="p-6 rounded-lg shadow-sm flex items-start gap-4 text-white" style={{ backgroundColor: "#0D5C63" }}>
-          <div className="p-3 rounded-full bg-white/10">
-            <span className="material-symbols-outlined" style={{ color: "#fbbf24" }}>auto_awesome</span>
+        <div className="p-6 rounded-lg shadow-sm flex items-start gap-4 text-on-primary" style={{ backgroundColor: "var(--primary)" }}>
+          <div className="p-3 rounded-full bg-on-primary/10">
+            <span className="material-symbols-outlined" style={{ color: "var(--warning)" }}>auto_awesome</span>
           </div>
           <div>
             <h5 className="font-bold mb-1">AI Assist</h5>
-            <p className="text-sm leading-relaxed" style={{ color: "rgba(255,255,255,0.7)" }}>
+            <p className="text-sm leading-relaxed" style={{ color: "color-mix(in srgb, var(--surface-container-lowest) 70%, transparent)" }}>
               Let our system generate a draft description based on your title.
             </p>
           </div>

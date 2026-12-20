@@ -35,7 +35,7 @@ function sameSet(a: ReadonlySet<string>, b: ReadonlySet<string>) {
   return true;
 }
 
-const btn = "min-h-[44px] px-4 rounded-lg border bg-white text-sm font-semibold";
+const btn = "min-h-[44px] px-4 rounded-lg border bg-surface-container-lowest text-sm font-semibold";
 
 /**
  * The sheet an Anbiyam head ticks at the gathering, on a phone.
@@ -173,7 +173,7 @@ export default function AttendanceSheet({
         {dirty ? (
           <ConfirmDialog
             trigger={
-              <button type="button" className={btn} style={{ borderColor: "#dce3e9", color: "#0D5C63" }}>
+              <button type="button" className={btn} style={{ borderColor: "var(--outline-variant)", color: "var(--primary)" }}>
                 ← Back
               </button>
             }
@@ -186,7 +186,7 @@ export default function AttendanceSheet({
           <Link
             href={backHref}
             className={`${btn} inline-flex items-center`}
-            style={{ borderColor: "#dce3e9", color: "#0D5C63" }}
+            style={{ borderColor: "var(--outline-variant)", color: "var(--primary)" }}
           >
             ← Back
           </Link>
@@ -196,7 +196,7 @@ export default function AttendanceSheet({
             <button
               type="button"
               className={btn}
-              style={{ borderColor: "#dce3e9" }}
+              style={{ borderColor: "var(--outline-variant)" }}
               onClick={() => setDialog("move")}
             >
               Move
@@ -205,7 +205,7 @@ export default function AttendanceSheet({
               <button
                 type="button"
                 className={btn}
-                style={{ borderColor: "#fecaca", color: "#991b1b" }}
+                style={{ borderColor: "color-mix(in srgb, var(--error) 40%, transparent)", color: "var(--on-error-container)" }}
                 onClick={() => setDialog("cancel")}
               >
                 Cancel
@@ -219,7 +219,7 @@ export default function AttendanceSheet({
         <p
           role="status"
           className="mb-3 rounded-lg px-3 py-2 text-sm"
-          style={{ backgroundColor: "#fffbeb", color: "#744800", border: "1px solid #F59E0B" }}
+          style={{ backgroundColor: "var(--warning-container)", color: "var(--on-warning-container)", border: "1px solid var(--warning)" }}
         >
           {canVerify
             ? "Saved by an Anbiyam head and awaiting verification. Saving here verifies it."
@@ -230,17 +230,17 @@ export default function AttendanceSheet({
         <p
           role="alert"
           className="mb-3 rounded-lg px-3 py-2 text-sm"
-          style={{ backgroundColor: "#fef2f2", color: "#991b1b", border: "1px solid #fecaca" }}
+          style={{ backgroundColor: "var(--error-container)", color: "var(--on-error-container)", border: "1px solid color-mix(in srgb, var(--error) 40%, transparent)" }}
         >
           Sent back for correction{roster.send_back_reason ? `: ${roster.send_back_reason}` : "."} Fix it and save to
           send it again.
         </p>
       )}
       {locked && row.verification === "verified" && (
-        <p className="mb-3 text-xs text-slate-600">Verified. Ask a priest if it needs changing.</p>
+        <p className="mb-3 text-xs text-on-surface-variant">Verified. Ask a priest if it needs changing.</p>
       )}
 
-      <label className="block mb-3 text-sm font-medium text-slate-700">
+      <label className="block mb-3 text-sm font-medium text-on-surface">
         Date of the gathering
         <div className="mt-1">
           <DateInput
@@ -249,8 +249,8 @@ export default function AttendanceSheet({
             min={`${row.period}-01`}
             max={lastDay(row.period)}
             disabled={readOnly}
-            className="w-full min-h-[44px] px-3 py-2.5 rounded-lg border bg-white text-sm outline-none"
-            style={{ borderColor: "#dce3e9" }}
+            className="w-full min-h-[44px] px-3 py-2.5 rounded-lg border bg-surface-container-lowest text-sm outline-none"
+            style={{ borderColor: "var(--outline-variant)" }}
           />
         </div>
       </label>
@@ -285,7 +285,7 @@ export default function AttendanceSheet({
       )}
 
       {former.length > 0 && (
-        <p className="mt-4 text-xs text-slate-600">
+        <p className="mt-4 text-xs text-on-surface-variant">
           Also present then, no longer in this Anbiyam:{" "}
           {former
             .map((m) => {
@@ -297,21 +297,21 @@ export default function AttendanceSheet({
       )}
 
       <div
-        className="sticky bottom-0 -mx-4 sm:mx-0 mt-4 px-4 py-3 border-t bg-white sm:rounded-xl sm:border shadow-[0_-4px_12px_rgba(0,0,0,0.06)]"
-        style={{ borderColor: "#dce3e9" }}
+        className="sticky bottom-0 -mx-4 sm:mx-0 mt-4 px-4 py-3 border-t bg-surface-container-lowest sm:rounded-xl sm:border shadow-[0_-4px_12px_var(--shadow-tint)]"
+        style={{ borderColor: "var(--outline-variant)" }}
       >
         {canRecord && !locked && dateProblem && (
-          <p className="text-xs mb-2" style={{ color: "#744800" }}>
+          <p className="text-xs mb-2" style={{ color: "var(--on-warning-container)" }}>
             {dateProblem}
           </p>
         )}
         {error && (
-          <p role="alert" className="text-sm mb-2" style={{ color: "#991b1b" }}>
+          <p role="alert" className="text-sm mb-2" style={{ color: "var(--on-error-container)" }}>
             {error}
           </p>
         )}
         <div className="flex items-center gap-3">
-          <span className="font-bold tabular-nums" style={{ color: "#0D5C63" }}>
+          <span className="font-bold tabular-nums" style={{ color: "var(--primary)" }}>
             Present {presentCount} / {outOf}
           </span>
           {canRecord && !locked ? (
@@ -320,7 +320,7 @@ export default function AttendanceSheet({
               onClick={save}
               disabled={Boolean(dateProblem) || record.isPending || saved}
               className="ml-auto min-h-[44px] px-6 rounded-lg text-sm font-bold disabled:opacity-50"
-              style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}
+              style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}
             >
               {record.isPending
                 ? "Saving…"
@@ -331,7 +331,7 @@ export default function AttendanceSheet({
                     : "Save for verification"}
             </button>
           ) : (
-            <span className="ml-auto text-xs text-slate-500">View only</span>
+            <span className="ml-auto text-xs text-on-surface-variant">View only</span>
           )}
         </div>
       </div>
@@ -340,7 +340,7 @@ export default function AttendanceSheet({
         <div
           role="status"
           className="fixed left-1/2 -translate-x-1/2 bottom-24 z-[70] px-4 py-2.5 rounded-lg text-sm font-semibold shadow-lg"
-          style={{ backgroundColor: "#065f46", color: "#ffffff" }}
+          style={{ backgroundColor: "var(--on-success-container)", color: "var(--on-primary)" }}
         >
           {canVerify ? "Attendance saved" : "Attendance saved — sent for verification"}
         </div>

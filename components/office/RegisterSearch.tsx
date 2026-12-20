@@ -11,7 +11,7 @@ import { REGISTER_LABEL } from "./labels";
 import type { RegisterEntryRow, RegisterType } from "@/types/office";
 
 const btn = "px-4 py-2.5 rounded-lg text-sm font-bold disabled:opacity-50";
-const amber = { backgroundColor: "#F59E0B", color: "#0D5C63" };
+const amber = { backgroundColor: "var(--primary)", color: "var(--on-primary)" };
 const TYPES = Object.keys(REGISTER_LABEL) as RegisterType[];
 /** A register entry matches within this many years of the year the family remembers. */
 const TOLERANCE = 3;
@@ -99,21 +99,21 @@ export default function RegisterSearch({
         </div>
       </form>
 
-      {submitted && q.isLoading && <p className="text-sm text-slate-500">தேடுகிறது… / Searching…</p>}
+      {submitted && q.isLoading && <p className="text-sm text-on-surface-variant">தேடுகிறது… / Searching…</p>}
       {q.data && !q.data.success && <FormError message={q.data.message} />}
       <FormError message={linkError ?? null} />
 
       {result && (
         <div className="space-y-2">
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-on-surface-variant">
             {result.total} முடிவுகள் / results{result.has_more ? " · இன்னும் உள்ளன — தேடலைக் குறுக்கவும் / more exist: narrow the search" : ""}
           </p>
           {rows.length === 0 ? (
-            <p className="text-sm text-slate-600"><Bi ta="பொருந்தும் பதிவு இல்லை" en="No matching entry" /></p>
+            <p className="text-sm text-on-surface-variant"><Bi ta="பொருந்தும் பதிவு இல்லை" en="No matching entry" /></p>
           ) : (
-            <div className="overflow-x-auto rounded-lg border" style={{ borderColor: "#e2e8f0" }}>
+            <div className="overflow-x-auto rounded-lg border" style={{ borderColor: "var(--outline-variant)" }}>
               <table className="w-full text-sm">
-                <thead className="bg-slate-50 text-left text-xs text-slate-500">
+                <thead className="bg-surface-container-low text-left text-xs text-on-surface-variant">
                   <tr>
                     <th className="p-2">பதிவேடு / Register</th><th className="p-2">பெயர் / Name</th><th className="p-2">பெற்றோர் / Parents</th>
                     <th className="p-2">தேதி / Date</th><th className="p-2">இடம் / Place</th><th className="p-2">தொகுதி-பக்கம்-எண் / Vol-Page-No</th>{onLink && <th className="p-2" />}
@@ -121,7 +121,7 @@ export default function RegisterSearch({
                 </thead>
                 <tbody>
                   {rows.map((e) => (
-                    <tr key={e._id} className="border-t align-top" style={{ borderColor: "#e2e8f0" }}>
+                    <tr key={e._id} className="border-t align-top" style={{ borderColor: "var(--outline-variant)" }}>
                       <td className="p-2 whitespace-nowrap"><Bi ta={REGISTER_LABEL[e.register_type]?.ta ?? e.register_type} en={REGISTER_LABEL[e.register_type]?.en} /></td>
                       <td className="p-2">{nameOf(e) || "—"}</td>
                       <td className="p-2">{[e.father_name, e.mother_name].filter(Boolean).join(" / ") || "—"}</td>
@@ -129,8 +129,8 @@ export default function RegisterSearch({
                       <td className="p-2">{e.place ?? "—"}</td>
                       <td className="p-2 whitespace-nowrap">
                         {[e.register_volume, e.register_page, e.entry_number].map((x) => x ?? "—").join(" · ")}
-                        {e.authority !== "parish_register" && <div className="text-[11px] text-amber-700">{String(e.authority)}</div>}
-                        {(e.corrections?.length ?? 0) > 0 && <div className="text-[11px] text-slate-500">திருத்தங்கள் / Corrections: {e.corrections?.length}</div>}
+                        {e.authority !== "parish_register" && <div className="text-[11px] text-on-warning-container">{String(e.authority)}</div>}
+                        {(e.corrections?.length ?? 0) > 0 && <div className="text-[11px] text-on-surface-variant">திருத்தங்கள் / Corrections: {e.corrections?.length}</div>}
                       </td>
                       {onLink && (
                         <td className="p-2">
@@ -149,8 +149,8 @@ export default function RegisterSearch({
       )}
 
       {canCreate && (
-        <div className="rounded-lg border p-3 space-y-3" style={{ borderColor: "#dce3e9" }}>
-          <button type="button" className="text-sm font-semibold underline" style={{ color: "#0D5C63" }} onClick={() => setBackfill((v) => !v)}>
+        <div className="rounded-lg border p-3 space-y-3" style={{ borderColor: "var(--outline-variant)" }}>
+          <button type="button" className="text-sm font-semibold underline" style={{ color: "var(--primary)" }} onClick={() => setBackfill((v) => !v)}>
             {backfill ? <Bi ta="மூடு" en="Close" /> : <Bi ta="கிடைக்கவில்லை — பதிவேட்டிலிருந்து சேர்க்க" en="Not found — add it from the parish book" />}
           </button>
           {backfill && (
@@ -301,8 +301,8 @@ function BackfillForm({
       </div>
       <div className="sm:col-span-2 space-y-2">
         <FormError message={error ?? tooMany} />
-        {memberId && <p className="text-xs text-slate-500">இந்தப் பதிவு கோரிக்கையின் உறுப்பினருடன் இணைக்கப்படும் / The entry will be tied to the request&apos;s member</p>}
-        {done !== null && <p className="text-sm" style={{ color: "#166534" }}>பதிவு சேர்க்கப்பட்டது / Entry added {done}</p>}
+        {memberId && <p className="text-xs text-on-surface-variant">இந்தப் பதிவு கோரிக்கையின் உறுப்பினருடன் இணைக்கப்படும் / The entry will be tied to the request&apos;s member</p>}
+        {done !== null && <p className="text-sm" style={{ color: "var(--on-success-container)" }}>பதிவு சேர்க்கப்பட்டது / Entry added {done}</p>}
         <button type="submit" disabled={missing || create.isPending} className={btn} style={amber}><Bi ta="பதிவைச் சேர்" en="Add entry" /></button>
       </div>
     </form>

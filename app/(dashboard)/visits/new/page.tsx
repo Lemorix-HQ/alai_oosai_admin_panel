@@ -63,14 +63,14 @@ export default function NewVisitRoundPage() {
           </Field>
 
           {chosen && (
-            <div className="rounded-lg p-4" style={{ backgroundColor: "#f0fdfc" }}>
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+            <div className="rounded-lg p-4" style={{ backgroundColor: "var(--primary-tint)" }}>
+              <p className="text-xs font-bold uppercase tracking-wider text-on-surface-variant">
                 Families to visit
               </p>
-              <p className="text-2xl font-black font-mono" style={{ color: "#0D5C63" }}>
+              <p className="text-2xl font-black font-mono" style={{ color: "var(--primary)" }}>
                 {chosen.family_count ?? 0}
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-on-surface-variant">
                 Recorded on the round as it stands today. Families added later do not change it —
                 this is the parish&apos;s record of that visit, not a live count.
               </p>

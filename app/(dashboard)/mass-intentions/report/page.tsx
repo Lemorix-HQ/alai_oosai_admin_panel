@@ -35,7 +35,7 @@ export default function MassIntentionReportPage() {
   if (!allowed) {
     return (
       <PageShell title="அறிக்கை / Report">
-        <div className="bg-white rounded-xl border" style={{ borderColor: "#e2e8f0" }}>
+        <div className="bg-surface-container-lowest rounded-xl border" style={{ borderColor: "var(--outline-variant)" }}>
           <EmptyState icon="lock" title="அனுமதி இல்லை / You do not have permission" description="இந்தப் பக்கத்தைப் பார்க்க அனுமதி இல்லை. / You are not allowed to view this page." />
         </div>
       </PageShell>
@@ -56,27 +56,27 @@ export default function MassIntentionReportPage() {
     >
       <div className="flex flex-wrap gap-4 mb-4 items-start">
         <BField ta="தொடக்கம்" en="From">
-          <DateInput value={from} onValueChange={setFrom} className="px-3 py-2 rounded-lg border bg-white text-sm" />
+          <DateInput value={from} onValueChange={setFrom} className="px-3 py-2 rounded-lg border bg-surface-container-lowest text-sm" />
         </BField>
         <BField ta="முடிவு" en="To">
-          <DateInput value={to} onValueChange={setTo} className="px-3 py-2 rounded-lg border bg-white text-sm" />
+          <DateInput value={to} onValueChange={setTo} className="px-3 py-2 rounded-lg border bg-surface-container-lowest text-sm" />
         </BField>
       </div>
       <FormError message={rangeError} />
-      {isLoading && <p className="text-sm text-slate-500 mt-3">…</p>}
+      {isLoading && <p className="text-sm text-on-surface-variant mt-3">…</p>}
       {res && !res.success && <FormError message={res.message ?? "அறிக்கை ஏற்ற முடியவில்லை / Could not load the report"} />}
       {report && (
         <div className="space-y-4 mt-3">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {tiles.map((t) => (
-              <div key={t.en} className="bg-white rounded-xl border p-4" style={{ borderColor: "#e2e8f0" }}>
-                <p className="text-xs font-bold text-slate-500"><Bi ta={t.ta} en={t.en} /></p>
-                <p className="text-3xl font-black mt-1" style={{ color: "#0D5C63" }}>{t.v}</p>
+              <div key={t.en} className="bg-surface-container-lowest rounded-xl border p-4" style={{ borderColor: "var(--outline-variant)" }}>
+                <p className="text-xs font-bold text-on-surface-variant"><Bi ta={t.ta} en={t.en} /></p>
+                <p className="text-3xl font-black mt-1" style={{ color: "var(--primary)" }}>{t.v}</p>
               </div>
             ))}
           </div>
           <ReportTables totals={report.totals} by_source={report.by_source} by_template={report.by_template} by_reason={report.by_reason} by_day={report.by_day} />
-          <div className="rounded-xl border p-4 text-sm" style={{ borderColor: "#fecaca", backgroundColor: "#fef2f2", color: "#991b1b" }}>
+          <div className="rounded-xl border p-4 text-sm" style={{ borderColor: "color-mix(in srgb, var(--error) 40%, transparent)", backgroundColor: "var(--error-container)", color: "var(--on-error-container)" }}>
             <p className="font-bold"><Bi ta="ரத்து செய்யப்பட்டவை (மேலே சேர்க்கப்படவில்லை)" en="Cancelled (not included above)" /></p>
             <p className="mt-1">{report.cancelled.bookings} · {formatPaise(report.cancelled.amount)}</p>
           </div>

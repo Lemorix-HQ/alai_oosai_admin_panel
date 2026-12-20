@@ -19,8 +19,8 @@ import { isStaffView, requestIdOf, type OfficeRequest, type TypedSubject } from 
 
 function Card({ ta, en, children }: { ta: string; en: string; children: React.ReactNode }) {
   return (
-    <section className="bg-white rounded-xl border p-4 sm:p-5 space-y-3" style={{ borderColor: "#e2e8f0" }}>
-      <h2 className="font-bold" style={{ color: "#0D5C63" }}><Bi ta={ta} en={en} /></h2>
+    <section className="bg-surface-container-lowest rounded-xl border p-4 sm:p-5 space-y-3" style={{ borderColor: "var(--outline-variant)" }}>
+      <h2 className="font-bold" style={{ color: "var(--primary)" }}><Bi ta={ta} en={en} /></h2>
       {children}
     </section>
   );
@@ -28,7 +28,7 @@ function Card({ ta, en, children }: { ta: string; en: string; children: React.Re
 function Row({ ta, en, children }: { ta: string; en: string; children: React.ReactNode }) {
   return (
     <div className="grid grid-cols-[9rem_1fr] gap-2 text-sm">
-      <div className="text-slate-500"><Bi ta={ta} en={en} /></div>
+      <div className="text-on-surface-variant"><Bi ta={ta} en={en} /></div>
       <div className="min-w-0 break-words">{children}</div>
     </div>
   );
@@ -59,12 +59,12 @@ function Details({ r }: { r: OfficeRequest }) {
       {d.subject && (
         <Row ta="நபர் (பதிவில் இல்லை)" en="Person (typed, not in census)">
           <div className="font-medium">{d.subject.name_ta}{d.subject.name ? ` / ${d.subject.name}` : ""}</div>
-          <div className="text-xs text-slate-500">
+          <div className="text-xs text-on-surface-variant">
             {[d.subject.father_name && `தந்தை / Father: ${d.subject.father_name}`, d.subject.mother_name && `தாய் / Mother: ${d.subject.mother_name}`, d.subject.approx_year && `≈ ${d.subject.approx_year}`, d.subject.place].filter(Boolean).join(" · ")}
           </div>
         </Row>
       )}
-      {subjectMember && <Row ta="உறுப்பினர்" en="Member"><Link href={`/members/${subjectMember}`} className="underline" style={{ color: "#0D5C63" }}>திறக்க / Open</Link></Row>}
+      {subjectMember && <Row ta="உறுப்பினர்" en="Member"><Link href={`/members/${subjectMember}`} className="underline" style={{ color: "var(--primary)" }}>திறக்க / Open</Link></Row>}
     </div>
   );
 }
@@ -84,7 +84,7 @@ export default function OfficeRequestPage() {
 
   return (
     <PageShell title={`${title} · ${requestNo(rid)}`} breadcrumb={[{ href: "/office", label: "கோரிக்கைகள் / Queue" }, { label: requestNo(rid) }]}>
-      {isLoading && <p className="text-sm text-slate-500">ஏற்றுகிறது… / Loading…</p>}
+      {isLoading && <p className="text-sm text-on-surface-variant">ஏற்றுகிறது… / Loading…</p>}
       {res && !res.success && <FormError message={res.message || "ஏற்ற இயலவில்லை / Could not load"} />}
       {r && (
         <div className="grid gap-4 lg:grid-cols-2">
@@ -92,16 +92,16 @@ export default function OfficeRequestPage() {
             <Card ta="கோரிக்கை" en="Request">
               <Row ta="வகை" en="Kind"><Bi ta={KIND_LABEL[r.kind].ta} en={KIND_LABEL[r.kind].en} /></Row>
               <Row ta="நிலை" en="Status"><OfficeStatusPill request={r} /></Row>
-              <Row ta="கோரியவர்" en="Requester">{r.requester_name_ta}<div className="text-xs text-slate-500">{r.requester_phone}</div></Row>
+              <Row ta="கோரியவர்" en="Requester">{r.requester_name_ta}<div className="text-xs text-on-surface-variant">{r.requester_phone}</div></Row>
               <Row ta="வழி" en="Raised via">{r.raised_via ? <Bi ta={VIA[r.raised_via]?.ta ?? r.raised_via} en={VIA[r.raised_via]?.en} /> : "—"}</Row>
               <Row ta="தேதி" en="Created">{formatDateTime(r.createdAt)}</Row>
-              {staff?.family_id && <Row ta="குடும்பம்" en="Family"><Link href={`/families/${staff.family_id}`} className="underline" style={{ color: "#0D5C63" }}>திறக்க / Open</Link></Row>}
+              {staff?.family_id && <Row ta="குடும்பம்" en="Family"><Link href={`/families/${staff.family_id}`} className="underline" style={{ color: "var(--primary)" }}>திறக்க / Open</Link></Row>}
               {r.public_note_ta && <Row ta="குடும்பக் குறிப்பு" en="Note to family">{r.public_note_ta}</Row>}
               <Details r={r} />
               {staff && r.status !== "cancelled" && r.status !== "rejected" && (
                 <div className="flex flex-wrap gap-2 pt-1">
-                  {r.kind === "certificate" && <Link href={`/office/${rid}/certificate`} className="px-4 py-2 rounded-lg border text-sm font-semibold" style={{ borderColor: "#dce3e9", color: "#0D5C63" }}><Bi ta="சான்றிதழ் பக்கம்" en="Certificate page" /></Link>}
-                  {r.kind === "letter" && <Link href={`/office/${rid}/letter`} className="px-4 py-2 rounded-lg border text-sm font-semibold" style={{ borderColor: "#dce3e9", color: "#0D5C63" }}><Bi ta="கடிதப் பக்கம்" en="Letter page" /></Link>}
+                  {r.kind === "certificate" && <Link href={`/office/${rid}/certificate`} className="px-4 py-2 rounded-lg border text-sm font-semibold" style={{ borderColor: "var(--outline-variant)", color: "var(--primary)" }}><Bi ta="சான்றிதழ் பக்கம்" en="Certificate page" /></Link>}
+                  {r.kind === "letter" && <Link href={`/office/${rid}/letter`} className="px-4 py-2 rounded-lg border text-sm font-semibold" style={{ borderColor: "var(--outline-variant)", color: "var(--primary)" }}><Bi ta="கடிதப் பக்கம்" en="Letter page" /></Link>}
                 </div>
               )}
             </Card>
@@ -112,7 +112,7 @@ export default function OfficeRequestPage() {
             {staff && canManage ? (
               <Card ta="செயல்கள்" en="Actions"><RequestWorkflow request={staff} /></Card>
             ) : (
-              <Card ta="செயல்கள்" en="Actions"><p className="text-sm text-slate-500">பார்வை மட்டும் / Read only</p></Card>
+              <Card ta="செயல்கள்" en="Actions"><p className="text-sm text-on-surface-variant">பார்வை மட்டும் / Read only</p></Card>
             )}
             {staff && canManage && r.kind === "meeting" && can(P.letter.canonicalIssue) && (
               <Card ta="சுதந்திரச் சான்று / தடையின்மைக் கடிதம்" en="Free-status / no-objection letter"><CanonicalLetterIssue r={staff} /></Card>
@@ -121,9 +121,9 @@ export default function OfficeRequestPage() {
               <ol className="space-y-2 text-sm">
                 {r.timeline.map((t, i) => (
                   <li key={i} className="flex gap-3">
-                    <span className="text-slate-500 whitespace-nowrap">{formatDateTime(t.at)}</span>
-                    <span><b>{statusTa(t)}</b> <span className="text-slate-500">· {STATUS_EN[t.status]}</span>
-                      {"note" in t && t.note ? <div className="text-xs text-slate-500">{t.note}</div> : null}</span>
+                    <span className="text-on-surface-variant whitespace-nowrap">{formatDateTime(t.at)}</span>
+                    <span><b>{statusTa(t)}</b> <span className="text-on-surface-variant">· {STATUS_EN[t.status]}</span>
+                      {"note" in t && t.note ? <div className="text-xs text-on-surface-variant">{t.note}</div> : null}</span>
                   </li>
                 ))}
               </ol>

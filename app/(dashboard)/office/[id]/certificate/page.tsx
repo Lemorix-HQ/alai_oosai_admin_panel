@@ -20,8 +20,8 @@ const SELF_APPROVE = "நீங்கள் எழுப்பிய கோர�
 
 function Card({ ta, en, children }: { ta: string; en: string; children: React.ReactNode }) {
   return (
-    <section className="bg-white rounded-xl border p-4 sm:p-5 space-y-3" style={{ borderColor: "#e2e8f0" }}>
-      <h2 className="font-bold" style={{ color: "#0D5C63" }}><Bi ta={ta} en={en} /></h2>
+    <section className="bg-surface-container-lowest rounded-xl border p-4 sm:p-5 space-y-3" style={{ borderColor: "var(--outline-variant)" }}>
+      <h2 className="font-bold" style={{ color: "var(--primary)" }}><Bi ta={ta} en={en} /></h2>
       {children}
     </section>
   );
@@ -40,8 +40,8 @@ function LinkedEntry({ entryId }: { entryId: string }) {
   const { can } = useSession();
   const readable = can(P.register.read);
   const q = useRegisterEntry(entryId, readable);
-  if (!readable) return <p className="text-xs text-slate-500">பதிவைப் பார்க்க அனுமதி இல்லை / You may not read the register</p>;
-  if (q.isLoading) return <p className="text-xs text-slate-500">ஏற்றுகிறது… / Loading…</p>;
+  if (!readable) return <p className="text-xs text-on-surface-variant">பதிவைப் பார்க்க அனுமதி இல்லை / You may not read the register</p>;
+  if (q.isLoading) return <p className="text-xs text-on-surface-variant">ஏற்றுகிறது… / Loading…</p>;
   if (q.data && !q.data.success) return <FormError message={q.data.message} />;
   const e = q.data?.data?.entry;
   if (!e) return null;
@@ -57,14 +57,14 @@ function LinkedEntry({ entryId }: { entryId: string }) {
   ];
   const corrections = q.data?.data?.corrections ?? [];
   return (
-    <dl className="grid grid-cols-[8rem_1fr] gap-x-3 gap-y-1 text-sm rounded-lg p-3" style={{ backgroundColor: "#f7f9fc" }}>
+    <dl className="grid grid-cols-[8rem_1fr] gap-x-3 gap-y-1 text-sm rounded-lg p-3" style={{ backgroundColor: "var(--surface)" }}>
       {rows.map(([ta, en, v]) => (
-        <div key={en} className="contents"><dt className="text-slate-500"><Bi ta={ta} en={en} /></dt><dd className="break-words">{v}</dd></div>
+        <div key={en} className="contents"><dt className="text-on-surface-variant"><Bi ta={ta} en={en} /></dt><dd className="break-words">{v}</dd></div>
       ))}
       {e.authority && e.authority !== "parish_register" && (
-        <div className="contents"><dt className="text-slate-500"><Bi ta="ஆதாரம்" en="Source" /></dt><dd className="text-amber-700">{AUTHORITY[e.authority] ? `${AUTHORITY[e.authority].ta} / ${AUTHORITY[e.authority].en}` : String(e.authority)}</dd></div>
+        <div className="contents"><dt className="text-on-surface-variant"><Bi ta="ஆதாரம்" en="Source" /></dt><dd className="text-on-warning-container">{AUTHORITY[e.authority] ? `${AUTHORITY[e.authority].ta} / ${AUTHORITY[e.authority].en}` : String(e.authority)}</dd></div>
       )}
-      {corrections.length > 0 && <div className="col-span-2 text-[11px] text-slate-500">திருத்தங்கள் / Corrections: {corrections.length} (மேலே சேர்க்கப்பட்டுள்ளன / already applied above)</div>}
+      {corrections.length > 0 && <div className="col-span-2 text-[11px] text-on-surface-variant">திருத்தங்கள் / Corrections: {corrections.length} (மேலே சேர்க்கப்பட்டுள்ளன / already applied above)</div>}
     </dl>
   );
 }
@@ -121,25 +121,25 @@ function CertificateWork({ r }: { r: RequestStaffView }) {
               <b>{requestNo(r._id)}</b><OfficeStatusPill request={r} />
             </div>
             <p><Bi ta={CERT_TYPE[certType]?.ta ?? certType} en={CERT_TYPE[certType]?.en} /></p>
-            <p className="text-slate-600">நோக்கம் / Purpose: {PURPOSE[d.purpose ?? ""]?.ta ?? "—"} / {PURPOSE[d.purpose ?? ""]?.en ?? "—"}</p>
-            <p className="text-slate-600">கோரியவர் / Requester: {r.requester_name_ta} · {r.requester_phone}</p>
+            <p className="text-on-surface-variant">நோக்கம் / Purpose: {PURPOSE[d.purpose ?? ""]?.ta ?? "—"} / {PURPOSE[d.purpose ?? ""]?.en ?? "—"}</p>
+            <p className="text-on-surface-variant">கோரியவர் / Requester: {r.requester_name_ta} · {r.requester_phone}</p>
             {typed && (
-              <p className="text-slate-600">
+              <p className="text-on-surface-variant">
                 நபர் / Person: <b>{typed.name_ta}{typed.name ? ` / ${typed.name}` : ""}</b>
                 {[typed.father_name && `தந்தை ${typed.father_name}`, typed.mother_name && `தாய் ${typed.mother_name}`, typed.approx_year && `≈ ${typed.approx_year}`].filter(Boolean).length > 0 &&
                   ` — ${[typed.father_name && `தந்தை / Father ${typed.father_name}`, typed.mother_name && `தாய் / Mother ${typed.mother_name}`, typed.approx_year && `≈ ${typed.approx_year}`].filter(Boolean).join(" · ")}`}
               </p>
             )}
-            {memberId && <p><Link href={`/members/${memberId}`} className="underline" style={{ color: "#0D5C63" }}>உறுப்பினர் / Member</Link></p>}
+            {memberId && <p><Link href={`/members/${memberId}`} className="underline" style={{ color: "var(--primary)" }}>உறுப்பினர் / Member</Link></p>}
           </div>
         </Card>
 
         <Card ta="பதிவேட்டுப் பதிவு" en="Register entry">
           {entryId && !relinking ? (
             <div className="space-y-2 text-sm">
-              <p style={{ color: "#166534" }}><Bi ta="பதிவு இணைக்கப்பட்டது" en="An entry is linked" /> <span className="text-slate-500">· …{String(entryId).slice(-6)}</span></p>
+              <p style={{ color: "var(--on-success-container)" }}><Bi ta="பதிவு இணைக்கப்பட்டது" en="An entry is linked" /> <span className="text-on-surface-variant">· …{String(entryId).slice(-6)}</span></p>
               <LinkedEntry entryId={String(entryId)} />
-              {canLinkNow && <button type="button" className="text-sm underline" style={{ color: "#0D5C63" }} onClick={() => setRelinking(true)}><Bi ta="வேறு பதிவை இணை" en="Link a different entry" /></button>}
+              {canLinkNow && <button type="button" className="text-sm underline" style={{ color: "var(--primary)" }} onClick={() => setRelinking(true)}><Bi ta="வேறு பதிவை இணை" en="Link a different entry" /></button>}
             </div>
           ) : canLinkNow ? (
             <RegisterSearch
@@ -151,7 +151,7 @@ function CertificateWork({ r }: { r: RequestStaffView }) {
               linkError={linkError}
             />
           ) : (
-            <p className="text-sm text-slate-500">இந்த நிலையில் பதிவை மாற்ற முடியாது / The entry cannot be changed at this stage</p>
+            <p className="text-sm text-on-surface-variant">இந்த நிலையில் பதிவை மாற்ற முடியாது / The entry cannot be changed at this stage</p>
           )}
         </Card>
       </div>
@@ -161,7 +161,7 @@ function CertificateWork({ r }: { r: RequestStaffView }) {
           <>
             <Card ta="அங்கீகாரம்" en="Approve">
               {r.status === "approved" ? (
-                <p className="text-sm" style={{ color: "#166534" }}><Bi ta="அங்கீகரிக்கப்பட்டது" en="Approved" /></p>
+                <p className="text-sm" style={{ color: "var(--on-success-container)" }}><Bi ta="அங்கீகரிக்கப்பட்டது" en="Approved" /></p>
               ) : (
                 <div className="space-y-2">
                   {r.status === "submitted" && (
@@ -173,24 +173,24 @@ function CertificateWork({ r }: { r: RequestStaffView }) {
                         className={issueBtn} style={issueAmber} onClick={() => move("approved")}>
                         <Bi ta="அங்கீகரி" en="Approve" />
                       </button>
-                      {approveWhy && <p className="text-xs" style={{ color: "#991b1b" }}>{approveWhy}</p>}
-                      {!entryId && <p className="text-xs text-slate-500">முதலில் பதிவை இணைக்கவும் / Link the register entry first</p>}
+                      {approveWhy && <p className="text-xs" style={{ color: "var(--on-error-container)" }}>{approveWhy}</p>}
+                      {!entryId && <p className="text-xs text-on-surface-variant">முதலில் பதிவை இணைக்கவும் / Link the register entry first</p>}
                     </>
                   )}
-                  {!["submitted", "in_review"].includes(r.status) && <p className="text-sm text-slate-500">இந்த நிலையில் அங்கீகரிக்க முடியாது / Cannot be approved from this status</p>}
+                  {!["submitted", "in_review"].includes(r.status) && <p className="text-sm text-on-surface-variant">இந்த நிலையில் அங்கீகரிக்க முடியாது / Cannot be approved from this status</p>}
                 </div>
               )}
             </Card>
             <Card ta="வழங்கு" en="Issue">
               {r.status !== "approved" || !entryId ? (
-                <p className="text-sm text-slate-500">பதிவை இணைத்து அங்கீகரித்த பின் வழங்கலாம் / Link an entry and approve first</p>
+                <p className="text-sm text-on-surface-variant">பதிவை இணைத்து அங்கீகரித்த பின் வழங்கலாம் / Link an entry and approve first</p>
               ) : (
                 <div className="space-y-3">
                   {waiver.field}
                   <button type="button" disabled={issue.isPending || !waiver.ready || !canApprove} className={issueBtn} style={issueAmber} onClick={doIssue}>
                     <Bi ta="சான்றிதழ் வழங்கு" en="Issue certificate" />
                   </button>
-                  {!canApprove && <p className="text-xs" style={{ color: "#991b1b" }}>வழங்க அனுமதி இல்லை / You may not issue</p>}
+                  {!canApprove && <p className="text-xs" style={{ color: "var(--on-error-container)" }}>வழங்க அனுமதி இல்லை / You may not issue</p>}
                 </div>
               )}
             </Card>
@@ -202,11 +202,11 @@ function CertificateWork({ r }: { r: RequestStaffView }) {
             <div className="text-sm space-y-2">
               <p>எண் / Number: <b>{issuedNo ?? printed?.certificate.number}</b></p>
               {printed && <p>சரிபார்ப்புக் குறியீடு / Verify code: <b className="font-mono tracking-widest">{printed.certificate.verify_code}</b> · {formatDate(printed.certificate.issued_on)}</p>}
-              {printed?.certificate.revoked && <p style={{ color: "#991b1b" }}>ரத்து செய்யப்பட்டது / Revoked: {printed.certificate.revoked_reason}</p>}
+              {printed?.certificate.revoked && <p style={{ color: "var(--on-error-container)" }}>ரத்து செய்யப்பட்டது / Revoked: {printed.certificate.revoked_reason}</p>}
               <Link href={`/office/${r._id}/certificate/print`} className={`inline-block ${issueBtn}`} style={issueAmber}><Bi ta="அச்சுக்குச் செல்" en="Print" /></Link>
             </div>
             {!printed?.certificate.revoked && (
-              <div className="border-t pt-3" style={{ borderColor: "#e2e8f0" }}>
+              <div className="border-t pt-3" style={{ borderColor: "var(--outline-variant)" }}>
                 <RevokeControl certificateId={issuedId} onlyPriest={false} allowed={canApprove} />
               </div>
             )}
@@ -229,7 +229,7 @@ export default function CertificatePage() {
   const staff = r && isStaffView(r) ? r : null;
   return (
     <PageShell title={`${title}${r ? ` · ${requestNo(requestIdOf(r))}` : ""}`} breadcrumb={[{ href: "/office", label: "கோரிக்கைகள் / Queue" }, { href: `/office/${id}`, label: "கோரிக்கை / Request" }, { label: "சான்றிதழ் / Certificate" }]}>
-      {isLoading && <p className="text-sm text-slate-500">ஏற்றுகிறது… / Loading…</p>}
+      {isLoading && <p className="text-sm text-on-surface-variant">ஏற்றுகிறது… / Loading…</p>}
       {res && !res.success && <FormError message={res.message} />}
       {r && r.kind !== "certificate" && <FormError message="இது சான்றிதழ் கோரிக்கை அல்ல / This is not a certificate request" />}
       {staff && staff.kind === "certificate" && <CertificateWork r={staff} />}

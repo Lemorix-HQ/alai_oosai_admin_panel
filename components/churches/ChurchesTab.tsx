@@ -17,24 +17,24 @@ export default function ChurchesTab() {
   const [editing, setEditing] = useState<{ church: Church | null } | null>(null);
   const churches = data?.data ?? [];
 
-  if (isLoading) return <p className="text-sm text-slate-500">ஏற்றுகிறது… / Loading…</p>;
+  if (isLoading) return <p className="text-sm text-on-surface-variant">ஏற்றுகிறது… / Loading…</p>;
 
   return (
     <div className="space-y-3">
       <div className="flex justify-end">
-        <button type="button" onClick={() => setEditing({ church: null })} className="px-3 py-1.5 rounded-lg text-xs font-bold" style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}>
+        <button type="button" onClick={() => setEditing({ church: null })} className="px-3 py-1.5 rounded-lg text-xs font-bold" style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}>
           <Bi ta="+ ஆலயம் சேர்" en="Add church" />
         </button>
       </div>
-      <ul className="bg-white rounded-xl border divide-y" style={{ borderColor: "#e2e8f0" }}>
+      <ul className="bg-surface-container-lowest rounded-xl border divide-y" style={{ borderColor: "var(--outline-variant)" }}>
         {churches.map((c) => (
           <li key={c.id ?? "parish"} className={`flex flex-wrap items-center gap-3 px-4 py-3 ${c.status === "active" ? "" : "opacity-50"}`}>
             <span className="flex-1 min-w-[12rem]">
               <span className="font-semibold">{c.name_ta}</span>
-              {c.short_name_ta && <span className="text-xs text-slate-500"> · {c.short_name_ta}</span>}
-              <span className="block text-xs text-slate-500">{KIND_LABELS[c.kind]}</span>
+              {c.short_name_ta && <span className="text-xs text-on-surface-variant"> · {c.short_name_ta}</span>}
+              <span className="block text-xs text-on-surface-variant">{KIND_LABELS[c.kind]}</span>
             </span>
-            <span className="text-xs text-slate-600">
+            <span className="text-xs text-on-surface-variant">
               {c.feast_ta ? `${c.feast_ta}${feastLabel(c) ? ` — ${feastLabel(c)}` : ""}` : "திருவிழா குறிக்கப்படவில்லை / No feast set"}
               {c.own_announcements ? " · தனி அறிவிப்புப் பக்கம் / Own announcements page" : ""}
             </span>
@@ -51,7 +51,7 @@ export default function ChurchesTab() {
                 </button>
               </>
             ) : (
-              <span className="text-xs text-slate-500">பெயர், திருவிழா: பங்கு அமைப்புகள் / Name and feast: parish settings</span>
+              <span className="text-xs text-on-surface-variant">பெயர், திருவிழா: பங்கு அமைப்புகள் / Name and feast: parish settings</span>
             )}
           </li>
         ))}

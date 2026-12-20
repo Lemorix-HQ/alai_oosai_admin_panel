@@ -49,7 +49,7 @@ function NewRole() {
           </Select>
         </Field>
         {template && (
-          <p className="text-xs" style={{ color: "#0D5C63" }}>
+          <p className="text-xs" style={{ color: "var(--primary)" }}>
             Loaded <strong>{template.name}</strong> and its {template.permissions.length}{" "}
             permissions. The new role records that it came from this one.
           </p>
@@ -91,7 +91,7 @@ export default function NewRolePage() {
       subtitle="Copy a template and narrow it, or build one from scratch."
       breadcrumb={[{ href: "/roles", label: "Roles" }, { label: "New" }]}
     >
-      <Suspense fallback={<p className="text-sm text-slate-500">Loading…</p>}>
+      <Suspense fallback={<p className="text-sm text-on-surface-variant">Loading…</p>}>
         <NewRole />
       </Suspense>
     </PageShell>

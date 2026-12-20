@@ -13,7 +13,7 @@ export const DOC_PRINT_CSS = `
   aside, header, .no-print { display: none !important; }
   main > div > :not(.sheet) { display: none !important; }
   main { margin: 0 !important; padding: 0 !important; min-height: 0 !important; }
-  body, main > div { background: #fff !important; }
+  body, main > div { background: var(--surface-container-lowest) !important; }
   main > div { padding: 0 !important; min-height: 0 !important; }
   .sheet { border: 0 !important; box-shadow: none !important; padding: 0 !important; max-width: none !important; }
   .sheet-keep { break-inside: avoid; }
@@ -45,16 +45,16 @@ export function Letterhead({ parish }: { parish: PrintParish | null }) {
   if (!parish) return null;
   const sameName = parish.name_ta && parish.name_ta === parish.name;
   return (
-    <header className="text-center border-b pb-3 mb-5" style={{ borderColor: "#94a3b8" }}>
+    <header className="text-center border-b pb-3 mb-5" style={{ borderColor: "var(--outline)" }}>
       {parish.logo && (
         // eslint-disable-next-line @next/next/no-img-element -- a parish logo URL, not an optimizable local asset
         <img src={parish.logo} alt="" className="mx-auto mb-2 h-16 w-16 object-contain" />
       )}
       <p className="text-xl font-bold">{parish.name_ta || parish.name}</p>
-      {parish.name_ta && !sameName && <p className="text-sm text-slate-700">{parish.name}</p>}
-      {parish.diocese && <p className="text-xs text-slate-600">{parish.diocese}</p>}
+      {parish.name_ta && !sameName && <p className="text-sm text-on-surface">{parish.name}</p>}
+      {parish.diocese && <p className="text-xs text-on-surface-variant">{parish.diocese}</p>}
       {(parish.address || parish.phone || parish.email) && (
-        <p className="text-xs text-slate-600">{[parish.address, parish.phone, parish.email].filter(Boolean).join(" · ")}</p>
+        <p className="text-xs text-on-surface-variant">{[parish.address, parish.phone, parish.email].filter(Boolean).join(" · ")}</p>
       )}
     </header>
   );
@@ -76,12 +76,12 @@ export function DocFooter({ issuedOn, verifyCode, verifyPath, verifyUrl: configu
         <div>
           <p>வழங்கிய நாள் / Issued on: <b>{formatDate(issuedOn)}</b></p>
         </div>
-        <div className="grid grid-cols-2 gap-10 text-center text-xs text-slate-600">
-          <div><div className="h-16 w-28 border border-dashed border-slate-400" /><p className="mt-1">முத்திரை / Seal</p></div>
-          <div><div className="h-16 w-40 border-b border-slate-500" /><p className="mt-1">{signer ?? "பங்குத்தந்தை / Parish priest"}</p></div>
+        <div className="grid grid-cols-2 gap-10 text-center text-xs text-on-surface-variant">
+          <div><div className="h-16 w-28 border border-dashed border-outline" /><p className="mt-1">முத்திரை / Seal</p></div>
+          <div><div className="h-16 w-40 border-b border-outline" /><p className="mt-1">{signer ?? "பங்குத்தந்தை / Parish priest"}</p></div>
         </div>
       </div>
-      <div className="border-t pt-2 flex items-center gap-4 text-xs text-slate-600" style={{ borderColor: "#cbd5e1" }}>
+      <div className="border-t pt-2 flex items-center gap-4 text-xs text-on-surface-variant" style={{ borderColor: "var(--outline-variant)" }}>
         {qr && (
           // eslint-disable-next-line @next/next/no-img-element -- a generated data URL, nothing to optimise
           <img src={qr} alt={`QR: ${verifyUrl}`} className="h-24 w-24 shrink-0" />

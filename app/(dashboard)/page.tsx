@@ -87,25 +87,25 @@ export default async function DashboardPage() {
         <div className="grid sm:grid-cols-2 gap-3 mb-6">
           <Link
             href="/families?verification_status=not_visited"
-            className="rounded-xl border p-5 bg-white hover:shadow-sm transition-shadow"
-            style={{ borderColor: "#e2e8f0" }}
+            className="rounded-xl border p-5 bg-surface-container-lowest hover:shadow-sm transition-shadow"
+            style={{ borderColor: "var(--outline-variant)" }}
           >
-            <p className="text-2xl font-black" style={{ color: "#9a3412" }}>
+            <p className="text-2xl font-black" style={{ color: "var(--on-orange-container)" }}>
               {stats.unverifiedCount.toLocaleString()}
             </p>
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+            <p className="text-xs font-bold uppercase tracking-wider text-on-surface-variant">
               Families not yet verified at the door
             </p>
           </Link>
           <Link
             href="/families?members_complete=false"
-            className="rounded-xl border p-5 bg-white hover:shadow-sm transition-shadow"
-            style={{ borderColor: "#e2e8f0" }}
+            className="rounded-xl border p-5 bg-surface-container-lowest hover:shadow-sm transition-shadow"
+            style={{ borderColor: "var(--outline-variant)" }}
           >
-            <p className="text-2xl font-black" style={{ color: "#1e40af" }}>
+            <p className="text-2xl font-black" style={{ color: "var(--on-primary-container)" }}>
               {stats.incompleteCount.toLocaleString()}
             </p>
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+            <p className="text-xs font-bold uppercase tracking-wider text-on-surface-variant">
               Families whose member list is incomplete
             </p>
           </Link>
@@ -114,7 +114,7 @@ export default async function DashboardPage() {
 
       {quickActions.length > 0 && (
         <section className="space-y-3">
-          <h2 className="font-bold uppercase text-xs tracking-wider" style={{ color: "#596065" }}>
+          <h2 className="font-bold uppercase text-xs tracking-wider" style={{ color: "var(--on-surface-variant)" }}>
             Quick actions
           </h2>
           <div className="flex flex-wrap gap-2">
@@ -123,7 +123,7 @@ export default async function DashboardPage() {
                 key={a.href}
                 href={a.href}
                 className="flex items-center gap-2 border-2 font-bold px-4 py-2.5 rounded-lg text-sm"
-                style={{ borderColor: "#F59E0B", color: "#d97706" }}
+                style={{ borderColor: "var(--warning)", color: "var(--on-warning-container)" }}
               >
                 <span className="material-symbols-outlined text-[20px]">{a.icon}</span>
                 {a.label}
@@ -134,8 +134,8 @@ export default async function DashboardPage() {
       )}
 
       {!stats && !tree && quickActions.length === 0 && (
-        <div className="bg-white rounded-xl border p-8 text-center" style={{ borderColor: "#e2e8f0" }}>
-          <p className="text-sm text-slate-500">
+        <div className="bg-surface-container-lowest rounded-xl border p-8 text-center" style={{ borderColor: "var(--outline-variant)" }}>
+          <p className="text-sm text-on-surface-variant">
             Your account has no permissions yet. Ask the parish priest to grant you a role.
           </p>
         </div>

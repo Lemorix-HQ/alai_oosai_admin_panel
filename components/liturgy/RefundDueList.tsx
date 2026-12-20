@@ -27,17 +27,17 @@ export default function RefundDueList() {
   }
 
   return (
-    <section className="bg-white rounded-xl border" style={{ borderColor: "#fecaca" }}>
-      <header className="px-4 py-3 border-b" style={{ borderColor: "#fecaca", color: "#991b1b" }}>
+    <section className="bg-surface-container-lowest rounded-xl border" style={{ borderColor: "color-mix(in srgb, var(--error) 40%, transparent)" }}>
+      <header className="px-4 py-3 border-b" style={{ borderColor: "color-mix(in srgb, var(--error) 40%, transparent)", color: "var(--on-error-container)" }}>
         <h3 className="font-bold"><Bi ta={`பணம் திருப்பித் தர வேண்டியவை (${rows.length})`} en={`Refunds due (${rows.length})`} /></h3>
       </header>
       <div className="px-4 pt-3"><FormError message={error} /></div>
-      <ul className="divide-y" style={{ borderColor: "#f1f5f9" }}>
+      <ul className="divide-y" style={{ borderColor: "var(--outline-variant)" }}>
         {rows.map((b) => (
           <li key={b.id} className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
             <span className="flex-1 min-w-[12rem]">
               {b.names.map((n) => n.name_ta).join(", ")}
-              <span className="block text-xs text-slate-500">
+              <span className="block text-xs text-on-surface-variant">
                 {b.occurrences[0] ? formatDate(b.occurrences[0].date) : ""}
                 {b.requested_by_name_ta ? ` · ${b.requested_by_name_ta}` : ""}
                 {b.requested_by_phone ? ` · ${b.requested_by_phone}` : ""}
@@ -45,7 +45,7 @@ export default function RefundDueList() {
               </span>
             </span>
             <span className="font-semibold">{formatPaise(b.amount)}</span>
-            <button type="button" disabled={busy === b.id} onClick={() => done(b.id)} className="px-3 py-1.5 rounded-lg border text-xs font-semibold disabled:opacity-50" style={{ borderColor: "#dce3e9", color: "#0D5C63" }}>
+            <button type="button" disabled={busy === b.id} onClick={() => done(b.id)} className="px-3 py-1.5 rounded-lg border text-xs font-semibold disabled:opacity-50" style={{ borderColor: "var(--outline-variant)", color: "var(--primary)" }}>
               <Bi ta="திருப்பிக் கொடுத்தாயிற்று" en="Mark refunded" />
             </button>
           </li>

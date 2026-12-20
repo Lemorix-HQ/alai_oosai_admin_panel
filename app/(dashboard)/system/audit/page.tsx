@@ -36,17 +36,17 @@ function Entry({ e }: { e: AuditEntry }) {
     Object.keys(e.before ?? {}).length > 0 || Object.keys(e.after ?? {}).length > 0;
 
   return (
-    <li className="px-4 py-3 border-t first:border-t-0" style={{ borderColor: "#e2e8f0" }}>
+    <li className="px-4 py-3 border-t first:border-t-0" style={{ borderColor: "var(--outline-variant)" }}>
       <div className="flex flex-wrap items-center gap-2">
         <StatusPill label={e.action} tone={toneFor(e.action)} />
-        <span className="text-sm font-semibold" style={{ color: "#0D5C63" }}>
+        <span className="text-sm font-semibold" style={{ color: "var(--primary)" }}>
           {nameOf(e.actor_user_id)}
         </span>
-        <span className="text-xs text-slate-500">{e.entity}</span>
+        <span className="text-xs text-on-surface-variant">{e.entity}</span>
         {e.parish_id && typeof e.parish_id !== "string" && (
-          <span className="text-xs text-slate-400">· {e.parish_id.name}</span>
+          <span className="text-xs text-outline">· {e.parish_id.name}</span>
         )}
-        <span className="ml-auto text-xs text-slate-400">
+        <span className="ml-auto text-xs text-outline">
           {formatDateTime(e.createdAt)}
         </span>
       </div>
@@ -54,13 +54,13 @@ function Entry({ e }: { e: AuditEntry }) {
         <button
           onClick={() => setOpen((o) => !o)}
           className="mt-1 text-[11px] font-bold"
-          style={{ color: "#0D5C63" }}
+          style={{ color: "var(--primary)" }}
         >
           {open ? "Hide" : "Show"} what changed
         </button>
       )}
       {open && (
-        <pre className="mt-2 p-3 rounded-lg text-[11px] overflow-x-auto" style={{ backgroundColor: "#f8fafc", color: "#475569" }}>
+        <pre className="mt-2 p-3 rounded-lg text-[11px] overflow-x-auto" style={{ backgroundColor: "var(--surface-container-low)", color: "var(--on-surface-variant)" }}>
           {JSON.stringify({ before: e.before, after: e.after }, null, 2)}
         </pre>
       )}
@@ -109,9 +109,9 @@ function AuditList() {
           },
         ]}
       />
-      <div className="bg-white rounded-xl border" style={{ borderColor: "#e2e8f0" }}>
+      <div className="bg-surface-container-lowest rounded-xl border" style={{ borderColor: "var(--outline-variant)" }}>
         {isLoading ? (
-          <p className="p-6 text-sm text-slate-500">Loading…</p>
+          <p className="p-6 text-sm text-on-surface-variant">Loading…</p>
         ) : rows.length === 0 ? (
           <EmptyState
             icon="history"
@@ -127,7 +127,7 @@ function AuditList() {
         )}
       </div>
       {data?.data && data.data.total > rows.length && (
-        <p className="mt-3 text-xs text-slate-500">
+        <p className="mt-3 text-xs text-on-surface-variant">
           Showing {rows.length} of {data.data.total}.
         </p>
       )}
@@ -141,7 +141,7 @@ export default function AuditPage() {
       title="Audit log"
       subtitle="Who changed what, and when. Role changes above all — they are the ones someone will ask about later."
     >
-      <Suspense fallback={<p className="text-sm text-slate-500">Loading…</p>}>
+      <Suspense fallback={<p className="text-sm text-on-surface-variant">Loading…</p>}>
         <AuditList />
       </Suspense>
     </PageShell>

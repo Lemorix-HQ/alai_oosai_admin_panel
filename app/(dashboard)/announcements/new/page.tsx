@@ -235,25 +235,25 @@ export default function NewAnnouncementPage() {
   };
 
   return (
-    <main className="p-8 min-h-screen" style={{ backgroundColor: "#f7f9fc" }}>
+    <main className="p-8 min-h-screen" style={{ backgroundColor: "var(--surface)" }}>
       {/* Breadcrumbs */}
       <nav className="flex items-center gap-2 mb-6 text-sm">
-        <Link href="/announcements" className="hover:underline" style={{ color: "#596065" }}>
+        <Link href="/announcements" className="hover:underline" style={{ color: "var(--on-surface-variant)" }}>
           Announcements
         </Link>
-        <span className="material-symbols-outlined text-xs" style={{ color: "#abb3b9" }}>
+        <span className="material-symbols-outlined text-xs" style={{ color: "var(--outline)" }}>
           chevron_right
         </span>
-        <span className="font-semibold" style={{ color: "#0D5C63" }}>
+        <span className="font-semibold" style={{ color: "var(--primary)" }}>
           Add New
         </span>
       </nav>
 
       {/* Form Container */}
       <div className="max-w-5xl">
-        <div className="bg-white rounded-xl shadow-sm border p-8" style={{ borderColor: "#f1f5f9" }}>
+        <div className="bg-surface-container-lowest rounded-xl shadow-sm border p-8" style={{ borderColor: "var(--outline-variant)" }}>
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-2xl font-bold" style={{ color: "#0D5C63" }}>
+            <h3 className="text-2xl font-bold" style={{ color: "var(--primary)" }}>
               Create Announcement
             </h3>
           </div>
@@ -263,7 +263,7 @@ export default function NewAnnouncementPage() {
           {apiError && (
             <div
               className="p-3 rounded-lg text-sm font-medium mb-6"
-              style={{ backgroundColor: "rgba(168,56,54,0.1)", color: "#a83836" }}
+              style={{ backgroundColor: "color-mix(in srgb, var(--error) 10%, transparent)", color: "var(--error)" }}
             >
               {apiError}
             </div>
@@ -274,18 +274,18 @@ export default function NewAnnouncementPage() {
             <div className="space-y-2">
               <label
                 className="block text-sm font-bold"
-                style={{ color: "#0D5C63" }}
+                style={{ color: "var(--primary)" }}
                 htmlFor="title"
               >
-                Announcement Title <span style={{ color: "#a83836" }}>*</span>
+                Announcement Title <span style={{ color: "var(--error)" }}>*</span>
               {" "}<LangBadge lang={tamilMode ? "tamil" : "english"} /></label>
               <TamilInput
                 tamilMode={tamilMode}
                 className="w-full px-4 py-3 rounded-lg border outline-none transition-all text-sm"
                 style={{
-                  borderColor: fieldError("title") ? "#a83836" : "#abb3b9",
-                  backgroundColor: "#f0f4f8",
-                  color: "#2c3338",
+                  borderColor: fieldError("title") ? "var(--error)" : "var(--outline-variant)",
+                  backgroundColor: "var(--surface-container-low)",
+                  color: "var(--on-surface)",
                 }}
                 id="title"
                 name="title"
@@ -296,7 +296,7 @@ export default function NewAnnouncementPage() {
                 onBlur={formik.handleBlur}
               />
               {fieldError("title") && (
-                <p className="text-xs" style={{ color: "#a83836" }}>{fieldError("title")}</p>
+                <p className="text-xs" style={{ color: "var(--error)" }}>{fieldError("title")}</p>
               )}
             </div>
 
@@ -304,19 +304,19 @@ export default function NewAnnouncementPage() {
             <div className="space-y-2">
               <label
                 className="block text-sm font-bold"
-                style={{ color: "#0D5C63" }}
+                style={{ color: "var(--primary)" }}
                 htmlFor="date"
               >
-                Date & Time <span style={{ color: "#a83836" }}>*</span>
+                Date & Time <span style={{ color: "var(--error)" }}>*</span>
               </label>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <DateInput
                     className="w-full px-4 py-3 rounded-lg border outline-none transition-all text-sm"
                     style={{
-                      borderColor: fieldError("date") ? "#a83836" : "#abb3b9",
-                      backgroundColor: "#f0f4f8",
-                      color: "#2c3338",
+                      borderColor: fieldError("date") ? "var(--error)" : "var(--outline-variant)",
+                      backgroundColor: "var(--surface-container-low)",
+                      color: "var(--on-surface)",
                     }}
                     id="date"
                     name="date"
@@ -325,16 +325,16 @@ export default function NewAnnouncementPage() {
                     onBlur={formik.handleBlur}
                   />
                   {fieldError("date") && (
-                    <p className="text-xs mt-1" style={{ color: "#a83836" }}>{fieldError("date")}</p>
+                    <p className="text-xs mt-1" style={{ color: "var(--error)" }}>{fieldError("date")}</p>
                   )}
                 </div>
                 <div>
                   <input
                     className="w-full px-4 py-3 rounded-lg border outline-none transition-all text-sm"
                     style={{
-                      borderColor: fieldError("clock") ? "#a83836" : "#abb3b9",
-                      backgroundColor: "#f0f4f8",
-                      color: "#2c3338",
+                      borderColor: fieldError("clock") ? "var(--error)" : "var(--outline-variant)",
+                      backgroundColor: "var(--surface-container-low)",
+                      color: "var(--on-surface)",
                     }}
                     id="clock"
                     name="clock"
@@ -344,7 +344,7 @@ export default function NewAnnouncementPage() {
                     onBlur={formik.handleBlur}
                   />
                   {fieldError("clock") && (
-                    <p className="text-xs mt-1" style={{ color: "#a83836" }}>{fieldError("clock")}</p>
+                    <p className="text-xs mt-1" style={{ color: "var(--error)" }}>{fieldError("clock")}</p>
                   )}
                 </div>
               </div>
@@ -354,18 +354,18 @@ export default function NewAnnouncementPage() {
             <div className="space-y-2">
               <label
                 className="block text-sm font-bold"
-                style={{ color: "#0D5C63" }}
+                style={{ color: "var(--primary)" }}
                 htmlFor="description"
               >
-                Content / Description <span style={{ color: "#a83836" }}>*</span>
+                Content / Description <span style={{ color: "var(--error)" }}>*</span>
               {" "}<LangBadge lang={tamilMode ? "tamil" : "english"} /></label>
               <TamilTextarea
                 tamilMode={tamilMode}
                 className="w-full px-4 py-3 rounded-lg border outline-none transition-all resize-none text-sm"
                 style={{
-                  borderColor: fieldError("description") ? "#a83836" : "#abb3b9",
-                  backgroundColor: "#f0f4f8",
-                  color: "#2c3338",
+                  borderColor: fieldError("description") ? "var(--error)" : "var(--outline-variant)",
+                  backgroundColor: "var(--surface-container-low)",
+                  color: "var(--on-surface)",
                 }}
                 id="description"
                 name="description"
@@ -376,7 +376,7 @@ export default function NewAnnouncementPage() {
                 onBlur={formik.handleBlur}
               />
               {fieldError("description") && (
-                <p className="text-xs" style={{ color: "#a83836" }}>{fieldError("description")}</p>
+                <p className="text-xs" style={{ color: "var(--error)" }}>{fieldError("description")}</p>
               )}
             </div>
 
@@ -384,7 +384,7 @@ export default function NewAnnouncementPage() {
             <div className="space-y-4 pt-4">
               <h4
                 className="text-sm font-extrabold uppercase tracking-wider"
-                style={{ color: "#0D5C63" }}
+                style={{ color: "var(--primary)" }}
               >
                 Media Attachments
               </h4>
@@ -392,26 +392,26 @@ export default function NewAnnouncementPage() {
                 {/* Image Zone */}
                 <div
                   className="border-2 border-dashed rounded-xl p-6 flex flex-col items-center justify-center text-center space-y-3 cursor-pointer"
-                  style={{ borderColor: "#abb3b9", backgroundColor: "#ffffff" }}
+                  style={{ borderColor: "var(--outline-variant)", backgroundColor: "var(--surface-container-lowest)" }}
                   onClick={() => imageRef.current?.click()}
                 >
                   <div
                     className="w-12 h-12 rounded-full flex items-center justify-center"
-                    style={{ backgroundColor: "#abeef6", color: "#0D5C63" }}
+                    style={{ backgroundColor: "var(--primary-container)", color: "var(--primary)" }}
                   >
                     <span className="material-symbols-outlined">image</span>
                   </div>
                   <div>
-                    <p className="text-sm font-bold" style={{ color: "#2c3338" }}>
+                    <p className="text-sm font-bold" style={{ color: "var(--on-surface)" }}>
                       {imageFile ? imageFile.name : "Image"}
                     </p>
-                    <p className="text-xs mt-1" style={{ color: "#596065" }}>
+                    <p className="text-xs mt-1" style={{ color: "var(--on-surface-variant)" }}>
                       Upload image, Max 5MB
                     </p>
                   </div>
                   <button
                     className="font-bold text-xs px-4 py-2 rounded shadow-sm hover:brightness-95 active:scale-95 transition-all"
-                    style={{ backgroundColor: "#F59E0B", color: "#000" }}
+                    style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}
                     type="button"
                   >
                     Browse
@@ -428,26 +428,26 @@ export default function NewAnnouncementPage() {
                 {/* Video Zone */}
                 <div
                   className="border-2 border-dashed rounded-xl p-6 flex flex-col items-center justify-center text-center space-y-3 cursor-pointer"
-                  style={{ borderColor: "#abb3b9", backgroundColor: "#ffffff" }}
+                  style={{ borderColor: "var(--outline-variant)", backgroundColor: "var(--surface-container-lowest)" }}
                   onClick={() => videoRef.current?.click()}
                 >
                   <div
                     className="w-12 h-12 rounded-full flex items-center justify-center"
-                    style={{ backgroundColor: "#abeef6", color: "#0D5C63" }}
+                    style={{ backgroundColor: "var(--primary-container)", color: "var(--primary)" }}
                   >
                     <span className="material-symbols-outlined">video_camera_back</span>
                   </div>
                   <div>
-                    <p className="text-sm font-bold" style={{ color: "#2c3338" }}>
+                    <p className="text-sm font-bold" style={{ color: "var(--on-surface)" }}>
                       {videoFile ? videoFile.name : "Video"}
                     </p>
-                    <p className="text-xs mt-1" style={{ color: "#596065" }}>
+                    <p className="text-xs mt-1" style={{ color: "var(--on-surface-variant)" }}>
                       Upload video, Max 50MB
                     </p>
                   </div>
                   <button
                     className="font-bold text-xs px-4 py-2 rounded shadow-sm hover:brightness-95 active:scale-95 transition-all"
-                    style={{ backgroundColor: "#F59E0B", color: "#000" }}
+                    style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}
                     type="button"
                   >
                     Browse
@@ -464,16 +464,16 @@ export default function NewAnnouncementPage() {
                 {/* Voice Zone */}
                 <div
                   className="border-2 border-dashed rounded-xl p-5 flex flex-col items-center text-center space-y-3"
-                  style={{ borderColor: isRecording ? "#a83836" : audioFile ? "#0D5C63" : "#abb3b9", backgroundColor: "#ffffff" }}
+                  style={{ borderColor: isRecording ? "var(--error)" : audioFile ? "var(--primary)" : "var(--outline-variant)", backgroundColor: "var(--surface-container-lowest)" }}
                 >
                   {/* Mode Toggle */}
-                  <div className="flex w-full rounded-lg overflow-hidden border text-xs font-bold" style={{ borderColor: "#e2e8f0" }}>
+                  <div className="flex w-full rounded-lg overflow-hidden border text-xs font-bold" style={{ borderColor: "var(--outline-variant)" }}>
                     <button
                       type="button"
                       className="flex-1 py-1.5 transition-all"
                       style={{
-                        backgroundColor: voiceMode === "upload" ? "#0D5C63" : "#f0f4f8",
-                        color: voiceMode === "upload" ? "#ffffff" : "#596065",
+                        backgroundColor: voiceMode === "upload" ? "var(--primary)" : "var(--surface-container-low)",
+                        color: voiceMode === "upload" ? "var(--on-primary)" : "var(--on-surface-variant)",
                       }}
                       onClick={() => switchVoiceMode("upload")}
                     >
@@ -483,8 +483,8 @@ export default function NewAnnouncementPage() {
                       type="button"
                       className="flex-1 py-1.5 transition-all"
                       style={{
-                        backgroundColor: voiceMode === "record" ? "#0D5C63" : "#f0f4f8",
-                        color: voiceMode === "record" ? "#ffffff" : "#596065",
+                        backgroundColor: voiceMode === "record" ? "var(--primary)" : "var(--surface-container-low)",
+                        color: voiceMode === "record" ? "var(--on-primary)" : "var(--on-surface-variant)",
                       }}
                       onClick={() => switchVoiceMode("record")}
                     >
@@ -496,21 +496,21 @@ export default function NewAnnouncementPage() {
                     <>
                       <div
                         className="w-12 h-12 rounded-full flex items-center justify-center"
-                        style={{ backgroundColor: "#abeef6", color: "#0D5C63" }}
+                        style={{ backgroundColor: "var(--primary-container)", color: "var(--primary)" }}
                       >
                         <span className="material-symbols-outlined">mic</span>
                       </div>
                       <div>
-                        <p className="text-sm font-bold" style={{ color: "#2c3338" }}>
+                        <p className="text-sm font-bold" style={{ color: "var(--on-surface)" }}>
                           {audioFile ? audioFile.name : "Voice Note"}
                         </p>
-                        <p className="text-xs mt-1" style={{ color: "#596065" }}>
+                        <p className="text-xs mt-1" style={{ color: "var(--on-surface-variant)" }}>
                           Upload audio, Max 10MB
                         </p>
                       </div>
                       <button
                         className="font-bold text-xs px-4 py-2 rounded shadow-sm hover:brightness-95 active:scale-95 transition-all"
-                        style={{ backgroundColor: "#F59E0B", color: "#000" }}
+                        style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}
                         type="button"
                         onClick={() => audioRef.current?.click()}
                       >
@@ -531,8 +531,8 @@ export default function NewAnnouncementPage() {
                         <>
                           {isProcessingAudio ? (
                             <>
-                              <span className="w-8 h-8 border-2 border-current border-t-transparent rounded-full animate-spin" style={{ color: "#0D5C63" }} />
-                              <p className="text-xs" style={{ color: "#596065" }}>Preparing preview…</p>
+                              <span className="w-8 h-8 border-2 border-current border-t-transparent rounded-full animate-spin" style={{ color: "var(--primary)" }} />
+                              <p className="text-xs" style={{ color: "var(--on-surface-variant)" }}>Preparing preview…</p>
                             </>
                           ) : (
                             <>
@@ -540,8 +540,8 @@ export default function NewAnnouncementPage() {
                                 type="button"
                                 className="w-14 h-14 rounded-full flex items-center justify-center shadow-md transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
                                 style={{
-                                  backgroundColor: isRecording ? "#a83836" : "#abeef6",
-                                  color: isRecording ? "#ffffff" : "#0D5C63",
+                                  backgroundColor: isRecording ? "var(--error)" : "var(--primary-container)",
+                                  color: isRecording ? "var(--on-primary)" : "var(--primary)",
                                 }}
                                 disabled={isInitializing}
                                 onClick={isRecording ? stopRecording : startRecording}
@@ -556,21 +556,21 @@ export default function NewAnnouncementPage() {
                               </button>
                               {isRecording ? (
                                 <div className="space-y-1">
-                                  <p className="text-sm font-extrabold tabular-nums" style={{ color: "#a83836" }}>
+                                  <p className="text-sm font-extrabold tabular-nums" style={{ color: "var(--error)" }}>
                                     {formatTime(recordingSeconds)}
                                   </p>
-                                  <p className="text-xs" style={{ color: "#596065" }}>Recording… tap to stop</p>
+                                  <p className="text-xs" style={{ color: "var(--on-surface-variant)" }}>Recording… tap to stop</p>
                                 </div>
                               ) : isInitializing ? (
-                                <p className="text-xs" style={{ color: "#596065" }}>Waiting for microphone…</p>
+                                <p className="text-xs" style={{ color: "var(--on-surface-variant)" }}>Waiting for microphone…</p>
                               ) : (
                                 <div>
-                                  <p className="text-sm font-bold" style={{ color: "#2c3338" }}>Tap to Record</p>
-                                  <p className="text-xs mt-1" style={{ color: "#596065" }}>Records directly in browser</p>
+                                  <p className="text-sm font-bold" style={{ color: "var(--on-surface)" }}>Tap to Record</p>
+                                  <p className="text-xs mt-1" style={{ color: "var(--on-surface-variant)" }}>Records directly in browser</p>
                                 </div>
                               )}
                               {recordingError && (
-                                <p className="text-xs text-center px-1" style={{ color: "#a83836" }}>{recordingError}</p>
+                                <p className="text-xs text-center px-1" style={{ color: "var(--error)" }}>{recordingError}</p>
                               )}
                             </>
                           )}
@@ -580,11 +580,11 @@ export default function NewAnnouncementPage() {
                         <>
                           <div
                             className="w-12 h-12 rounded-full flex items-center justify-center"
-                            style={{ backgroundColor: "#abeef6", color: "#0D5C63" }}
+                            style={{ backgroundColor: "var(--primary-container)", color: "var(--primary)" }}
                           >
                             <span className="material-symbols-outlined">check_circle</span>
                           </div>
-                          <p className="text-xs font-bold" style={{ color: "#0D5C63" }}>
+                          <p className="text-xs font-bold" style={{ color: "var(--primary)" }}>
                             Recording ready · {formatTime(recordingSeconds)}
                           </p>
                           <audio
@@ -596,7 +596,7 @@ export default function NewAnnouncementPage() {
                           <button
                             type="button"
                             className="font-bold text-xs px-4 py-1.5 rounded border transition-all hover:brightness-95 active:scale-95"
-                            style={{ borderColor: "#a83836", color: "#a83836" }}
+                            style={{ borderColor: "var(--error)", color: "var(--error)" }}
                             onClick={discardRecording}
                           >
                             Re-record
@@ -612,18 +612,18 @@ export default function NewAnnouncementPage() {
             {/* Footer Buttons */}
             <div
               className="flex items-center justify-end gap-4 pt-8 border-t"
-              style={{ borderColor: "#f1f5f9" }}
+              style={{ borderColor: "var(--outline-variant)" }}
             >
               <Link
                 href="/announcements"
                 className="px-8 py-3 rounded-lg font-bold border-2 transition-all"
-                style={{ color: "#0D5C63", borderColor: "#0D5C63" }}
+                style={{ color: "var(--primary)", borderColor: "var(--primary)" }}
               >
                 Cancel
               </Link>
               <button
                 className="px-8 py-3 rounded-lg font-bold flex items-center gap-2 shadow-lg hover:brightness-95 active:scale-95 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
-                style={{ backgroundColor: "#865400", color: "#ffffff" }}
+                style={{ backgroundColor: "var(--on-warning-container)", color: "var(--on-primary)" }}
                 type="submit"
                 disabled={formik.isSubmitting}
               >

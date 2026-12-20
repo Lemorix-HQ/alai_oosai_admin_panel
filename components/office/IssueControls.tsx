@@ -10,7 +10,7 @@ import type { FeeWaiver } from "@/actions/office.actions";
 import type { RequestStaffView } from "@/types/office";
 
 const btn = "px-4 py-2.5 rounded-lg text-sm font-bold disabled:opacity-50";
-const amber = { backgroundColor: "#F59E0B", color: "#0D5C63" };
+const amber = { backgroundColor: "var(--primary)", color: "var(--on-primary)" };
 
 /** The waiver the server asks for when the fee is still due: a tick and a reason in Tamil. */
 export function useWaiver(request: RequestStaffView) {
@@ -20,7 +20,7 @@ export function useWaiver(request: RequestStaffView) {
   const ready = !due || (waive && TAMIL_RE.test(reason));
   const payload: FeeWaiver = due && waive ? { waive_fee: true, waive_reason_ta: reason.trim() } : {};
   const field = due ? (
-    <div className="rounded-lg border p-3 space-y-2" style={{ borderColor: "#fcd34d", backgroundColor: "#fffbeb" }}>
+    <div className="rounded-lg border p-3 space-y-2" style={{ borderColor: "color-mix(in srgb, var(--warning) 55%, transparent)", backgroundColor: "var(--warning-container)" }}>
       <p className="text-sm font-semibold"><Bi ta="கட்டணம் இன்னும் செலுத்தப்படவில்லை" en="The fee is still due: take payment, or waive it" /></p>
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" checked={waive} onChange={(e) => setWaive(e.target.checked)} />
@@ -49,11 +49,11 @@ export function RevokeControl({ certificateId, onlyPriest, allowed, onDone }: { 
       <BField ta="ரத்துக்கான காரணம் (தமிழ்)" en="Reason (Tamil)" required lang="tamil" error={reason && !TAMIL_RE.test(reason) ? NOT_TAMIL : null}>
         <TamilTextInput maxLength={500} value={reason} disabled={!allowed} onChange={(e) => setReason(e.target.value)} />
       </BField>
-      {why && <p className="text-xs" style={{ color: "#991b1b" }}>{why}</p>}
+      {why && <p className="text-xs" style={{ color: "var(--on-error-container)" }}>{why}</p>}
       <ConfirmDialog
         trigger={
           <button type="button" disabled={!allowed || !TAMIL_RE.test(reason) || revoke.isPending} title={why ?? undefined}
-            className={btn} style={{ border: "1px solid #fca5a5", color: "#991b1b", backgroundColor: "#fff" }}>
+            className={btn} style={{ border: "1px solid color-mix(in srgb, var(--error) 45%, transparent)", color: "var(--on-error-container)", backgroundColor: "var(--surface-container-lowest)" }}>
             <Bi ta="ரத்து செய்" en="Revoke" />
           </button>
         }

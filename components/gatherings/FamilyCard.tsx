@@ -5,7 +5,7 @@ import type { GatheringRoster } from "@/src/types";
 
 export type RosterFamily = GatheringRoster["families"][number];
 
-const box = "h-5 w-5 shrink-0 accent-[#0D5C63]";
+const box = "h-5 w-5 shrink-0 accent-[var(--primary)]";
 
 /**
  * One household on the attendance sheet: a "Whole family" box that ticks or
@@ -36,12 +36,12 @@ export default function FamilyCard({
 
   return (
     <section
-      className="bg-white rounded-xl border overflow-hidden"
-      style={{ borderColor: "#dce3e9" }}
+      className="bg-surface-container-lowest rounded-xl border overflow-hidden"
+      style={{ borderColor: "var(--outline-variant)" }}
     >
       <label
         className="flex items-center gap-3 px-4 min-h-[44px] py-2 border-b cursor-pointer"
-        style={{ borderColor: "#eef2f5", backgroundColor: "#f7f9fc" }}
+        style={{ borderColor: "var(--outline-variant)", backgroundColor: "var(--surface)" }}
       >
         <input
           type="checkbox"
@@ -54,23 +54,23 @@ export default function FamilyCard({
           onChange={() => onToggleAll(family, !all)}
           aria-label={`Whole family ${family.family_code}`}
         />
-        <span className="font-mono font-bold" style={{ color: "#0D5C63" }}>
+        <span className="font-mono font-bold" style={{ color: "var(--primary)" }}>
           {family.family_code}
         </span>
-        <span className="text-xs text-slate-500">Whole family</span>
-        <span className="ml-auto text-xs font-semibold text-slate-500 tabular-nums">
+        <span className="text-xs text-on-surface-variant">Whole family</span>
+        <span className="ml-auto text-xs font-semibold text-on-surface-variant tabular-nums">
           {here} / {family.members.length}
         </span>
       </label>
 
       {family.members.length === 0 ? (
-        <p className="px-4 py-3 text-sm text-slate-500">No active members.</p>
+        <p className="px-4 py-3 text-sm text-on-surface-variant">No active members.</p>
       ) : (
         <ul>
           {members.map((m) => {
             const { primary, secondary } = memberName(m);
             return (
-              <li key={m._id} className="border-b last:border-b-0" style={{ borderColor: "#eef2f5" }}>
+              <li key={m._id} className="border-b last:border-b-0" style={{ borderColor: "var(--outline-variant)" }}>
                 <label className="flex items-center gap-3 px-4 min-h-[44px] py-2 cursor-pointer">
                   <input
                     type="checkbox"
@@ -80,11 +80,11 @@ export default function FamilyCard({
                     onChange={() => onToggle(m._id)}
                   />
                   <span className="min-w-0">
-                    <span className="block text-sm break-words" style={{ color: "#2c3338" }}>
+                    <span className="block text-sm break-words" style={{ color: "var(--on-surface)" }}>
                       {primary}
                     </span>
                     {secondary && (
-                      <span className="block text-xs text-slate-500 break-words">{secondary}</span>
+                      <span className="block text-xs text-on-surface-variant break-words">{secondary}</span>
                     )}
                   </span>
                 </label>

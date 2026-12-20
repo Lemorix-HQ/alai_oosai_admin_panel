@@ -23,7 +23,7 @@ export default function OfficeVerifyPage() {
       <div className="max-w-md space-y-4">
         <form className="flex flex-col sm:flex-row gap-2 sm:items-end" onSubmit={(e) => { e.preventDefault(); if (code.trim()) verify.mutate(code); }}>
           <BField ta="சரிபார்ப்புக் குறியீடு" en="Verify code"><TextInput value={code} maxLength={16} className="font-mono uppercase" onChange={(e) => setCode(e.target.value)} /></BField>
-          <button type="submit" disabled={!code.trim() || verify.isPending} className="px-4 py-2.5 rounded-lg text-sm font-bold disabled:opacity-50" style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}><Bi ta="சரிபார்" en="Check" /></button>
+          <button type="submit" disabled={!code.trim() || verify.isPending} className="px-4 py-2.5 rounded-lg text-sm font-bold disabled:opacity-50" style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}><Bi ta="சரிபார்" en="Check" /></button>
         </form>
         {res && !res.success && <FormError message={res.message} />}
         {res?.success && res.data && <VerifyResultCard result={res.data} />}

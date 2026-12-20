@@ -45,13 +45,13 @@ export default function QrCodeManagementPage() {
       )}
 
       {!parishId ? (
-        <p className="text-sm text-slate-500 mt-4">
+        <p className="text-sm text-on-surface-variant mt-4">
           {isSuperAdmin ? "Choose a parish to generate its link." : "No parish is bound to this account."}
         </p>
       ) : isLoading ? (
-        <p className="text-sm text-slate-500 mt-4">Loading…</p>
+        <p className="text-sm text-on-surface-variant mt-4">Loading…</p>
       ) : !parish ? (
-        <p className="text-sm text-slate-500 mt-4">Could not load this parish.</p>
+        <p className="text-sm text-on-surface-variant mt-4">Could not load this parish.</p>
       ) : (
         <LinkAndQr code={parish.code} name={parish.name} />
       )}
@@ -91,18 +91,18 @@ function LinkAndQr({ code, name }: { code: string; name: string }) {
   return (
     <div className="mt-4 grid gap-4 sm:grid-cols-2">
       <FormCard title={`Self-service link — ${name}`}>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-on-surface-variant">
           Share this link, or the QR code beside it, so a household lands directly on its own
           parish&apos;s form — no parish picker for them to get wrong.
         </p>
-        <div className="rounded-lg border p-3 text-sm font-mono break-all" style={{ borderColor: "#e2e8f0" }}>
+        <div className="rounded-lg border p-3 text-sm font-mono break-all" style={{ borderColor: "var(--outline-variant)" }}>
           {url}
         </div>
         <button
           type="button"
           onClick={copy}
           className="px-3 py-2 rounded-lg text-xs font-bold self-start"
-          style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}
+          style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}
         >
           {copied ? "Copied" : "Copy link"}
         </button>
@@ -117,13 +117,13 @@ function LinkAndQr({ code, name }: { code: string; name: string }) {
               href={qrDataUrl}
               download={`${code}-family-update-qr.png`}
               className="px-3 py-2 rounded-lg border text-xs font-bold"
-              style={{ borderColor: "#e2e8f0", color: "#0D5C63" }}
+              style={{ borderColor: "var(--outline-variant)", color: "var(--primary)" }}
             >
               Download PNG
             </a>
           </div>
         ) : (
-          <p className="text-sm text-slate-500">Generating…</p>
+          <p className="text-sm text-on-surface-variant">Generating…</p>
         )}
       </FormCard>
     </div>

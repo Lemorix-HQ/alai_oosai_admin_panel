@@ -79,14 +79,14 @@ export default function VisitRoundPage({ params }: { params: Promise<{ id: strin
   if (isLoading) {
     return (
       <PageShell title="Visit round">
-        <p className="text-sm text-slate-500">Loading…</p>
+        <p className="text-sm text-on-surface-variant">Loading…</p>
       </PageShell>
     );
   }
   if (!round) {
     return (
       <PageShell title="Visit round">
-        <p className="text-sm text-slate-500">Round not found.</p>
+        <p className="text-sm text-on-surface-variant">Round not found.</p>
       </PageShell>
     );
   }
@@ -116,7 +116,7 @@ export default function VisitRoundPage({ params }: { params: Promise<{ id: strin
               trigger={
                 <button
                   className="font-bold py-2.5 px-5 rounded-lg inline-flex items-center gap-2 shadow-sm"
-                  style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}
+                  style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}
                 >
                   <span className="material-symbols-outlined text-[20px]">check_circle</span>
                   Complete round
@@ -145,7 +145,7 @@ export default function VisitRoundPage({ params }: { params: Promise<{ id: strin
         />
       </div>
 
-      <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500 mb-3">
+      <h2 className="text-sm font-bold uppercase tracking-wider text-on-surface-variant mb-3">
         Families in this Anbiyam
       </h2>
 
@@ -156,7 +156,7 @@ export default function VisitRoundPage({ params }: { params: Promise<{ id: strin
           description="Nothing to visit on this round."
         />
       ) : (
-        <div className="rounded-xl border bg-white divide-y" style={{ borderColor: "#e2e8f0" }}>
+        <div className="rounded-xl border bg-surface-container-lowest divide-y" style={{ borderColor: "var(--outline-variant)" }}>
           {checklist.map(({ family, visit, pending }) => (
             <div
               key={family._id}
@@ -166,11 +166,11 @@ export default function VisitRoundPage({ params }: { params: Promise<{ id: strin
                 <Link
                   href={`/families/${family._id}`}
                   className="font-mono font-bold hover:underline"
-                  style={{ color: "#0D5C63" }}
+                  style={{ color: "var(--primary)" }}
                 >
                   {family.family_code}
                 </Link>
-                <p className="text-xs text-slate-500 truncate">
+                <p className="text-xs text-on-surface-variant truncate">
                   {family.primary_phone || "—"}
                   {visit ? ` · ${formatDateOr(visit.visit_date)}` : ""}
                   {visit?.acknowledgement ? ` · ${visit.acknowledgement}` : ""}
@@ -182,7 +182,7 @@ export default function VisitRoundPage({ params }: { params: Promise<{ id: strin
                   <Link
                     href={`/submissions?family_id=${family._id}`}
                     className="text-xs font-bold px-2.5 py-1 rounded-full inline-flex items-center gap-1 whitespace-nowrap"
-                    style={{ backgroundColor: "#abeef6", color: "#0a5b62" }}
+                    style={{ backgroundColor: "var(--primary-container)", color: "var(--on-primary-container)" }}
                     title="This household filled its own details in before you arrived"
                   >
                     <span className="material-symbols-outlined text-[14px]">drafts</span>
@@ -202,7 +202,7 @@ export default function VisitRoundPage({ params }: { params: Promise<{ id: strin
                     onClick={() => setRecording(family)}
                     disabled={closed}
                     className="text-sm font-bold py-2 px-4 rounded-lg border disabled:opacity-40"
-                    style={{ color: "#0D5C63", borderColor: "#cbd5e1" }}
+                    style={{ color: "var(--primary)", borderColor: "var(--outline-variant)" }}
                   >
                     {visit ? "Visit again" : "Record visit"}
                   </button>

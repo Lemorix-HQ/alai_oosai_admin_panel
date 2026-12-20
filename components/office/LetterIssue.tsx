@@ -35,12 +35,12 @@ function IssuedLetter({ r, canonical }: { r: RequestStaffView; canonical: boolea
       {l && (
         <>
           <p>சரிபார்ப்புக் குறியீடு / Verify code: <b className="font-mono tracking-widest">{l.verify_code}</b> · {formatDate(l.issued_on)}</p>
-          {l.revoked ? <p style={{ color: "#991b1b" }}>ரத்து செய்யப்பட்டது / Revoked: {l.revoked_reason}</p> : <LetterWarnings letter={l} />}
+          {l.revoked ? <p style={{ color: "var(--on-error-container)" }}>ரத்து செய்யப்பட்டது / Revoked: {l.revoked_reason}</p> : <LetterWarnings letter={l} />}
         </>
       )}
       <Link href={`/office/${r._id}/letter/print`} className={`inline-block ${issueBtn}`} style={issueAmber}><Bi ta="அச்சுக்குச் செல்" en="Print" /></Link>
       {!l?.revoked && (
-        <div className="border-t pt-3" style={{ borderColor: "#e2e8f0" }}>
+        <div className="border-t pt-3" style={{ borderColor: "var(--outline-variant)" }}>
           <RevokeControl certificateId={certId} onlyPriest={canonical} allowed={canRevoke} />
         </div>
       )}
@@ -57,7 +57,7 @@ export function LetterIssue({ r }: { r: RequestStaffView }) {
   const [error, setError] = useState<string | null>(null);
   const issued = Boolean(r.details.certificate_issue_id);
   if (issued) return <IssuedLetter r={r} canonical={false} />;
-  if (r.status !== "approved") return <p className="text-sm text-slate-500">கோரிக்கையை அங்கீகரித்த பின் வழங்கலாம் / Approve the request first, then issue</p>;
+  if (r.status !== "approved") return <p className="text-sm text-on-surface-variant">கோரிக்கையை அங்கீகரித்த பின் வழங்கலாம் / Approve the request first, then issue</p>;
   const extraBad = extra.trim() !== "" && !TAMIL_RE.test(extra);
   return (
     <div className="space-y-3">
@@ -73,7 +73,7 @@ export function LetterIssue({ r }: { r: RequestStaffView }) {
         }}>
         <Bi ta="கடிதம் வழங்கு" en="Issue letter" />
       </button>
-      {!can(P.service.approve) && <p className="text-xs" style={{ color: "#991b1b" }}>வழங்க அனுமதி இல்லை / You may not issue</p>}
+      {!can(P.service.approve) && <p className="text-xs" style={{ color: "var(--on-error-container)" }}>வழங்க அனுமதி இல்லை / You may not issue</p>}
       <FormError message={error} />
     </div>
   );
@@ -94,8 +94,8 @@ export function CanonicalLetterIssue({ r }: { r: RequestStaffView }) {
   const [error, setError] = useState<string | null>(null);
 
   if (r.details.certificate_issue_id) return <IssuedLetter r={r} canonical />;
-  if (!allowed) return <p className="text-sm text-slate-500">இந்தக் கடிதத்தைப் பங்குத்தந்தை மட்டுமே வழங்க முடியும் / Only the parish priest can issue this letter</p>;
-  if (r.status !== "completed") return <p className="text-sm text-slate-500">சந்திப்பு நிறைவான பின் வழங்கலாம் / Complete the meeting first, then issue the letter</p>;
+  if (!allowed) return <p className="text-sm text-on-surface-variant">இந்தக் கடிதத்தைப் பங்குத்தந்தை மட்டுமே வழங்க முடியும் / Only the parish priest can issue this letter</p>;
+  if (r.status !== "completed") return <p className="text-sm text-on-surface-variant">சந்திப்பு நிறைவான பின் வழங்கலாம் / Complete the meeting first, then issue the letter</p>;
 
   const members = familyQ.data?.data?.members ?? [];
   const extraBad = extra.trim() !== "" && !TAMIL_RE.test(extra);

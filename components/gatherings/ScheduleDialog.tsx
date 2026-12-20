@@ -53,11 +53,11 @@ export default function ScheduleDialog({
       onClose={onClose}
     >
       <form onSubmit={submit} className="space-y-4">
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-on-surface-variant">
           The Anbiyam meets on this day every month.
         </p>
         <div className="grid grid-cols-3 gap-3">
-          <label className="block text-sm font-medium text-slate-700">
+          <label className="block text-sm font-medium text-on-surface">
             Week
             <Select aria-label="Week of month" value={week} onChange={(e) => setWeek(e.target.value)} className="mt-1">
               <option value="">Week</option>
@@ -68,7 +68,7 @@ export default function ScheduleDialog({
               ))}
             </Select>
           </label>
-          <label className="block text-sm font-medium text-slate-700">
+          <label className="block text-sm font-medium text-on-surface">
             Day
             <Select aria-label="Day of week" value={weekday} onChange={(e) => setWeekday(e.target.value)} className="mt-1">
               <option value="">Day</option>
@@ -79,7 +79,7 @@ export default function ScheduleDialog({
               ))}
             </Select>
           </label>
-          <label className="block text-sm font-medium text-slate-700">
+          <label className="block text-sm font-medium text-on-surface">
             Time
             <TextInput
               aria-label="Meeting time, 24-hour HH:mm"
@@ -93,7 +93,7 @@ export default function ScheduleDialog({
         </div>
 
         {error && (
-          <p role="alert" className="text-sm" style={{ color: "#991b1b" }}>
+          <p role="alert" className="text-sm" style={{ color: "var(--on-error-container)" }}>
             {error}
           </p>
         )}
@@ -102,8 +102,8 @@ export default function ScheduleDialog({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2.5 rounded-lg border bg-white text-sm font-medium"
-            style={{ borderColor: "#dce3e9" }}
+            className="px-4 py-2.5 rounded-lg border bg-surface-container-lowest text-sm font-medium"
+            style={{ borderColor: "var(--outline-variant)" }}
           >
             Close
           </button>
@@ -111,7 +111,7 @@ export default function ScheduleDialog({
             type="submit"
             disabled={!ready || setSchedule.isPending}
             className="px-5 py-2.5 rounded-lg text-sm font-bold disabled:opacity-50"
-            style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}
+            style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}
           >
             {setSchedule.isPending ? "Saving…" : "Save"}
           </button>
