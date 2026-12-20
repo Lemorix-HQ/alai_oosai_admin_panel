@@ -9,24 +9,24 @@ export default function LanguageToggle({ tamilMode, onToggle }: LanguageTogglePr
   return (
     <div
       className="flex items-center gap-3 mb-6 px-4 py-2.5 rounded-lg"
-      style={{ backgroundColor: "#f0f4f8" }}
+      style={{ backgroundColor: "var(--surface-container-low)" }}
     >
-      <span className="material-symbols-outlined text-base" style={{ color: "#596065" }}>
+      <span className="material-symbols-outlined text-base" style={{ color: "var(--on-surface-variant)" }}>
         translate
       </span>
-      <span className="text-xs font-semibold uppercase tracking-wide" style={{ color: "#596065" }}>
+      <span className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--on-surface-variant)" }}>
         Input Language
       </span>
       <div
         className="flex rounded-lg overflow-hidden border ml-auto"
-        style={{ borderColor: "#0D5C63" }}
+        style={{ borderColor: "var(--primary)" }}
       >
         <button
           type="button"
           className="px-4 py-1.5 text-sm font-bold transition-all"
           style={{
-            backgroundColor: tamilMode ? "#0D5C63" : "transparent",
-            color: tamilMode ? "#ffffff" : "#0D5C63",
+            backgroundColor: tamilMode ? "var(--primary)" : "transparent",
+            color: tamilMode ? "var(--on-primary)" : "var(--primary)",
           }}
           onClick={() => { if (!tamilMode) onToggle(); }}
         >
@@ -36,8 +36,8 @@ export default function LanguageToggle({ tamilMode, onToggle }: LanguageTogglePr
           type="button"
           className="px-4 py-1.5 text-sm font-bold transition-all"
           style={{
-            backgroundColor: !tamilMode ? "#0D5C63" : "transparent",
-            color: !tamilMode ? "#ffffff" : "#0D5C63",
+            backgroundColor: !tamilMode ? "var(--primary)" : "transparent",
+            color: !tamilMode ? "var(--on-primary)" : "var(--primary)",
           }}
           onClick={() => { if (tamilMode) onToggle(); }}
         >

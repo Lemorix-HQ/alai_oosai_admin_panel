@@ -159,8 +159,8 @@ export default function TamilTextarea({
       {showSuggestions && tamilMode && suggestions.length > 0 && (
         <div
           ref={listRef}
-          className="absolute z-50 top-full left-0 mt-1 bg-white border rounded-lg shadow-lg min-w-[180px] overflow-hidden"
-          style={{ borderColor: "#e2e8f0" }}
+          className="absolute z-50 top-full left-0 mt-1 bg-surface-container-lowest border rounded-lg shadow-lg min-w-[180px] overflow-hidden"
+          style={{ borderColor: "var(--outline-variant)" }}
         >
           {suggestions.map((s, i) => (
             <button
@@ -168,8 +168,8 @@ export default function TamilTextarea({
               type="button"
               className="w-full text-left px-4 py-2 text-sm font-medium transition-colors flex items-center justify-between gap-2"
               style={{
-                backgroundColor: i === activeIndex ? "#e6f7f8" : "",
-                color: i === activeIndex ? "#0D5C63" : "#2c3338",
+                backgroundColor: i === activeIndex ? "var(--primary-tint)" : "",
+                color: i === activeIndex ? "var(--primary)" : "var(--on-surface)",
               }}
               onMouseEnter={() => setActiveIndex(i)}
               onMouseLeave={() => setActiveIndex(-1)}
@@ -179,7 +179,7 @@ export default function TamilTextarea({
               {i === activeIndex && (
                 <span
                   className="text-xs font-bold px-1.5 py-0.5 rounded"
-                  style={{ backgroundColor: "#0D5C63", color: "#fff", fontSize: "10px" }}
+                  style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)", fontSize: "10px" }}
                 >
                   ↵
                 </span>
@@ -188,15 +188,15 @@ export default function TamilTextarea({
           ))}
           <div
             className="px-3 py-1.5 flex items-center gap-3 border-t"
-            style={{ borderColor: "#f1f5f9", backgroundColor: "#f8fafc" }}
+            style={{ borderColor: "var(--outline-variant)", backgroundColor: "var(--surface-container-low)" }}
           >
-            <span className="text-xs flex items-center gap-1" style={{ color: "#abb3b9" }}>
-              <kbd className="px-1 py-0.5 rounded text-xs border" style={{ borderColor: "#dce3e9", backgroundColor: "#fff" }}>↑</kbd>
-              <kbd className="px-1 py-0.5 rounded text-xs border" style={{ borderColor: "#dce3e9", backgroundColor: "#fff" }}>↓</kbd>
+            <span className="text-xs flex items-center gap-1" style={{ color: "var(--outline)" }}>
+              <kbd className="px-1 py-0.5 rounded text-xs border" style={{ borderColor: "var(--outline-variant)", backgroundColor: "var(--surface-container-lowest)" }}>↑</kbd>
+              <kbd className="px-1 py-0.5 rounded text-xs border" style={{ borderColor: "var(--outline-variant)", backgroundColor: "var(--surface-container-lowest)" }}>↓</kbd>
               navigate
             </span>
-            <span className="text-xs flex items-center gap-1" style={{ color: "#abb3b9" }}>
-              <kbd className="px-1 py-0.5 rounded text-xs border" style={{ borderColor: "#dce3e9", backgroundColor: "#fff" }}>↵</kbd>
+            <span className="text-xs flex items-center gap-1" style={{ color: "var(--outline)" }}>
+              <kbd className="px-1 py-0.5 rounded text-xs border" style={{ borderColor: "var(--outline-variant)", backgroundColor: "var(--surface-container-lowest)" }}>↵</kbd>
               select
             </span>
           </div>

@@ -38,7 +38,7 @@ export default function ResourceTable<T extends { _id: string }>({
 }) {
   if (rows.length === 0) {
     return (
-      <div className="bg-white rounded-xl border" style={{ borderColor: "#e2e8f0" }}>
+      <div className="bg-surface-container-lowest rounded-xl border" style={{ borderColor: "var(--outline-variant)" }}>
         <EmptyState {...empty} />
       </div>
     );
@@ -54,19 +54,19 @@ export default function ResourceTable<T extends { _id: string }>({
         {rows.map((row) => {
           const body = (
             <div
-              className="bg-white rounded-xl border p-4 space-y-2"
-              style={{ borderColor: "#e2e8f0" }}
+              className="bg-surface-container-lowest rounded-xl border p-4 space-y-2"
+              style={{ borderColor: "var(--outline-variant)" }}
             >
-              <div className="font-bold text-sm" style={{ color: "#0D5C63" }}>
+              <div className="font-bold text-sm" style={{ color: "var(--primary)" }}>
                 {primary.render(row)}
               </div>
               <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5">
                 {rest.map((c) => (
                   <div key={c.key} className="min-w-0">
-                    <dt className="text-[10px] uppercase tracking-wider font-bold text-slate-400">
+                    <dt className="text-[10px] uppercase tracking-wider font-bold text-outline">
                       {c.header}
                     </dt>
-                    <dd className="text-sm text-slate-700 truncate">{c.render(row)}</dd>
+                    <dd className="text-sm text-on-surface truncate">{c.render(row)}</dd>
                   </div>
                 ))}
               </dl>
@@ -84,17 +84,17 @@ export default function ResourceTable<T extends { _id: string }>({
 
       {/* Table — sm and up */}
       <div
-        className="hidden sm:block bg-white rounded-xl border overflow-hidden"
-        style={{ borderColor: "#e2e8f0" }}
+        className="hidden sm:block bg-surface-container-lowest rounded-xl border overflow-hidden"
+        style={{ borderColor: "var(--outline-variant)" }}
       >
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr style={{ backgroundColor: "#f1f5f9" }}>
+              <tr style={{ backgroundColor: "var(--surface-container)" }}>
                 {columns.map((c) => (
                   <th
                     key={c.key}
-                    className={`px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500 ${
+                    className={`px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-on-surface-variant ${
                       c.secondary ? "hidden lg:table-cell" : ""
                     } ${c.className ?? ""}`}
                   >
@@ -107,8 +107,8 @@ export default function ResourceTable<T extends { _id: string }>({
               {rows.map((row) => (
                 <tr
                   key={row._id}
-                  className="border-t hover:bg-slate-50 transition-colors"
-                  style={{ borderColor: "#e2e8f0" }}
+                  className="border-t hover:bg-surface-container-low transition-colors"
+                  style={{ borderColor: "var(--outline-variant)" }}
                 >
                   {columns.map((c) => (
                     <td
@@ -121,7 +121,7 @@ export default function ResourceTable<T extends { _id: string }>({
                         <Link
                           href={rowHref(row)}
                           className="font-semibold hover:underline"
-                          style={{ color: "#0D5C63" }}
+                          style={{ color: "var(--primary)" }}
                         >
                           {c.render(row)}
                         </Link>

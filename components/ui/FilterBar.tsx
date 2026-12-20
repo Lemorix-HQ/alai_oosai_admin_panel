@@ -108,8 +108,8 @@ export default function FilterBar({
             key={f.key}
             value={params.get(f.key) ?? ""}
             onChange={(e) => setFilter(f.key, e.target.value)}
-            className="shrink-0 field-sizing-content px-3 py-2.5 rounded-lg border bg-white text-sm outline-none"
-            style={{ borderColor: "#dce3e9" }}
+            className="shrink-0 field-sizing-content px-3 py-2.5 rounded-lg border bg-surface-container-lowest text-sm outline-none"
+            style={{ borderColor: "var(--outline-variant)" }}
           >
             <option value="">{f.unsetLabel ?? `${f.label}: All`}</option>
             {f.options.map((o) => (
@@ -125,8 +125,8 @@ export default function FilterBar({
               setTerm("");
               router.replace(pathname, { scroll: false });
             }}
-            className="shrink-0 whitespace-nowrap px-3 py-2.5 rounded-lg border bg-white text-sm font-medium"
-            style={{ borderColor: "#dce3e9", color: "#0D5C63" }}
+            className="shrink-0 whitespace-nowrap px-3 py-2.5 rounded-lg border bg-surface-container-lowest text-sm font-medium"
+            style={{ borderColor: "var(--outline-variant)", color: "var(--primary)" }}
           >
             Clear ({active})
           </button>

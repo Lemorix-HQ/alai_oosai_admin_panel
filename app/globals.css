@@ -72,6 +72,19 @@
   --on-error-container: #7f1d1d;
   --on-error: #ffffff;
 
+  /* Tinted selection / hover wash, and categorical accents (badges, calendar
+     categories) that must stay distinct from each other and from the blues. */
+  --primary-tint: #eaf3fd;
+  --purple-container: #ede9fe;
+  --on-purple-container: #5b21b6;
+  --pink-container: #fce7f3;
+  --on-pink-container: #9d174d;
+  --orange-container: #ffedd5;
+  --on-orange-container: #9a3412;
+  --cyan-container: #ccfbf1;
+  --on-cyan-container: #115e59;
+
+  --shadow-tint: rgb(21 58 117 / 0.1);
   --scrim: rgb(12 24 41 / 0.45);
   --focus-ring: color-mix(in srgb, var(--primary) 35%, transparent);
   --login-gradient: linear-gradient(160deg, #ffffff 0%, #d6e9fb 55%, #9accf5 100%);
@@ -130,6 +143,17 @@
   --on-error-container: #fecaca;
   --on-error: #450a0a;
 
+  --primary-tint: #14304f;
+  --purple-container: #2a2152;
+  --on-purple-container: #ddd6fe;
+  --pink-container: #3f1730;
+  --on-pink-container: #fbcfe8;
+  --orange-container: #3a2110;
+  --on-orange-container: #fed7aa;
+  --cyan-container: #0f3330;
+  --on-cyan-container: #99f6e4;
+
+  --shadow-tint: rgb(0 0 0 / 0.4);
   --scrim: rgb(2 8 18 / 0.65);
   --login-gradient: linear-gradient(160deg, #0c1829 0%, #153a75 100%);
 
@@ -228,6 +252,15 @@
   --color-on-error-container: var(--on-error-container);
   --color-on-error: var(--on-error);
   --color-scrim: var(--scrim);
+  --color-primary-tint: var(--primary-tint);
+  --color-purple-container: var(--purple-container);
+  --color-on-purple-container: var(--on-purple-container);
+  --color-pink-container: var(--pink-container);
+  --color-on-pink-container: var(--on-pink-container);
+  --color-orange-container: var(--orange-container);
+  --color-on-orange-container: var(--on-orange-container);
+  --color-cyan-container: var(--cyan-container);
+  --color-on-cyan-container: var(--on-cyan-container);
 
   /* The existing shadow-* classes pick up the elevation scale. */
   --shadow: var(--elev-1);

@@ -24,7 +24,7 @@ export default function AppShell({
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: "#f7f9fc" }}>
+    <div className="min-h-screen" style={{ backgroundColor: "var(--surface)" }}>
       <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} />
       <Header
         parishName={parishName}

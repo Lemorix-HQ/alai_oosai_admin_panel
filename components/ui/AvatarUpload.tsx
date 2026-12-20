@@ -92,11 +92,11 @@ export default function AvatarUpload({
           disabled={busy}
           onClick={() => input.current?.click()}
           className="px-3 py-2 rounded-lg border text-sm font-bold disabled:opacity-60"
-          style={{ borderColor: "#abb3b9", color: "#0D5C63" }}
+          style={{ borderColor: "var(--outline-variant)", color: "var(--primary)" }}
         >
           {busy ? "Uploading…" : value ? "Replace photo" : "Add photo"}
         </button>
-        <p className="text-xs" style={{ color: "#596065" }}>
+        <p className="text-xs" style={{ color: "var(--on-surface-variant)" }}>
           {error ?? hint ?? "JPEG, PNG, GIF or WebP. Up to 5 MB."}
         </p>
       </div>
