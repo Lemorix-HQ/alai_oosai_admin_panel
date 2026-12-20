@@ -245,18 +245,27 @@ function IdentifyForm({
       <form onSubmit={submit} className="touch-form space-y-4">
         {/* Read-only: the parish comes from the link or QR code that opened
             this page, never a dropdown the household can get wrong. */}
-        <div className="flex items-center gap-3 rounded-lg border p-3" style={{ borderColor: "var(--outline-variant)" }}>
+        <div
+          className="flex flex-col items-center gap-1 rounded-lg border p-4 text-center"
+          style={{ borderColor: "var(--outline-variant)" }}
+        >
           {parish.logo && (
             // eslint-disable-next-line @next/next/no-img-element -- a parish logo URL, not a local/optimizable asset
-            <img src={parish.logo} alt="" className="h-10 w-10 rounded object-contain" />
+            <img src={parish.logo} alt="" className="mb-1 h-[72px] w-[72px] rounded object-contain" />
           )}
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wider" style={{ color: "var(--primary)" }}>
-              பங்கு (Parish)
+          {/* The town is the name parishioners know the church by, so it leads. */}
+          {parish.town && (
+            <p className="text-2xl font-extrabold leading-tight" style={{ color: "var(--primary)" }}>
+              {parish.town}
             </p>
-            <p className="font-bold" style={{ color: "var(--primary)" }}>{parish.name_ta || parish.name}</p>
-            {parish.name_ta && <p className="text-xs text-on-surface-variant">{parish.name}</p>}
-          </div>
+          )}
+          <p className="font-bold text-on-surface">{parish.name_ta || parish.name}</p>
+          {parish.name_ta && <p className="text-xs text-on-surface-variant">{parish.name}</p>}
+          {(parish.patron_saint || parish.diocese) && (
+            <p className="text-xs text-on-surface-variant">
+              {[parish.patron_saint, parish.diocese].filter(Boolean).join(" · ")}
+            </p>
+          )}
         </div>
 
         <Field

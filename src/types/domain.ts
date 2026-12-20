@@ -719,6 +719,9 @@ export interface ResolvedParish {
   name: string;
   name_ta: string | null;
   logo: string | null;
+  town: string | null;
+  patron_saint: string | null;
+  diocese: string | null;
 }
 
 /** One person a household can contact about a security code. */
