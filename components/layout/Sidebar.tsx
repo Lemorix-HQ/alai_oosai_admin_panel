@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import BrandMark from "@/components/ui/BrandMark";
 import { usePathname } from "next/navigation";
 import { logoutAction } from "@/src/actions/auth.actions";
 import { useSession } from "@/src/session/SessionProvider";
@@ -45,11 +46,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
       >
         <div className="px-6 py-8 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div
-              className="w-10 h-10 rounded-lg flex items-center justify-center font-black text-xl shrink-0 bg-primary text-on-primary shadow-sm"
-            >
-              AO
-            </div>
+            <BrandMark size={40} />
             <div>
               <h1 className="text-2xl font-black text-primary tracking-tight leading-tight">
                 Alai Oosai

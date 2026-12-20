@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
+import BrandMark from "@/components/ui/BrandMark";
 import { useFormik } from "formik";
 import Link from "next/link";
 import { Suspense, useState } from "react";
@@ -129,12 +130,7 @@ export default function LoginPage() {
     <div className="bg-login-gradient min-h-screen flex items-center justify-center p-6">
       <main className="w-full max-w-[400px] bg-surface-container-lowest rounded-lg shadow-2xl p-10 flex flex-col items-center">
         <header className="flex flex-col items-center mb-8">
-          <div
-            className="w-14 h-14 rounded-full flex items-center justify-center mb-4 shadow-inner"
-            style={{ backgroundColor: "var(--primary)" }}
-          >
-            <span className="text-on-primary font-extrabold text-lg tracking-tighter">AO</span>
-          </div>
+          <BrandMark size={64} className="mb-4" />
           <h1 className="text-2xl font-bold tracking-tight" style={{ color: "var(--primary)" }}>
             Alai Oosai Admin
           </h1>
