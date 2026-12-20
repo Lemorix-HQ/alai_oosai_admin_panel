@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import PageShell from "@/components/ui/PageShell";
 import EmptyState from "@/components/ui/EmptyState";
 import Bi from "@/components/liturgy/Bi";
@@ -18,8 +19,12 @@ import type { CalendarMass } from "@/src/types/liturgy";
 export default function MassIntentionCalendarPage() {
   const { can } = useSession();
   const now = new Date();
-  const [ym, setYm] = useState({ year: now.getFullYear(), month: now.getMonth() });
-  const [drawer, setDrawer] = useState<MassRef | null>(null);
+  // ?date=yyyy-mm-dd (from the parish calendar's day panel) opens that day's month and its drawer.
+  const asked = useSearchParams().get("date");
+  const start = asked && /^\d{4}-\d{2}-\d{2}$/.test(asked) ? asked : null;
+  const [ym, setYm] = useState(() =>
+    start ? { year: Number(start.slice(0, 4)), month: Number(start.slice(5, 7)) - 1 } : { year: now.getFullYear(), month: now.getMonth() });
+  const [drawer, setDrawer] = useState<MassRef | null>(() => (start ? { date: start, slot_id: null, exception_id: null } : null));
   const [office, setOffice] = useState<MassRef | null>(null);
 
   const from = isoDay(ym.year, ym.month, 1);
@@ -56,7 +61,7 @@ export default function MassIntentionCalendarPage() {
   const monthEn = when.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
 
   return (
-    <PageShell title="திருப்பலி கருத்துகள் / Mass intentions" subtitle="திருப்பலிகளும் பதிவான பெயர்களும் / Calendar of Masses with booked names">
+    <PageShell title="திருப்பலி கருத்துகள் / Mass intentions" subtitle="திருப்பலி பதிவுகள்: ஒவ்வொரு திருப்பலியும் பதிவான பெயர்களும் / Mass bookings: each Mass with its booked names">
       <div className="flex items-center gap-2 mb-4">
         <button type="button" onClick={() => step(-1)} aria-label="Previous month" className="px-3 py-2 rounded-lg border bg-white" style={{ borderColor: "#dce3e9" }}>
           <span className="material-symbols-outlined text-base align-middle">chevron_left</span>

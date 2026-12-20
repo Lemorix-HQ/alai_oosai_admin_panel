@@ -52,6 +52,7 @@ export default function GatheringAttendancePage({
         <AttendanceSheet
           roster={roster}
           canRecord={can(P.gathering.record)}
+          canVerify={can(P.gathering.verify)}
           canSchedule={can(P.gathering.schedule)}
         />
       ) : null}

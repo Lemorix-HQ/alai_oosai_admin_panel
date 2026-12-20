@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import SlideOver from "@/components/ui/SlideOver";
+import Link from "next/link";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { formatDate } from "@/lib/utils";
 import { useDeleteCalendarEntry } from "@/hooks/useParishCalendar";
@@ -9,16 +10,18 @@ import { useSubstations } from "@/hooks/useStructure";
 import type { CalendarEntry } from "@/src/types/calendar";
 import Bi from "@/components/liturgy/Bi";
 import { EditButton, FormError } from "@/components/liturgy/shared";
-import type { DayContent } from "./CalendarMonth";
+import { hasBookings, type DayContent } from "./CalendarMonth";
 import { categoryOf, readingLabel } from "./categories";
 
 /** Everything on one day: entries (editable with calendar.manage), Masses with intention counts, Anbiyam gatherings. */
 export default function DayPanel({
-  date, content, canManage, onClose, onAdd, onEdit,
+  date, content, canManage, canBookings = false, onClose, onAdd, onEdit,
 }: {
   date: string;
   content: DayContent | undefined;
   canManage: boolean;
+  /** mass_intention.manage: links each Mass to its bookings. */
+  canBookings?: boolean;
   onClose: () => void;
   onAdd: () => void;
   onEdit: (e: CalendarEntry) => void;
@@ -76,7 +79,13 @@ export default function DayPanel({
                     <p className="text-[11px] text-slate-500">
                       {e.announce_on_sunday ? "ஞாயிறு அறிவிப்பு / Sunday sheet" : "அறிவிப்பில் இல்லை / Not on sheet"} · {e.show_in_app ? "செயலியில் / In app" : "செயலியில் இல்லை / Not in app"}
                     </p>
-                    {canManage && (
+                    {e.festival_id && (
+                      <p className="text-xs font-semibold pt-1" style={{ color: "#0D5C63" }}>
+                        <span className="material-symbols-outlined text-[14px] align-middle">celebration</span>{" "}
+                        திருவிழா — <Link href="/festivals" className="underline">திருவிழாக்கள் பக்கத்தில் திருத்தவும் / Edit in Festivals</Link>
+                      </p>
+                    )}
+                    {canManage && !e.festival_id && (
                       <div className="flex gap-2 pt-1">
                         <EditButton onClick={() => onEdit(e)} />
                         <ConfirmDialog
@@ -103,10 +112,17 @@ export default function DayPanel({
               {masses.map((m) => (
                 <li key={`${m.slot_id ?? m.exception_id}`}>
                   <span className="font-mono font-bold">{m.time}</span> {m.name_ta}
-                  <span className="text-slate-500"> · {m.booked_names}{m.max_names != null ? ` / ${m.max_names}` : ""} பெயர்கள் / names</span>
+                  {hasBookings(m) && (
+                    <span className="text-slate-500"> · {m.booked_names}{m.max_names != null ? ` / ${m.max_names}` : ""} பெயர்கள் / names</span>
+                  )}
                 </li>
               ))}
             </ul>
+            {canBookings && (
+              <Link href={`/mass-intentions?date=${date}`} className="inline-block mt-2 text-xs font-semibold underline" style={{ color: "#0D5C63" }}>
+                <Bi ta="திருப்பலி பதிவுகளில் திற" en="Open in Mass bookings" />
+              </Link>
+            )}
           </section>
         )}
 

@@ -35,6 +35,8 @@ export interface BannsPartner {
 
 export interface CalendarEntry {
   _id: string;
+  /** Set when the entry is a day of a festival: it is edited only in Festivals. */
+  festival_id?: string | null;
   date: string;
   end_date: string | null;
   time?: string | null;

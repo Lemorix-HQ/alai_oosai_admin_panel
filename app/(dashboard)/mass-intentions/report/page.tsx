@@ -6,6 +6,7 @@ import EmptyState from "@/components/ui/EmptyState";
 import DateInput from "@/components/ui/DateInput";
 import Bi from "@/components/liturgy/Bi";
 import ReportTables from "@/components/liturgy/ReportTables";
+import RefundDueList from "@/components/liturgy/RefundDueList";
 import { BField, FormError } from "@/components/liturgy/shared";
 import { useIntentionReport } from "@/hooks/useLiturgy";
 import { useSession } from "@/src/session/SessionProvider";
@@ -79,6 +80,7 @@ export default function MassIntentionReportPage() {
             <p className="font-bold"><Bi ta="ரத்து செய்யப்பட்டவை (மேலே சேர்க்கப்படவில்லை)" en="Cancelled (not included above)" /></p>
             <p className="mt-1">{report.cancelled.bookings} · {formatPaise(report.cancelled.amount)}</p>
           </div>
+          <RefundDueList />
         </div>
       )}
     </PageShell>

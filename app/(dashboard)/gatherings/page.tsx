@@ -9,8 +9,9 @@ import ResourceTable, { type Column } from "@/components/ui/ResourceTable";
 import StatusPill from "@/components/ui/StatusPill";
 import RescheduleDialog from "@/components/gatherings/RescheduleDialog";
 import ScheduleDialog from "@/components/gatherings/ScheduleDialog";
+import VerifyQueue from "@/components/gatherings/VerifyQueue";
 import { anbiyamName } from "@/components/gatherings/schedule";
-import { GATHERING_STATUS } from "@/components/gatherings/status";
+import { GATHERING_STATUS, GATHERING_VERIFICATION } from "@/components/gatherings/status";
 import { PermissionGate } from "@/src/session/PermissionGate";
 import { useSession } from "@/src/session/SessionProvider";
 import { P } from "@/src/session/permissions";
@@ -105,10 +106,18 @@ function GatheringsList() {
       key: "status",
       header: "Status",
       render: (r) => (
-        <StatusPill
-          label={GATHERING_STATUS[r.status].label}
-          tone={GATHERING_STATUS[r.status].tone}
-        />
+        <span className="inline-flex flex-wrap items-center gap-1.5">
+          <StatusPill
+            label={GATHERING_STATUS[r.status].label}
+            tone={GATHERING_STATUS[r.status].tone}
+          />
+          {r.status === "held" && r.verification !== "verified" && (
+            <StatusPill
+              label={GATHERING_VERIFICATION[r.verification].label}
+              tone={GATHERING_VERIFICATION[r.verification].tone}
+            />
+          )}
+        </span>
       ),
     },
     {
@@ -178,6 +187,7 @@ function GatheringsList() {
 
   return (
     <>
+      {can(P.gathering.verify) && <VerifyQueue />}
       <div className="mb-4 flex items-center gap-2">
         <button
           onClick={() => go(-1)}
@@ -265,6 +275,15 @@ export default function GatheringsPage() {
       subtitle="Monthly Anbiyam gatherings — who met, and who was there."
       action={
         <PermissionGate permission={P.gathering.read}>
+          <span className="inline-flex flex-wrap gap-2">
+          <Link
+            href="/gatherings/history"
+            className="font-bold py-2.5 px-5 rounded-lg inline-flex items-center gap-2 border bg-white"
+            style={{ borderColor: "#dce3e9", color: "#0D5C63" }}
+          >
+            <span className="material-symbols-outlined text-[20px]">history</span>
+            History
+          </Link>
           <Link
             href="/gatherings/dashboard"
             className="font-bold py-2.5 px-5 rounded-lg inline-flex items-center gap-2 shadow-sm"
@@ -275,6 +294,7 @@ export default function GatheringsPage() {
             </span>
             Dashboard
           </Link>
+          </span>
         </PermissionGate>
       }
     >

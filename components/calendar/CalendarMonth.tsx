@@ -1,6 +1,6 @@
 "use client";
 
-import type { CalendarMass } from "@/src/types/liturgy";
+import type { CalendarMass, CalendarMassTime } from "@/src/types/liturgy";
 import type { CalendarEntry } from "@/src/types/calendar";
 import { WEEKDAYS_EN, WEEKDAYS_TA } from "@/components/liturgy/shared";
 import Bi from "@/components/liturgy/Bi";
@@ -12,10 +12,13 @@ export const isoDay = (y: number, m: number, d: number) => `${y}-${pad(m + 1)}-$
 
 const MAX_CHIPS = 3;
 
+export const hasBookings = (m: CalendarMass | CalendarMassTime): m is CalendarMass => "booked_names" in m;
+
 /** One merged day: what the grid shows and the day panel lists. */
 export interface DayContent {
   entries: CalendarEntry[];
-  masses: CalendarMass[];
+  /** With booking figures for mass_intention.manage; times only for everyone else. */
+  masses: (CalendarMass | CalendarMassTime)[];
   gatherings: { code: string; name: string }[];
 }
 
@@ -73,7 +76,8 @@ export default function CalendarMonth({
                 {c && c.masses.length > 0 && (
                   <div className="text-[11px] text-slate-600">
                     <span className="material-symbols-outlined align-middle" style={{ fontSize: 12 }}>church</span>{" "}
-                    {c.masses.length} திருப்பலி / Mass · {c.masses.reduce((n, m) => n + m.booked_names, 0)} பெயர்கள் / names
+                    {c.masses.length} திருப்பலி / Mass
+                    {c.masses.some(hasBookings) && <> · {c.masses.reduce((n, m) => n + (hasBookings(m) ? m.booked_names : 0), 0)} பெயர்கள் / names</>}
                   </div>
                 )}
                 {c && c.gatherings.length > 0 && (

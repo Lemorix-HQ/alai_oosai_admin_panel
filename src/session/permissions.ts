@@ -31,6 +31,7 @@ export const P = {
     update: 'member.update',
     delete: 'member.delete',
     move: 'member.move',
+    markDeceased: 'member.mark_deceased',
   },
   visit: { read: 'visit.read', record: 'visit.record', roundManage: 'visit.round.manage' },
   request: {
@@ -68,6 +69,7 @@ export const P = {
   },
   letter: { canonicalIssue: 'letter.canonical.issue' },
   calendar: { read: 'calendar.read', manage: 'calendar.manage', readOwn: 'calendar.read.own' },
+  festival: { read: 'festival.read', manage: 'festival.manage' },
   comms: {
     announcement: 'announcement.manage',
     event: 'event.manage',
@@ -80,6 +82,11 @@ export const P = {
     manage: 'sodality.manage',
     memberManage: 'sodality.member.manage',
   },
-  gathering: { read: 'gathering.read', record: 'gathering.record', schedule: 'gathering.schedule' },
+  gathering: {
+    read: 'gathering.read',
+    record: 'gathering.record',
+    schedule: 'gathering.schedule',
+    verify: 'gathering.verify',
+  },
   masterData: { manage: 'master_data.manage' },
 } as const;

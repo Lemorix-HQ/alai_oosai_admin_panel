@@ -17,16 +17,17 @@ import {
 } from "@/components/gatherings/period";
 import { PermissionGate } from "@/src/session/PermissionGate";
 import { P } from "@/src/session/permissions";
-import { useAbsentees, useGatheringStats } from "@/hooks/useGatherings";
+import { useAbsentees, useFamilyAbsentees, useGatheringStats } from "@/hooks/useGatherings";
 import { useAnbiyams, useMandalams } from "@/hooks/useStructure";
 import { formatDate } from "@/lib/utils";
-import type { Absentee, Anbiyam, GatheringStats, Mandalam } from "@/src/types";
+import type { Absentee, Anbiyam, FamilyAbsentee, GatheringStats, Mandalam } from "@/src/types";
 
 const RANGES = [6, 12, 24] as const;
 const LASTS = [2, 3, 4, 6, 12];
 
 type MissedRow = GatheringStats["missed"][number] & { _id: string };
 type AbsenteeRow = Absentee & { _id: string };
+type FamilyAbsenteeRow = FamilyAbsentee & { _id: string };
 
 const select =
   "shrink-0 field-sizing-content max-w-full px-3 py-2.5 rounded-lg border bg-white text-sm outline-none";
@@ -69,6 +70,8 @@ function Dashboard() {
   const range = (RANGES as readonly number[]).includes(rangeRaw) ? rangeRaw : 12;
   const mandalamId = params.get("mandalam_id") || undefined;
   const anbiyamId = params.get("anbiyam_id") || undefined;
+  // Which attendance the charts and the absentee list follow: people, or households.
+  const by: "member" | "family" = params.get("by") === "family" ? "family" : "member";
   const lastRaw = Number(params.get("last"));
   const last = LASTS.includes(lastRaw) ? lastRaw : 3;
 
@@ -76,7 +79,8 @@ function Dashboard() {
   const from = shiftPeriod(to, -(range - 1));
 
   const stats = useGatheringStats({ from, to, mandalam_id: mandalamId, anbiyam_id: anbiyamId });
-  const absentees = useAbsentees(anbiyamId ? { anbiyam_id: anbiyamId, last } : undefined);
+  const absentees = useAbsentees(anbiyamId && by === "member" ? { anbiyam_id: anbiyamId, last } : undefined);
+  const familyAbsentees = useFamilyAbsentees(anbiyamId && by === "family" ? { anbiyam_id: anbiyamId, last } : undefined);
   const { data: mandalamRes } = useMandalams();
   const { data: anbiyamRes } = useAnbiyams(
     mandalamId ? { mandalam_id: mandalamId, status: "active" } : { status: "active" },
@@ -100,10 +104,32 @@ function Dashboard() {
   const missed = s?.missed ?? [];
 
   const latest = [...monthly].reverse().find((m) => m.percent !== null);
+  const latestFamily = [...monthly].reverse().find((m) => m.family_percent !== null);
   const present = monthly.reduce((t, m) => t + m.present, 0);
   const eligible = monthly.reduce((t, m) => t + m.eligible, 0);
   const average = eligible > 0 ? Math.round((present / eligible) * 1000) / 10 : null;
+  const famPresent = monthly.reduce((t, m) => t + m.families_present, 0);
+  const famTotal = monthly.reduce((t, m) => t + m.families_total, 0);
+  const familyAverage = famTotal > 0 ? Math.round((famPresent / famTotal) * 1000) / 10 : null;
+  // The charts draw one percentage; the toggle picks which, and the counts beside it follow.
+  const chartMonthly =
+    by === "family"
+      ? monthly.map((m) => ({ ...m, percent: m.family_percent, present: m.families_present, eligible: m.families_total }))
+      : monthly;
+  // The server orders by member %, so family mode re-sorts: best first, nothing-held last.
+  const chartRanking =
+    by === "family"
+      ? ranking
+          .map((r) => ({ ...r, percent: r.family_percent }))
+          .sort((x, y) =>
+            x.percent === null || y.percent === null
+              ? x.percent === y.percent ? x.code.localeCompare(y.code) : x.percent === null ? 1 : -1
+              : y.percent - x.percent || x.code.localeCompare(y.code),
+          )
+      : ranking;
   const held = monthly.reduce((t, m) => t + m.held, 0);
+  // A missed gathering is a 0%, not an empty month, so the chart shows whenever any month has a figure.
+  const anyFigure = monthly.some((m) => m.percent !== null || m.family_percent !== null);
   const rangeLabel = `${periodLabel(from)} – ${periodLabel(to)}`;
 
   const missedRows: MissedRow[] = missed.map((m) => ({ ...m, _id: `${m.anbiyam_id}-${m.period}` }));
@@ -143,12 +169,31 @@ function Dashboard() {
     { key: "missed", header: "Missed", render: (r) => `${r.missed} of ${last}` },
   ];
 
+  const familyAbsenteeRows: FamilyAbsenteeRow[] = (
+    familyAbsentees.data?.success ? familyAbsentees.data.data ?? [] : []
+  ).map((a) => ({ ...a, _id: a.family_id }));
+  const familyAbsenteeColumns: Column<FamilyAbsenteeRow>[] = [
+    { key: "family", header: "Family code", render: (r) => <span className="font-mono font-semibold">{r.family_code}</span> },
+    { key: "missed", header: "Missed", render: (r) => `${r.missed} of ${last}` },
+  ];
+  const absenteeState = by === "family" ? familyAbsentees : absentees;
+
   const refetching = stats.isFetching && stats.isPlaceholderData;
 
   return (
     <>
       {/* Filters scope everything below them. */}
       <div className="mb-4 flex flex-wrap gap-2">
+        <select
+          aria-label="Count by"
+          value={by}
+          onChange={(e) => set({ by: e.target.value === "family" ? "family" : undefined })}
+          className={select}
+          style={{ borderColor: "#dce3e9" }}
+        >
+          <option value="member">Chart: by members</option>
+          <option value="family">Chart: by families</option>
+        </select>
         <select
           aria-label="Range"
           value={String(range)}
@@ -202,30 +247,42 @@ function Dashboard() {
         <p className="text-sm text-slate-500">Loading attendance…</p>
       ) : s ? (
         <div className={`space-y-6 transition-opacity ${refetching ? "opacity-60" : ""}`}>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
             <StatCard
-              label="Latest month"
+              label="Latest month · members"
               value={latest ? `${latest.percent}%` : "—"}
-              hint={latest ? periodLabel(latest.period) : "No gatherings held"}
+              hint={latest ? periodLabel(latest.period) : "No verified gatherings"}
               icon="event_available"
             />
             <StatCard
-              label={`${range}-month average`}
+              label="Latest month · families"
+              value={latestFamily ? `${latestFamily.family_percent}%` : "—"}
+              hint={latestFamily ? periodLabel(latestFamily.period) : "No verified gatherings"}
+              icon="home"
+            />
+            <StatCard
+              label={`${range}-month average · members`}
               value={average === null ? "—" : `${average}%`}
               hint={`${present} of ${eligible} attendances`}
               icon="percent"
+            />
+            <StatCard
+              label={`${range}-month average · families`}
+              value={familyAverage === null ? "—" : `${familyAverage}%`}
+              hint={`${famPresent} of ${famTotal} family attendances`}
+              icon="house"
             />
             <StatCard label="Gatherings held" value={held} hint={rangeLabel} icon="groups" />
             <StatCard label="Missed" value={missed.length} hint="Due, but never held" icon="event_busy" />
           </div>
 
-          <Section title="Attendance by month" hint={`Present ÷ eligible, ${rangeLabel}. A gap is a month with no gathering.`}>
+          <Section title="Attendance by month" hint={`${by === "family" ? "Families present" : "Members present"} ÷ everyone in the Anbiyams shown, ${rangeLabel}. A missed gathering counts its whole Anbiyam as absent; upcoming, cancelled and unverified ones count for nothing. A family counts as present when any member came.`}>
             <div className={card} style={cardStyle}>
-              {held === 0 ? (
-                <EmptyState icon="monitoring" title="No gatherings held yet" description="Attendance appears here once a gathering in this range is marked." />
+              {!anyFigure ? (
+                <EmptyState icon="monitoring" title="No attendance yet" description="Attendance appears here once a gathering in this range is marked, or is missed." />
               ) : (
                 <>
-                  <AttendanceLine monthly={monthly} />
+                  <AttendanceLine monthly={chartMonthly} />
                   <details className="mt-3 text-sm">
                     <summary className="cursor-pointer text-xs font-semibold" style={{ color: "#0D5C63" }}>
                       Show as table
@@ -236,8 +293,10 @@ function Dashboard() {
                           <tr className="text-left text-slate-500">
                             <th className="py-1 pr-3 font-semibold">Month</th>
                             <th className="py-1 pr-3 font-semibold">Held</th>
-                            <th className="py-1 pr-3 font-semibold">Present / eligible</th>
-                            <th className="py-1 font-semibold">%</th>
+                            <th className="py-1 pr-3 font-semibold">Members</th>
+                            <th className="py-1 pr-3 font-semibold">Member %</th>
+                            <th className="py-1 pr-3 font-semibold">Families</th>
+                            <th className="py-1 font-semibold">Family %</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -245,8 +304,10 @@ function Dashboard() {
                             <tr key={m.period} className="border-t" style={{ borderColor: "#e2e8f0" }}>
                               <td className="py-1 pr-3">{periodLabel(m.period)}</td>
                               <td className="py-1 pr-3">{m.held}</td>
-                              <td className="py-1 pr-3">{m.held ? `${m.present} / ${m.eligible}` : "—"}</td>
-                              <td className="py-1">{m.percent === null ? "—" : `${m.percent}%`}</td>
+                              <td className="py-1 pr-3">{m.eligible ? `${m.present} / ${m.eligible}` : "—"}</td>
+                              <td className="py-1 pr-3">{m.percent === null ? "—" : `${m.percent}%`}</td>
+                              <td className="py-1 pr-3">{m.families_total ? `${m.families_present} / ${m.families_total}` : "—"}</td>
+                              <td className="py-1">{m.family_percent === null ? "—" : `${m.family_percent}%`}</td>
                             </tr>
                           ))}
                         </tbody>
@@ -259,9 +320,9 @@ function Dashboard() {
           </Section>
 
           {ranking.length > 1 && (
-            <Section title="By Anbiyam" hint={`Best attendance first, ${rangeLabel}.`}>
+            <Section title="By Anbiyam" hint={`Best attendance first, ${rangeLabel}. Click an Anbiyam to open its history.`}>
               <div className={`${card} max-h-[28rem] overflow-y-auto`} style={cardStyle}>
-                <RankingBars ranking={ranking} />
+                <RankingBars ranking={chartRanking} hrefFor={(r) => `/gatherings/history?anbiyam_id=${r.anbiyam_id}&range=${range}`} />
               </div>
             </Section>
           )}
@@ -278,7 +339,7 @@ function Dashboard() {
           {anbiyamId && (
             <Section
               title="Regular absentees"
-              hint={`Members absent from every one of the last ${last} gatherings held.`}
+              hint={`${by === "family" ? "Families with nobody at" : "Members absent from"} every one of the last ${last} gatherings held.`}
               aside={
                 <select
                   aria-label="Gatherings to look back"
@@ -295,14 +356,25 @@ function Dashboard() {
                 </select>
               }
             >
-              {absentees.data && !absentees.data.success && (
+              {absenteeState.data && !absenteeState.data.success && (
                 <p role="alert" className="text-sm mb-3" style={{ color: "#991b1b" }}>
-                  {absentees.data.message}
+                  {absenteeState.data.message}
                 </p>
               )}
-              {absentees.isLoading ? (
+              {absenteeState.isLoading ? (
                 <p className="text-sm text-slate-500">Loading absentees…</p>
-              ) : absentees.data?.success ? (
+              ) : by === "family" && familyAbsentees.data?.success ? (
+                <ResourceTable
+                  rows={familyAbsenteeRows}
+                  columns={familyAbsenteeColumns}
+                  rowHref={(r) => `/families/${r.family_id}`}
+                  empty={{
+                    icon: "how_to_reg",
+                    title: "No regular absentees",
+                    description: `Every family had someone at one of the last ${last} gatherings, or fewer than ${last} have been held yet.`,
+                  }}
+                />
+              ) : by === "member" && absentees.data?.success ? (
                 // The API looks back over the Anbiyam's last N gatherings of all
                 // time and answers [] when fewer than N were ever held, so an
                 // empty list cannot say which of the two it means.

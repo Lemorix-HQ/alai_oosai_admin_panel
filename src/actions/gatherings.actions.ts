@@ -1,10 +1,11 @@
 'use server';
 
-import { getRequest, patchRequest, putRequest } from '@/services/api';
+import { getRequest, patchRequest, postRequest, putRequest } from '@/services/api';
 import type {
   Absentee,
   ApiResponse,
   Anbiyam,
+  FamilyAbsentee,
   GatheringRoster,
   GatheringRow,
   GatheringStats,
@@ -82,6 +83,34 @@ export interface AbsenteesQuery {
 
 export async function listAbsenteesAction(query: AbsenteesQuery) {
   return normalise<Absentee[]>(await getRequest('/gatherings/absentees', clean(query)));
+}
+
+export async function listFamilyAbsenteesAction(query: AbsenteesQuery) {
+  return normalise<FamilyAbsentee[]>(await getRequest('/gatherings/absentees', clean({ ...query, view: 'family' })));
+}
+
+export interface GatheringHistoryQuery {
+  anbiyam_id: string;
+  from?: string;
+  to?: string;
+}
+
+/** One Anbiyam's recorded months, newest first. */
+export async function listGatheringHistoryAction(query: GatheringHistoryQuery) {
+  return normalise<GatheringRow[]>(await getRequest('/gatherings/history', clean(query)));
+}
+
+/** Every month awaiting verification, in the caller's scope. */
+export async function listPendingGatheringsAction() {
+  return normalise<GatheringRow[]>(await getRequest('/gatherings/pending'));
+}
+
+export async function verifyGatheringAction(anbiyamId: string, period: string) {
+  return postRequest<Record<string, never>, unknown>(`/gatherings/${anbiyamId}/${period}/verify`, {});
+}
+
+export async function sendBackGatheringAction(anbiyamId: string, period: string, reason: string) {
+  return postRequest<{ reason: string }, unknown>(`/gatherings/${anbiyamId}/${period}/send-back`, { reason });
 }
 
 /** `null` clears the schedule. */

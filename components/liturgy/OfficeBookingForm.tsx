@@ -8,6 +8,7 @@ import { useFamilies, useMembers } from "@/hooks/useFamilies";
 import { useCreateOfficeIntention, useIntentionReasons, useIntentionTemplates } from "@/hooks/useLiturgy";
 import type { Family, Member } from "@/src/types";
 import type { CalendarMass } from "@/src/types/liturgy";
+import Bi from "./Bi";
 import { BField, FormButtons, FormError, NOT_TAMIL, TAMIL_RE, opt } from "./shared";
 
 export interface Slot { member_id?: string; name_ta: string; name_en: string }
@@ -128,7 +129,12 @@ function Inner({ mass, onClose }: { mass: CalendarMass; onClose: () => void }) {
             {reasons.length === 0 && <p className="text-xs" style={{ color: "#b45309" }}>இந்த வார்ப்புருவுக்கு கருத்து வகை இல்லை / This template has no reasons</p>}
 
             <fieldset className="space-y-3">
-              <legend className="text-xs font-bold" style={{ color: "#596065" }}>பெயர்கள் / Names ({count})</legend>
+              <legend className="text-xs font-bold" style={{ color: "#596065" }}>
+                <Bi ta={`பெயர்கள் — அதிகபட்சம் ${count}, குறைந்தது 1`} en={`Names — up to ${count}, at least 1`} />
+              </legend>
+              <p className="text-xs text-slate-500">
+                ஒரு பெயர் மட்டும் போதும்; கட்டணம் தொகுப்புக்கு, பெயர்களின் எண்ணிக்கைக்கு அல்ல. / One name is enough; the price is per set, not per name.
+              </p>
               {Array.from({ length: count }, (_, i) => (
                 <NameSlot key={i} index={i} slot={slotAt(i)} error={errors[`name${i}`]} onChange={(s) => setSlot(i, s)} />
               ))}
@@ -164,7 +170,8 @@ export function NameSlot({ index, slot, error, onChange }: { index: number; slot
 
   return (
     <div className="space-y-1.5 rounded-lg border p-2.5" style={{ borderColor: "#e2e8f0" }}>
-      <BField ta={`பெயர் ${index + 1}`} en="Name in Tamil" required lang="tamil" error={error}>
+      {/* Only the first name is needed; the others are for when the family gives more. */}
+      <BField ta={`பெயர் ${index + 1}`} en={index === 0 ? "Name in Tamil" : "Name in Tamil (optional)"} required={index === 0} lang="tamil" error={error}>
         <TamilTextInput value={slot.name_ta} disabled={linked && TAMIL_RE.test(slot.name_ta)} onChange={(e) => onChange({ ...slot, name_ta: e.target.value })} />
       </BField>
       <BField ta="ஆங்கிலப் பெயர்" en="Name in English" lang="english">

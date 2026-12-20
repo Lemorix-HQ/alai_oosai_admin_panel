@@ -5,6 +5,7 @@ import {
   createCalendarEntryAction,
   deleteCalendarEntryAction,
   listCalendarEntriesAction,
+  listCalendarMassesAction,
   updateCalendarEntryAction,
   type CalendarEntryPayload,
 } from '@/actions/calendar.actions';
@@ -16,6 +17,16 @@ export function useCalendarEntries(from: string | undefined, to: string | undefi
   return useQuery({
     queryKey: ['parish-calendar', 'entries', from, to],
     queryFn: () => listCalendarEntriesAction(from as string, to as string),
+    enabled: enabled && Boolean(from && to),
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** Mass times for staff who may read the calendar but not the intention bookings. */
+export function useCalendarMasses(from: string | undefined, to: string | undefined, enabled = true) {
+  return useQuery({
+    queryKey: ['parish-calendar', 'masses', from, to],
+    queryFn: () => listCalendarMassesAction(from as string, to as string),
     enabled: enabled && Boolean(from && to),
     placeholderData: keepPreviousData,
   });

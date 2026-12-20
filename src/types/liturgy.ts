@@ -68,6 +68,23 @@ export interface MassOccurrence {
   name_en: string | null;
   accepts_intentions: boolean;
   max_names: number | null;
+  /** Why a Mass takes no intentions, when a rule (not the timetable row itself) closed it. */
+  closed_reason_ta?: string | null;
+  closed_reason_en?: string | null;
+  /** 'slot', or 'rule:<id>'. */
+  closed_by?: string | null;
+}
+
+/** A Mass on the parish calendar for anyone with calendar.read: time and name, no booking figures. */
+export interface CalendarMassTime {
+  date: string;
+  time: string;
+  slot_id: string | null;
+  exception_id: string | null;
+  substation_id: string | null;
+  name_ta: string;
+  name_en: string | null;
+  row_type?: 'mass' | 'service';
 }
 
 export interface CalendarMass extends MassOccurrence {
@@ -161,4 +178,59 @@ export interface IntentionReport {
   by_reason: (Tally & Labelled)[];
   by_day: (Tally & { date: string })[];
   cancelled: { bookings: number; amount: number };
+}
+
+// ---------------------------------------------------------------- Mass rules
+
+export type RulePattern =
+  | { type: 'weekly'; weekday: number }
+  | { type: 'monthly'; weekday: number; week_of_month: number }
+  | { type: 'yearly_date'; month: number; day: number }
+  | { type: 'yearly_nth'; month: number; weekday: number; week_of_month: number }
+  | { type: 'once'; date: string };
+
+export interface RuleSelector {
+  church_scope: 'all' | 'one';
+  /** For church_scope 'one': null is the main church. */
+  substation_id?: string | null;
+  /** The nth Mass of the day at one church. */
+  mass_ordinal?: number | null;
+  slot_id?: string | null;
+  /** One extra Mass (an exception row), for a one-day rule on it. */
+  exception_id?: string | null;
+}
+
+export interface MassRule {
+  _id: string;
+  kind: 'intentions' | 'change';
+  selector: RuleSelector;
+  pattern: RulePattern;
+  starts_on?: string | null;
+  ends_on?: string | null;
+  accepts_intentions: boolean;
+  reason_ta: string;
+  reason_en?: string | null;
+  change?: { drop_only?: boolean; time?: string | null; name_ta?: string | null; replaces?: RuleSelector | null } | null;
+  calendar_entry_id?: string | null;
+  is_active: boolean;
+  /** A sentence for the rules list, from the server. */
+  summary: { ta: string; en: string };
+}
+
+/** One answer to "what about the Mass this clashes with?". */
+export interface ClashChoice {
+  date: string;
+  slot_id?: string;
+  exception_id?: string;
+  action: 'cancel' | 'move' | 'keep';
+  /** For a cancel: also drop that Mass on the new rule's pattern. */
+  repeats?: boolean;
+  move_to?: { time: string; substation_id?: string | null };
+}
+
+export interface RulePreview {
+  dates: string[];
+  /** `booked` = live bookings on that clashing Mass. */
+  clashes: { date: string; mass: MassOccurrence; booked?: number }[];
+  replaced_conflict?: { rule_id: string };
 }

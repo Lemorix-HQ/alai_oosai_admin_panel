@@ -20,8 +20,8 @@ const TICKS = [0, 25, 50, 75, 100];
 /**
  * Monthly attendance, one series, y fixed at 0–100%.
  *
- * A month with nothing held has no percent and breaks the line: drawing
- * through it would invent a value for a month in which nobody met.
+ * A month with nothing held or missed has no percent and breaks the line:
+ * drawing through it would invent a value. A missed month is a real 0%.
  */
 export default function AttendanceLine({ monthly }: { monthly: Month[] }) {
   const [ref, width] = useContainerWidth<HTMLDivElement>();

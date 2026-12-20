@@ -7,12 +7,14 @@ import Bi from "@/components/liturgy/Bi";
 import SlotTable from "@/components/liturgy/SlotTable";
 import ExceptionList from "@/components/liturgy/ExceptionList";
 import ReasonTable from "@/components/liturgy/ReasonTable";
+import RuleTable from "@/components/liturgy/RuleTable";
 import TemplateTable from "@/components/liturgy/TemplateTable";
 import { useSession } from "@/src/session/SessionProvider";
 import { P } from "@/src/session/permissions";
 
 const TABS = [
   { key: "timetable", ta: "திருப்பலி நேர அட்டவணை", en: "Mass timetable" },
+  { key: "rules", ta: "விதிகள்", en: "Rules" },
   { key: "reasons", ta: "கருத்து வகைகள்", en: "Reasons" },
   { key: "templates", ta: "கட்டண வார்ப்புருக்கள்", en: "Templates" },
 ] as const;
@@ -54,6 +56,7 @@ export default function MassIntentionSettingsPage() {
           <ExceptionList />
         </div>
       )}
+      {tab === "rules" && <RuleTable />}
       {tab === "reasons" && <ReasonTable />}
       {tab === "templates" && <TemplateTable />}
     </PageShell>
