@@ -7,7 +7,7 @@ import type { AnnouncementsDoc } from "@/src/types/sunday";
 export default function AnnouncementsSheet({ doc }: { doc: AnnouncementsDoc }) {
   const w = useWording();
   return (
-    <div className="sheet-wrap space-y-6">
+    <div className="force-light sheet-wrap space-y-6">
       {doc.pages.map((p, i) => (
         <article key={p.church_id ?? "parish"} className={`sheet bg-surface-container-lowest rounded-xl border p-8 max-w-3xl mx-auto ${i < doc.pages.length - 1 ? "page-break" : ""}`} style={{ borderColor: "var(--outline-variant)" }}>
           <div className="flex justify-between items-baseline">

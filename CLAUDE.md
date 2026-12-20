@@ -216,6 +216,28 @@ their action files; `useAnnouncements` has no update/delete hooks; `useReports` 
 
 ---
 
+## Theme (colours, dark mode, elevation)
+
+Lourdes blue (from the app icon), light and dark. **Every colour and shadow is a token
+in `app/globals.css`** — `:root` is light, `.dark` is dark. A hex or `rgb()` anywhere else
+fails `npm run lint:colors` (run it before committing).
+
+- Tailwind: `bg-primary`, `text-on-surface`, `text-on-surface-variant`, `border-outline-variant`,
+  `bg-surface-container-lowest` (cards), `bg-error-container`, `shadow-md` … Inline styles:
+  `style={{ color: "var(--primary)" }}`; with alpha: `color-mix(in srgb, var(--error) 30%, transparent)`.
+- Solid fills use `--primary` + `--on-primary` (never the icon's pale blue under white text).
+  Status is green/yellow/red (`--success`, `--warning`, `--error` and their `-container` /
+  `on-…-container` pairs), never blue. Categorical badges: `--purple|pink|orange|cyan-container`.
+- Dark mode: `ThemeProvider` (`src/theme/`) toggles `.dark` on `<html>`; an inline script in
+  `app/layout.tsx` sets it before paint; choice in `localStorage.theme`, default = OS. Do not write
+  `dark:` variants — tokens flip by themselves.
+- Elevation: `shadow-sm|md|lg|xl` are remapped to `--elev-1…4` (blue-tinted, layered). Hover lift:
+  `.lift` (cards) and `.lift-sm` (buttons) — off under reduced motion.
+- Printed sheets carry `.force-light`; the provider also drops `.dark` during `beforeprint`.
+- Canvas/`<meta>`/standalone HTML cannot read CSS variables — use a literal only there, with a
+  comment and an allow-list entry in `scripts/check-color-literals.mjs`.
+- To add a colour: add the variable to `:root` **and** `.dark`, then a `--color-…` line in `@theme inline`.
+
 ## Environment variables
 
 All are read **on the server, at runtime**, in the file that uses them. None is `NEXT_PUBLIC_`:

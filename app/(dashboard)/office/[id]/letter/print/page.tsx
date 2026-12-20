@@ -57,7 +57,7 @@ export default function LetterPrintPage() {
       )}
       {l && !l.revoked && <div className="no-print mb-4 max-w-3xl mx-auto"><LetterWarnings letter={l} /></div>}
       {c && l && !l.revoked && (
-        <article className="sheet bg-surface-container-lowest rounded-xl border p-8 max-w-3xl mx-auto" style={{ borderColor: "var(--outline-variant)" }}>
+        <article className="force-light sheet bg-surface-container-lowest rounded-xl border p-8 max-w-3xl mx-auto" style={{ borderColor: "var(--outline-variant)" }}>
           <Letterhead parish={c.parish} />
           <p className="text-sm text-right mb-4">எண் / No.: <b>{l.number}</b></p>
           <div className="text-center mb-6">

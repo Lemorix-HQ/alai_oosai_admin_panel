@@ -9,7 +9,7 @@ export default function ScheduleSheet({ schedule, parishTa, place, priestTa }: {
   const w = useWording();
   const printTime = usePrintTime();
   return (
-    <article className="sheet sheet-wrap bg-surface-container-lowest rounded-xl border p-8 max-w-3xl mx-auto" style={{ borderColor: "var(--outline-variant)" }}>
+    <article className="force-light sheet sheet-wrap bg-surface-container-lowest rounded-xl border p-8 max-w-3xl mx-auto" style={{ borderColor: "var(--outline-variant)" }}>
       <div className="text-center mb-4">
         <p className="font-bold">{w("schedule.title", "வார வழிபாட்டு நிகழ்வுகள்")}</p>
         <p className="font-bold">{parishTa}{place ? ` - ${place}` : ""}</p>

@@ -91,7 +91,7 @@ function ReadingSheetView() {
         </div>
       )}
       {mass && sheet && (
-        <article className="sheet bg-surface-container-lowest rounded-xl border p-8 max-w-3xl mx-auto" style={{ borderColor: "var(--outline-variant)" }}>
+        <article className="force-light sheet bg-surface-container-lowest rounded-xl border p-8 max-w-3xl mx-auto" style={{ borderColor: "var(--outline-variant)" }}>
           <div className="sheet-title text-center border-b pb-4 mb-5" style={{ borderColor: "var(--outline-variant)" }}>
             {parish && (
               <>
