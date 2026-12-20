@@ -25,7 +25,7 @@ export default function MassDayCell({
             onClick={() => onOpenDay(date)}
             title="பாதிக்கப்பட்ட பதிவுகள் / Affected bookings"
             className="px-1.5 rounded text-[10px] font-bold"
-            style={{ backgroundColor: "var(--error)", color: "var(--on-primary)" }}
+            style={{ backgroundColor: "var(--error)", color: "var(--on-error)" }}
           >
             ! {affectedCount}
           </button>

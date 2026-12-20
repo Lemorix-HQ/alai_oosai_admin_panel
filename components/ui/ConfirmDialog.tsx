@@ -89,8 +89,8 @@ export default function ConfirmDialog({
                 disabled={blocked || busy}
                 className="px-4 py-2 rounded-lg text-sm font-bold disabled:opacity-50"
                 style={{
-                  backgroundColor: tone === "danger" ? "var(--error)" : "var(--warning)",
-                  color: tone === "danger" ? "var(--on-primary)" : "var(--primary)",
+                  backgroundColor: tone === "danger" ? "var(--error)" : "var(--primary)",
+                  color: tone === "danger" ? "var(--on-error)" : "var(--on-primary)",
                 }}
               >
                 {busy ? "Working…" : confirmLabel}

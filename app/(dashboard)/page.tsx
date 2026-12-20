@@ -123,7 +123,7 @@ export default async function DashboardPage() {
                 key={a.href}
                 href={a.href}
                 className="flex items-center gap-2 border-2 font-bold px-4 py-2.5 rounded-lg text-sm"
-                style={{ borderColor: "var(--warning)", color: "var(--on-warning-container)" }}
+                style={{ borderColor: "var(--primary)", color: "var(--primary)" }}
               >
                 <span className="material-symbols-outlined text-[20px]">{a.icon}</span>
                 {a.label}

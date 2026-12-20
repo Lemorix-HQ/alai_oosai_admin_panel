@@ -199,7 +199,7 @@ export function FormActions({
         <button
           type="submit"
           disabled={submitting}
-          className="px-6 py-2.5 rounded-lg text-sm font-bold disabled:opacity-50 shadow-sm"
+          className="px-6 py-2.5 rounded-lg text-sm font-bold disabled:opacity-50 shadow-sm lift-sm"
           style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}
         >
           {submitting ? "Saving…" : submitLabel}

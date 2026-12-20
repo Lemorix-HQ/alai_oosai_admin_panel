@@ -107,7 +107,7 @@ export default function ReportViewPage() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 px-6 py-2.5 rounded-lg font-bold text-sm transition-all hover:brightness-95"
-                  style={{ backgroundColor: "var(--error)", color: "var(--on-primary)" }}
+                  style={{ backgroundColor: "var(--error)", color: "var(--on-error)" }}
                 >
                   <span className="material-symbols-outlined text-lg">open_in_new</span>
                   Open PDF

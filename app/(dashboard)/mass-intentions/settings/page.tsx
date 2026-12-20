@@ -44,7 +44,7 @@ export default function MassIntentionSettingsPage() {
             aria-selected={tab === t.key}
             onClick={() => setTab(t.key)}
             className="px-4 py-2.5 text-sm font-bold whitespace-nowrap border-b-2 -mb-px"
-            style={tab === t.key ? { borderColor: "var(--warning)", color: "var(--primary)" } : { borderColor: "transparent", color: "var(--on-surface-variant)" }}
+            style={tab === t.key ? { borderColor: "var(--primary)", color: "var(--primary)" } : { borderColor: "transparent", color: "var(--on-surface-variant)" }}
           >
             <Bi ta={t.ta} en={t.en} />
           </button>

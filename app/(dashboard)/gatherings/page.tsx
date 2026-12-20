@@ -153,7 +153,7 @@ function GatheringsList() {
             {canSchedule && r.status === "unscheduled" && (
               <button
                 className={btn}
-                style={{ borderColor: "var(--warning)", color: "var(--primary)" }}
+                style={{ borderColor: "var(--primary)", color: "var(--primary)" }}
                 onClick={() => setScheduling(r)}
               >
                 Schedule

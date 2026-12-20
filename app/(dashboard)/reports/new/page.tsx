@@ -262,26 +262,26 @@ export default function NewReportPage() {
               <div className="absolute -right-8 -top-8 w-32 h-32 bg-on-primary/5 rounded-full blur-2xl"></div>
               <div className="relative z-10">
                 <h4 className="text-lg font-bold mb-4 flex items-center gap-2">
-                  <span className="material-symbols-outlined" style={{ color: "var(--warning)" }}>
+                  <span className="material-symbols-outlined" style={{ color: "var(--primary-container)" }}>
                     info
                   </span>
                   Upload Guidelines
                 </h4>
                 <ul className="space-y-4 text-sm" style={{ color: "color-mix(in srgb, var(--surface-container-lowest) 80%, transparent)" }}>
                   <li className="flex gap-3">
-                    <span className="material-symbols-outlined text-sm mt-0.5" style={{ color: "var(--warning)" }}>
+                    <span className="material-symbols-outlined text-sm mt-0.5" style={{ color: "var(--primary-container)" }}>
                       check_circle
                     </span>
                     Ensure the PDF is not password protected.
                   </li>
                   <li className="flex gap-3">
-                    <span className="material-symbols-outlined text-sm mt-0.5" style={{ color: "var(--warning)" }}>
+                    <span className="material-symbols-outlined text-sm mt-0.5" style={{ color: "var(--primary-container)" }}>
                       check_circle
                     </span>
                     Financial figures must match the audit trail.
                   </li>
                   <li className="flex gap-3">
-                    <span className="material-symbols-outlined text-sm mt-0.5" style={{ color: "var(--warning)" }}>
+                    <span className="material-symbols-outlined text-sm mt-0.5" style={{ color: "var(--primary-container)" }}>
                       check_circle
                     </span>
                     Use clear, standard naming conventions.

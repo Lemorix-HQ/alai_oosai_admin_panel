@@ -32,7 +32,7 @@ export default function EmptyState({
       {action && (
         <Link
           href={action.href}
-          className="mt-4 font-bold py-2 px-5 rounded-lg inline-flex items-center gap-2 shadow-sm"
+          className="mt-4 font-bold py-2 px-5 rounded-lg inline-flex items-center gap-2 shadow-sm lift-sm"
           style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}
         >
           <span className="material-symbols-outlined text-[18px]">add</span>

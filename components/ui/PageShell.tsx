@@ -48,7 +48,7 @@ export default function PageShell({
           (typeof action === "object" && action !== null && "href" in action ? (
             <Link
               href={(action as { href: string }).href}
-              className="font-bold py-2.5 px-5 rounded-lg inline-flex items-center justify-center gap-2 transition-all shadow-sm active:scale-95 shrink-0"
+              className="font-bold py-2.5 px-5 rounded-lg inline-flex items-center justify-center gap-2 lift-sm transition-all shadow-sm shrink-0"
               style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}
             >
               <span className="material-symbols-outlined text-[20px]">

@@ -458,7 +458,7 @@ export default function NewEventPage() {
         </div>
         <div className="p-6 rounded-lg shadow-sm flex items-start gap-4 text-on-primary" style={{ backgroundColor: "var(--primary)" }}>
           <div className="p-3 rounded-full bg-on-primary/10">
-            <span className="material-symbols-outlined" style={{ color: "var(--warning)" }}>auto_awesome</span>
+            <span className="material-symbols-outlined" style={{ color: "var(--primary-container)" }}>auto_awesome</span>
           </div>
           <div>
             <h5 className="font-bold mb-1">AI Assist</h5>
