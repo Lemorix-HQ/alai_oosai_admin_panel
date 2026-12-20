@@ -8,10 +8,10 @@ import { anbiyamName } from "./schedule";
 
 type Row = GatheringStats["ranking"][number];
 
-const MARK = "#0D9488"; // teal-600, same hue as the line chart
-const TRACK = "#f1f5f9";
-const TEXT = "#2c3338";
-const MUTED = "#64748b";
+const MARK = "var(--primary)"; // teal-600, same hue as the line chart
+const TRACK = "var(--surface-container)";
+const TEXT = "var(--on-surface)";
+const MUTED = "var(--on-surface-variant)";
 
 const ROW = 40;
 const BAR = 12;
@@ -127,7 +127,7 @@ function Wrap({ href, label, onGo, children }: { href?: string; label: string; o
     <a
       href={href}
       aria-label={`${label}. Open history`}
-      className="group cursor-pointer outline-none [&:hover>rect:first-of-type]:fill-slate-50 [&:focus-visible>rect:first-of-type]:fill-teal-50"
+      className="group cursor-pointer outline-none [&:hover>rect:first-of-type]:fill-surface-container-low [&:focus-visible>rect:first-of-type]:fill-primary"
       onClick={(e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
         e.preventDefault();

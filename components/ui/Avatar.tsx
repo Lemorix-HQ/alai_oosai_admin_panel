@@ -37,8 +37,8 @@ export default function Avatar({
       style={{
         width: size,
         height: size,
-        backgroundColor: "#0D5C63",
-        color: "#ffffff",
+        backgroundColor: "var(--primary)",
+        color: "var(--on-primary)",
         fontSize: Math.max(10, Math.round(size / 2.6)),
       }}
       title={name}

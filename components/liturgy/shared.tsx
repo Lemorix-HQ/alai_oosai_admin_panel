@@ -47,13 +47,13 @@ export function BField({
   const inputId = only ? only.props.id ?? id : undefined;
   return (
     <div className="space-y-1.5">
-      <label htmlFor={inputId} className="flex items-start gap-1.5 text-xs font-bold tracking-wider" style={{ color: "#596065" }}>
+      <label htmlFor={inputId} className="flex items-start gap-1.5 text-xs font-bold tracking-wider" style={{ color: "var(--on-surface-variant)" }}>
         <Bi ta={ta + (required ? " *" : "")} en={en} />
         {lang && <LangBadge lang={lang} />}
       </label>
       {only ? cloneElement(only, { id: inputId }) : children}
-      {hint && !error && <p className="text-xs text-slate-500">{hint}</p>}
-      {error && <p className="text-xs font-medium" style={{ color: "#dc2626" }}>{error}</p>}
+      {hint && !error && <p className="text-xs text-on-surface-variant">{hint}</p>}
+      {error && <p className="text-xs font-medium" style={{ color: "var(--error)" }}>{error}</p>}
     </div>
   );
 }
@@ -67,7 +67,7 @@ export function ActiveToggleButton({ active, busy, onClick }: { active: boolean;
       disabled={busy}
       onClick={onClick}
       className="px-3 py-1.5 rounded-lg border text-xs font-semibold disabled:opacity-50"
-      style={{ borderColor: "#dce3e9", color: "#596065" }}
+      style={{ borderColor: "var(--outline-variant)", color: "var(--on-surface-variant)" }}
     >
       {active ? <Bi ta="முடக்கு" en="Deactivate" /> : <Bi ta="செயல்படுத்து" en="Activate" />}
     </button>
@@ -80,7 +80,7 @@ export function EditButton({ onClick }: { onClick: () => void }) {
       type="button"
       onClick={onClick}
       className="px-3 py-1.5 rounded-lg border text-xs font-semibold"
-      style={{ borderColor: "#dce3e9", color: "#0D5C63" }}
+      style={{ borderColor: "var(--outline-variant)", color: "var(--primary)" }}
     >
       <Bi ta="திருத்து" en="Edit" />
     </button>
@@ -90,10 +90,10 @@ export function EditButton({ onClick }: { onClick: () => void }) {
 export function FormButtons({ busy, onClose }: { busy: boolean; onClose: () => void }) {
   return (
     <div className="flex gap-2 justify-end pt-2">
-      <button type="button" onClick={onClose} className="px-4 py-2.5 rounded-lg border bg-white text-sm font-medium" style={{ borderColor: "#dce3e9" }}>
+      <button type="button" onClick={onClose} className="px-4 py-2.5 rounded-lg border bg-surface-container-lowest text-sm font-medium" style={{ borderColor: "var(--outline-variant)" }}>
         <Bi ta="மூடு" en="Close" />
       </button>
-      <button type="submit" disabled={busy} className="px-5 py-2.5 rounded-lg text-sm font-bold disabled:opacity-50" style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}>
+      <button type="submit" disabled={busy} className="px-5 py-2.5 rounded-lg text-sm font-bold disabled:opacity-50" style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}>
         {busy ? "…" : <Bi ta="சேமி" en="Save" />}
       </button>
     </div>
@@ -102,7 +102,7 @@ export function FormButtons({ busy, onClose }: { busy: boolean; onClose: () => v
 
 export function FormError({ message }: { message: string | null }) {
   if (!message) return null;
-  return <p role="alert" className="text-sm px-3 py-2 rounded-lg" style={{ backgroundColor: "#fee2e2", color: "#991b1b" }}>{message}</p>;
+  return <p role="alert" className="text-sm px-3 py-2 rounded-lg" style={{ backgroundColor: "var(--error-container)", color: "var(--on-error-container)" }}>{message}</p>;
 }
 
 /** Empty string → undefined; otherwise a trimmed value. */

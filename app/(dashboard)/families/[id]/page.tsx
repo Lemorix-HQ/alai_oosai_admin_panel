@@ -45,15 +45,15 @@ function MemberRow({
   const age = ageFrom(m.date_of_birth);
 
   return (
-    <li className="py-3 flex items-start justify-between gap-3 border-t first:border-t-0" style={{ borderColor: "#e2e8f0" }}>
+    <li className="py-3 flex items-start justify-between gap-3 border-t first:border-t-0" style={{ borderColor: "var(--outline-variant)" }}>
       <div className="flex items-start gap-3 min-w-0">
         <Avatar name={m.name_ta || m.name} photo={m.photo} size={32} className="mt-0.5" />
         <div className="min-w-0">
-        <p className="font-semibold text-sm" style={{ color: "#0D5C63" }}>
+        <p className="font-semibold text-sm" style={{ color: "var(--primary)" }}>
           {m.name_ta || m.name}
-          {m.name_ta && m.name && <span className="text-slate-400 font-normal"> · {m.name}</span>}
+          {m.name_ta && m.name && <span className="text-outline font-normal"> · {m.name}</span>}
         </p>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-on-surface-variant">
           {RELATIONSHIP_LABEL[m.relationship_to_head] ?? m.relationship_to_head}
           {" · "}
           {m.gender === "male" ? "M" : "F"}
@@ -86,7 +86,7 @@ function MemberRow({
             m.work?.as_of_year ?? 0,
           );
           return (
-            <p className={`text-xs ${newest < year ? "text-slate-400" : "text-slate-500"}`}>
+            <p className={`text-xs ${newest < year ? "text-outline" : "text-on-surface-variant"}`}>
               {parts.join(" / ")} · {newest}
             </p>
           );
@@ -99,7 +99,7 @@ function MemberRow({
         )}
         {!readOnly && (
           <PermissionGate permission={P.member.update}>
-            <Link href={`/members/${m._id}/edit`} className="text-xs font-bold" style={{ color: "#0D5C63" }}>
+            <Link href={`/members/${m._id}/edit`} className="text-xs font-bold" style={{ color: "var(--primary)" }}>
               Edit
             </Link>
           </PermissionGate>
@@ -109,14 +109,14 @@ function MemberRow({
             <Link
               href={`/families/${familyId}/members/${m._id}/move`}
               className="text-xs font-bold"
-              style={{ color: "#0D5C63" }}
+              style={{ color: "var(--primary)" }}
             >
               Move
             </Link>
             <Link
               href={`/families/${familyId}/members/${m._id}/move-out`}
               className="text-xs font-bold"
-              style={{ color: "#92400e" }}
+              style={{ color: "var(--on-warning-container)" }}
             >
               Left parish
             </Link>
@@ -124,7 +124,7 @@ function MemberRow({
         )}
         {canEdit && !readOnly && (
           <ConfirmDialog
-            trigger={<button className="text-xs font-bold" style={{ color: "#dc2626" }}>Remove</button>}
+            trigger={<button className="text-xs font-bold" style={{ color: "var(--error)" }}>Remove</button>}
             title={`Remove ${m.name}?`}
             message="The record is soft-deleted, not erased — registers and certificates referencing this person stay intact."
             confirmLabel="Remove"
@@ -148,14 +148,14 @@ export default function FamilyPage({ params }: { params: Promise<{ id: string }>
   if (isLoading) {
     return (
       <PageShell title="Family">
-        <p className="text-sm text-slate-500">Loading…</p>
+        <p className="text-sm text-on-surface-variant">Loading…</p>
       </PageShell>
     );
   }
   if (!family) {
     return (
       <PageShell title="Family" breadcrumb={[{ href: "/families", label: "Families" }]}>
-        <p className="text-sm text-slate-500">{data?.message ?? "Family not found."}</p>
+        <p className="text-sm text-on-surface-variant">{data?.message ?? "Family not found."}</p>
       </PageShell>
     );
   }
@@ -188,7 +188,7 @@ export default function FamilyPage({ params }: { params: Promise<{ id: string }>
               <Link
                 href={`/families/${id}/members/new`}
                 className="font-bold py-2.5 px-4 rounded-lg border text-sm"
-                style={{ borderColor: "#dce3e9", color: "#0D5C63" }}
+                style={{ borderColor: "var(--outline-variant)", color: "var(--primary)" }}
               >
                 Add member
               </Link>
@@ -197,7 +197,7 @@ export default function FamilyPage({ params }: { params: Promise<{ id: string }>
               <Link
                 href={`/families/${id}/transfer`}
                 className="font-bold py-2.5 px-4 rounded-lg border text-sm"
-                style={{ borderColor: "#dce3e9", color: "#0D5C63" }}
+                style={{ borderColor: "var(--outline-variant)", color: "var(--primary)" }}
               >
                 Transfer
               </Link>
@@ -206,7 +206,7 @@ export default function FamilyPage({ params }: { params: Promise<{ id: string }>
               <Link
                 href={`/families/${id}/edit`}
                 className="font-bold py-2.5 px-5 rounded-lg text-sm shadow-sm"
-                style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}
+                style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}
               >
                 Edit
               </Link>
@@ -216,13 +216,13 @@ export default function FamilyPage({ params }: { params: Promise<{ id: string }>
       }
     >
       {error && (
-        <div className="mb-4 px-4 py-3 rounded-lg text-sm font-medium" style={{ backgroundColor: "#fee2e2", color: "#991b1b" }}>
+        <div className="mb-4 px-4 py-3 rounded-lg text-sm font-medium" style={{ backgroundColor: "var(--error-container)", color: "var(--on-error-container)" }}>
           {error}
         </div>
       )}
 
       {family.status !== "active" && (
-        <div className="mb-4 px-4 py-3 rounded-lg text-sm font-medium" style={{ backgroundColor: "#ffddb8", color: "#744800" }}>
+        <div className="mb-4 px-4 py-3 rounded-lg text-sm font-medium" style={{ backgroundColor: "var(--warning-container)", color: "var(--on-warning-container)" }}>
           This family is {family.status.replace("_", " ")}
           {mergedInto && (
             <>
@@ -259,7 +259,7 @@ export default function FamilyPage({ params }: { params: Promise<{ id: string }>
         <div className="lg:col-span-2 space-y-4">
           <FormCard title={`Members (${members.length})`}>
             {members.length === 0 ? (
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-on-surface-variant">
                 Nobody recorded yet. A seeded family carries only its head and spouse until a visit fills in the rest.
               </p>
             ) : (
@@ -278,8 +278,8 @@ export default function FamilyPage({ params }: { params: Promise<{ id: string }>
 
             <PermissionGate permission={P.family.update}>
               {isHistorical ? null : (
-              <div className="pt-3 border-t" style={{ borderColor: "#e2e8f0" }}>
-                <label className="text-xs font-bold uppercase tracking-wider block mb-1.5" style={{ color: "#596065" }}>
+              <div className="pt-3 border-t" style={{ borderColor: "var(--outline-variant)" }}>
+                <label className="text-xs font-bold uppercase tracking-wider block mb-1.5" style={{ color: "var(--on-surface-variant)" }}>
                   Is this member list complete?
                 </label>
                 <Select
@@ -294,7 +294,7 @@ export default function FamilyPage({ params }: { params: Promise<{ id: string }>
                   <option value="false">No — people are still missing</option>
                   <option value="true">Yes — everyone is recorded</option>
                 </Select>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-xs text-on-surface-variant mt-1">
                   Recorded rather than inferred: a family with two members entered looks exactly
                   like a family of two.
                 </p>
@@ -315,7 +315,7 @@ export default function FamilyPage({ params }: { params: Promise<{ id: string }>
                   return (
                     <li key={m._id} className="flex items-center justify-between gap-3">
                       <span>{m.name_ta || m.name}</span>
-                      <span className="text-xs text-slate-400 text-right">
+                      <span className="text-xs text-outline text-right">
                         {leftParish ? (
                           <>
                             {m.transferred_to_parish_name ?? "Another parish"}
@@ -325,7 +325,7 @@ export default function FamilyPage({ params }: { params: Promise<{ id: string }>
                           <Link
                             href={`/families/${now._id}`}
                             className="font-mono font-bold hover:underline"
-                            style={{ color: "#0D5C63" }}
+                            style={{ color: "var(--primary)" }}
                           >
                             {now.family_code}
                           </Link>
@@ -354,8 +354,8 @@ export default function FamilyPage({ params }: { params: Promise<{ id: string }>
                 ["Record source", family.completeness?.source ?? "—"],
               ].map(([label, value]) => (
                 <div key={label}>
-                  <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{label}</dt>
-                  <dd className="text-slate-700">{value}</dd>
+                  <dt className="text-[11px] font-bold uppercase tracking-wider text-outline">{label}</dt>
+                  <dd className="text-on-surface">{value}</dd>
                 </div>
               ))}
             </dl>
@@ -363,7 +363,7 @@ export default function FamilyPage({ params }: { params: Promise<{ id: string }>
 
           {family.notes && (
             <FormCard title="Notes">
-              <p className="text-sm text-slate-700 whitespace-pre-wrap">{family.notes}</p>
+              <p className="text-sm text-on-surface whitespace-pre-wrap">{family.notes}</p>
             </FormCard>
           )}
 
@@ -380,7 +380,7 @@ export default function FamilyPage({ params }: { params: Promise<{ id: string }>
           {family.status === "active" && (
             <PermissionGate permission={P.family.close}>
               <FormCard title="Close this family">
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-on-surface-variant">
                   Closing releases position {family.serial_in_anbiyam} in {anbiyam?.code ?? "this Anbiyam"}.
                   The next household added there will be issued this same code.
                 </p>
@@ -391,7 +391,7 @@ export default function FamilyPage({ params }: { params: Promise<{ id: string }>
                       trigger={
                         <button
                           className="px-3 py-2 rounded-lg border text-xs font-bold"
-                          style={{ borderColor: "#e2e8f0", color: "#dc2626" }}
+                          style={{ borderColor: "var(--outline-variant)", color: "var(--error)" }}
                         >
                           {status.replace("_", " ")}
                         </button>
@@ -411,7 +411,7 @@ export default function FamilyPage({ params }: { params: Promise<{ id: string }>
                   <Link
                     href={`/families/${id}/merge`}
                     className="px-3 py-2 rounded-lg border text-xs font-bold"
-                    style={{ borderColor: "#e2e8f0", color: "#dc2626" }}
+                    style={{ borderColor: "var(--outline-variant)", color: "var(--error)" }}
                   >
                     merged
                   </Link>

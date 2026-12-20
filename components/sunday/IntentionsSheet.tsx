@@ -14,7 +14,7 @@ export default function IntentionsSheet({ doc, churches, parishTa }: { doc: Inte
   const heading = doc.departed_only ? w("intentions.title", "இறந்தோர் நினைவு") : w("intentions.title_all", "இறந்தோர் நினைவு மற்றும் திருப்பலி கருத்துகள்");
   const range = doc.from === doc.to ? dashDate(doc.from) : `${dashDate(doc.from)} – ${dashDate(doc.to)}`;
   return (
-    <article className="sheet sheet-wrap bg-white rounded-xl border p-8 max-w-3xl mx-auto" style={{ borderColor: "#e2e8f0" }}>
+    <article className="force-light sheet sheet-wrap bg-surface-container-lowest rounded-xl p-8 max-w-3xl mx-auto shadow-sm">
       <div className="text-center mb-5">
         <p className="font-bold">{parishTa}</p>
         <p className="text-lg font-bold">{heading}</p>
@@ -37,7 +37,7 @@ export default function IntentionsSheet({ doc, churches, parishTa }: { doc: Inte
           ))}
         </section>
       ))}
-      <p className="text-[10px] text-slate-500 mt-6">உருவாக்கப்பட்டது / Generated {formatDateTimeIST(doc.generated_at)}</p>
+      <p className="text-[10px] text-on-surface-variant mt-6">உருவாக்கப்பட்டது / Generated {formatDateTimeIST(doc.generated_at)}</p>
     </article>
   );
 }

@@ -36,20 +36,20 @@ export default function ExceptionList() {
   const slotById = new Map((slotsRes?.data ?? []).map((s) => [s._id, s]));
 
   return (
-    <section className="bg-white rounded-xl border" style={{ borderColor: "#e2e8f0" }}>
-      <header className="flex items-center justify-between px-4 py-3 border-b" style={{ borderColor: "#e2e8f0" }}>
-        <h3 className="font-bold" style={{ color: "#0D5C63" }}><Bi ta="தேதி விதிவிலக்குகள்" en="Date exceptions — extra or cancelled Masses" /></h3>
-        <button type="button" onClick={() => setEditing({ ex: null })} className="px-3 py-1.5 rounded-lg text-xs font-bold" style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}>
+    <section className="bg-surface-container-lowest rounded-xl shadow-sm">
+      <header className="flex items-center justify-between px-4 py-3 border-b" style={{ borderColor: "var(--outline-variant)" }}>
+        <h3 className="font-bold" style={{ color: "var(--primary)" }}><Bi ta="தேதி விதிவிலக்குகள்" en="Date exceptions — extra or cancelled Masses" /></h3>
+        <button type="button" onClick={() => setEditing({ ex: null })} className="px-3 py-1.5 rounded-lg text-xs font-bold" style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}>
           <Bi ta="+ விதிவிலக்கு சேர்" en="Add exception" />
         </button>
       </header>
       <FormError message={error} />
       {isLoading ? (
-        <p className="px-4 py-3 text-sm text-slate-500">ஏற்றுகிறது… / Loading…</p>
+        <p className="px-4 py-3 text-sm text-on-surface-variant">ஏற்றுகிறது… / Loading…</p>
       ) : rows.length === 0 ? (
-        <p className="px-4 py-3 text-sm text-slate-500">விதிவிலக்குகள் இல்லை / No exceptions</p>
+        <p className="px-4 py-3 text-sm text-on-surface-variant">விதிவிலக்குகள் இல்லை / No exceptions</p>
       ) : (
-        <ul className="divide-y" style={{ borderColor: "#f1f5f9" }}>
+        <ul className="divide-y" style={{ borderColor: "var(--outline-variant)" }}>
           {rows.map((x) => {
             const slot = x.slot_id ? slotById.get(x.slot_id) : undefined;
             const day = x.date.slice(0, 10);
@@ -58,7 +58,7 @@ export default function ExceptionList() {
                 <span className="font-mono w-24">{formatDate(day)}</span>
                 <span
                   className="px-2.5 py-1 rounded-full text-xs font-bold"
-                  style={x.kind === "extra" ? { backgroundColor: "#d1fae5", color: "#065f46" } : { backgroundColor: "#fee2e2", color: "#991b1b" }}
+                  style={x.kind === "extra" ? { backgroundColor: "var(--success-container)", color: "var(--on-success-container)" } : { backgroundColor: "var(--error-container)", color: "var(--on-error-container)" }}
                 >
                   {x.kind === "extra" ? "கூடுதல் / Extra" : "ரத்து / Cancelled"}
                 </span>
@@ -68,12 +68,12 @@ export default function ExceptionList() {
                   ) : slot ? (
                     <Bi ta={`${WEEKDAYS_TA[slot.weekday]} ${slot.time} · ${slot.name_ta}`} en={slot.name_en} />
                   ) : "—"}
-                  {x.note_ta ? <span className="block text-xs text-slate-500">{x.note_ta}</span> : null}
+                  {x.note_ta ? <span className="block text-xs text-on-surface-variant">{x.note_ta}</span> : null}
                 </span>
-                {x.is_active === false && <span className="text-xs text-slate-500">நீக்கப்பட்டது / Undone</span>}
+                {x.is_active === false && <span className="text-xs text-on-surface-variant">நீக்கப்பட்டது / Undone</span>}
                 <EditButton onClick={() => setEditing({ ex: x })} />
                 {x.is_active === false ? (
-                  <button type="button" disabled={togglingId === x._id} onClick={() => setActive(x, true)} className="px-3 py-1.5 rounded-lg border text-xs font-semibold disabled:opacity-50" style={{ borderColor: "#dce3e9", color: "#596065" }}>
+                  <button type="button" disabled={togglingId === x._id} onClick={() => setActive(x, true)} className="px-3 py-1.5 rounded-lg border text-xs font-semibold disabled:opacity-50" style={{ borderColor: "var(--outline-variant)", color: "var(--on-surface-variant)" }}>
                     <Bi ta="மீண்டும் செயல்படுத்து" en="Restore" />
                   </button>
                 ) : (
@@ -83,7 +83,7 @@ export default function ExceptionList() {
                     confirmLabel="நீக்கு / Undo"
                     onConfirm={() => setActive(x, false)}
                     trigger={
-                      <button type="button" disabled={togglingId === x._id} className="px-3 py-1.5 rounded-lg border text-xs font-semibold disabled:opacity-50" style={{ borderColor: "#dce3e9", color: "#596065" }}>
+                      <button type="button" disabled={togglingId === x._id} className="px-3 py-1.5 rounded-lg border text-xs font-semibold disabled:opacity-50" style={{ borderColor: "var(--outline-variant)", color: "var(--on-surface-variant)" }}>
                         <Bi ta="நீக்கு" en="Undo" />
                       </button>
                     }

@@ -21,8 +21,8 @@ import TamilTextareaBase from "@/components/ui/TamilTextarea";
 export type FieldLang = "tamil" | "english";
 
 const LANG_BADGE: Record<FieldLang, { text: string; bg: string; fg: string }> = {
-  tamil: { text: "த Tamil", bg: "#e6f4f1", fg: "#0D5C63" },
-  english: { text: "A English", bg: "#eef2f6", fg: "#475569" },
+  tamil: { text: "த Tamil", bg: "var(--primary-tint)", fg: "var(--primary)" },
+  english: { text: "A English", bg: "var(--surface-container-low)", fg: "var(--on-surface-variant)" },
 };
 
 export function LangBadge({ lang }: { lang: FieldLang }) {
@@ -58,18 +58,18 @@ export function Field({
     <div className="space-y-1.5">
       <label
         className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider"
-        style={{ color: "#596065" }}
+        style={{ color: "var(--on-surface-variant)" }}
       >
         <span>
           {label}
-          {required && <span style={{ color: "#dc2626" }}> *</span>}
+          {required && <span style={{ color: "var(--error)" }}> *</span>}
         </span>
         {lang && <LangBadge lang={lang} />}
       </label>
       {children}
-      {hint && !error && <p className="text-xs text-slate-500">{hint}</p>}
+      {hint && !error && <p className="text-xs text-on-surface-variant">{hint}</p>}
       {error && (
-        <p className="text-xs font-medium" style={{ color: "#dc2626" }}>
+        <p className="text-xs font-medium" style={{ color: "var(--error)" }}>
           {error}
         </p>
       )}
@@ -78,10 +78,10 @@ export function Field({
 }
 
 const baseInput =
-  "w-full px-3 py-2.5 rounded-lg border text-sm outline-none focus:ring-2 disabled:bg-slate-100 disabled:cursor-not-allowed";
+  "w-full px-3 py-2.5 rounded-lg border text-sm outline-none focus:ring-2 disabled:bg-surface-container disabled:cursor-not-allowed";
 
 export function TextInput(props: React.InputHTMLAttributes<HTMLInputElement>) {
-  return <input {...props} className={`${baseInput} ${props.className ?? ""}`} style={{ borderColor: "#dce3e9", ...(props.style ?? {}) }} />;
+  return <input {...props} className={`${baseInput} ${props.className ?? ""}`} style={{ borderColor: "var(--outline-variant)", ...(props.style ?? {}) }} />;
 }
 
 /**
@@ -97,17 +97,17 @@ export function DateInput({ className, style, ...props }: DateInputProps) {
     <DateInputBase
       {...props}
       className={`${baseInput} ${className ?? ""}`}
-      style={{ borderColor: "#dce3e9", ...(style ?? {}) }}
+      style={{ borderColor: "var(--outline-variant)", ...(style ?? {}) }}
     />
   );
 }
 
 export function Select(props: React.SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select {...props} className={`${baseInput} ${props.className ?? ""}`} style={{ borderColor: "#dce3e9", ...(props.style ?? {}) }} />;
+  return <select {...props} className={`${baseInput} ${props.className ?? ""}`} style={{ borderColor: "var(--outline-variant)", ...(props.style ?? {}) }} />;
 }
 
 export function TextArea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return <textarea {...props} className={`${baseInput} ${props.className ?? ""}`} style={{ borderColor: "#dce3e9", ...(props.style ?? {}) }} />;
+  return <textarea {...props} className={`${baseInput} ${props.className ?? ""}`} style={{ borderColor: "var(--outline-variant)", ...(props.style ?? {}) }} />;
 }
 
 /**
@@ -136,7 +136,7 @@ export function TamilTextInput({
       value={value}
       onChange={onChange}
       className={`${baseInput} ${props.className ?? ""}`}
-      style={{ borderColor: "#dce3e9", ...(props.style ?? {}) }}
+      style={{ borderColor: "var(--outline-variant)", ...(props.style ?? {}) }}
     />
   );
 }
@@ -159,7 +159,7 @@ export function TamilTextArea({
       value={value}
       onChange={onChange}
       className={`${baseInput} ${props.className ?? ""}`}
-      style={{ borderColor: "#dce3e9", ...(props.style ?? {}) }}
+      style={{ borderColor: "var(--outline-variant)", ...(props.style ?? {}) }}
     />
   );
 }
@@ -180,7 +180,7 @@ export function FormActions({
       {error && (
         <div
           className="px-4 py-3 rounded-lg text-sm font-medium"
-          style={{ backgroundColor: "#fee2e2", color: "#991b1b" }}
+          style={{ backgroundColor: "var(--error-container)", color: "var(--on-error-container)" }}
         >
           {error}
         </div>
@@ -191,7 +191,7 @@ export function FormActions({
             type="button"
             onClick={onCancel}
             className="px-5 py-2.5 rounded-lg text-sm font-medium border"
-            style={{ borderColor: "#dce3e9", color: "#596065" }}
+            style={{ borderColor: "var(--outline-variant)", color: "var(--on-surface-variant)" }}
           >
             Cancel
           </button>
@@ -199,8 +199,8 @@ export function FormActions({
         <button
           type="submit"
           disabled={submitting}
-          className="px-6 py-2.5 rounded-lg text-sm font-bold disabled:opacity-50 shadow-sm"
-          style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}
+          className="px-6 py-2.5 rounded-lg text-sm font-bold disabled:opacity-50 shadow-sm lift-sm"
+          style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}
         >
           {submitting ? "Saving…" : submitLabel}
         </button>
@@ -211,11 +211,11 @@ export function FormActions({
 
 export function FormCard({ title, description, children }: { title?: string; description?: string; children: React.ReactNode }) {
   return (
-    <div className="bg-white rounded-xl border p-4 sm:p-6 space-y-4" style={{ borderColor: "#e2e8f0" }}>
+    <div className="bg-surface-container-lowest rounded-xl p-4 sm:p-6 space-y-4 shadow-sm">
       {title && (
         <div>
-          <h2 className="font-bold" style={{ color: "#0D5C63" }}>{title}</h2>
-          {description && <p className="text-xs text-slate-500 mt-0.5">{description}</p>}
+          <h2 className="font-bold" style={{ color: "var(--primary)" }}>{title}</h2>
+          {description && <p className="text-xs text-on-surface-variant mt-0.5">{description}</p>}
         </div>
       )}
       {children}

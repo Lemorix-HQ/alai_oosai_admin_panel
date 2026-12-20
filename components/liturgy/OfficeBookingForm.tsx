@@ -122,17 +122,17 @@ function Inner({ mass, onClose }: { mass: CalendarMass; onClose: () => void }) {
               </BField>
             </div>
             {template.masses_count > 1 && (
-              <p className="text-xs font-semibold" style={{ color: "#0D5C63" }}>
+              <p className="text-xs font-semibold" style={{ color: "var(--primary)" }}>
                 {template.masses_count} நாட்கள் தொடர்ந்து / {template.masses_count} consecutive days from {formatDate(mass.date)}
               </p>
             )}
-            {reasons.length === 0 && <p className="text-xs" style={{ color: "#b45309" }}>இந்த வார்ப்புருவுக்கு கருத்து வகை இல்லை / This template has no reasons</p>}
+            {reasons.length === 0 && <p className="text-xs" style={{ color: "var(--on-warning-container)" }}>இந்த வார்ப்புருவுக்கு கருத்து வகை இல்லை / This template has no reasons</p>}
 
             <fieldset className="space-y-3">
-              <legend className="text-xs font-bold" style={{ color: "#596065" }}>
+              <legend className="text-xs font-bold" style={{ color: "var(--on-surface-variant)" }}>
                 <Bi ta={`பெயர்கள் — அதிகபட்சம் ${count}, குறைந்தது 1`} en={`Names — up to ${count}, at least 1`} />
               </legend>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-on-surface-variant">
                 ஒரு பெயர் மட்டும் போதும்; கட்டணம் தொகுப்புக்கு, பெயர்களின் எண்ணிக்கைக்கு அல்ல. / One name is enough; the price is per set, not per name.
               </p>
               {Array.from({ length: count }, (_, i) => (
@@ -142,7 +142,7 @@ function Inner({ mass, onClose }: { mass: CalendarMass; onClose: () => void }) {
           </>
         )}
 
-        <hr style={{ borderColor: "#e2e8f0" }} />
+        <hr style={{ borderColor: "var(--outline-variant)" }} />
         <BField ta="கோருபவர் பெயர்" en="Requester name in Tamil" required lang="tamil" error={errors.requester}>
           <TamilTextInput value={requester} onChange={(e) => setRequester(e.target.value)} />
         </BField>
@@ -169,7 +169,7 @@ export function NameSlot({ index, slot, error, onChange }: { index: number; slot
   const linked = !!slot.member_id;
 
   return (
-    <div className="space-y-1.5 rounded-lg border p-2.5" style={{ borderColor: "#e2e8f0" }}>
+    <div className="space-y-1.5 rounded-lg border p-2.5" style={{ borderColor: "var(--outline-variant)" }}>
       {/* Only the first name is needed; the others are for when the family gives more. */}
       <BField ta={`பெயர் ${index + 1}`} en={index === 0 ? "Name in Tamil" : "Name in Tamil (optional)"} required={index === 0} lang="tamil" error={error}>
         <TamilTextInput value={slot.name_ta} disabled={linked && TAMIL_RE.test(slot.name_ta)} onChange={(e) => onChange({ ...slot, name_ta: e.target.value })} />
@@ -178,15 +178,15 @@ export function NameSlot({ index, slot, error, onChange }: { index: number; slot
         <TextInput value={slot.name_en} disabled={linked && !!slot.name_en} onChange={(e) => onChange({ ...slot, name_en: e.target.value })} />
       </BField>
       {linked ? (
-        <button type="button" onClick={() => onChange(blank())} className="text-xs font-semibold" style={{ color: "#991b1b" }}>
+        <button type="button" onClick={() => onChange(blank())} className="text-xs font-semibold" style={{ color: "var(--on-error-container)" }}>
           பங்கு உறுப்பினர் இணைப்பு நீக்கு / Unlink parish member
         </button>
       ) : searching ? (
         <div className="space-y-1">
           <TextInput value={q} onChange={(e) => setQ(e.target.value)} placeholder="உறுப்பினர் தேடு / Search members" aria-label="Search members" />
-          {isFetching && <p className="text-xs text-slate-500">…</p>}
-          {data && !data.success && <p className="text-xs" style={{ color: "#b45309" }}>{data.message || "தேட இயலவில்லை / Search unavailable"}</p>}
-          <ul className="divide-y border rounded-lg" style={{ borderColor: "#e2e8f0" }}>
+          {isFetching && <p className="text-xs text-on-surface-variant">…</p>}
+          {data && !data.success && <p className="text-xs" style={{ color: "var(--on-warning-container)" }}>{data.message || "தேட இயலவில்லை / Search unavailable"}</p>}
+          <ul className="divide-y border rounded-lg" style={{ borderColor: "var(--outline-variant)" }}>
             {rows.map((m) => {
               const n = namesOf(m);
               const fam = typeof m.family_id === "string" ? "" : m.family_id?.family_code ?? "";
@@ -194,19 +194,19 @@ export function NameSlot({ index, slot, error, onChange }: { index: number; slot
                 <li key={m._id}>
                   <button
                     type="button"
-                    className="w-full text-left px-2.5 py-1.5 text-sm hover:bg-slate-50"
+                    className="w-full text-left px-2.5 py-1.5 text-sm hover:bg-surface-container-low"
                     onClick={() => { onChange({ member_id: m._id, name_ta: n.ta, name_en: n.en }); setSearching(false); setQ(""); }}
                   >
-                    {n.ta || m.name}{m.status === "deceased" && <span className="ml-1 text-xs font-semibold" style={{ color: "#991b1b" }}>† இறந்தவர் / deceased</span>} {n.en && <span className="text-xs text-slate-500">{n.en}</span>} <span className="text-xs text-slate-400">{fam}</span>
+                    {n.ta || m.name}{m.status === "deceased" && <span className="ml-1 text-xs font-semibold" style={{ color: "var(--on-error-container)" }}>† இறந்தவர் / deceased</span>} {n.en && <span className="text-xs text-on-surface-variant">{n.en}</span>} <span className="text-xs text-outline">{fam}</span>
                   </button>
                 </li>
               );
             })}
           </ul>
-          <button type="button" onClick={() => { setSearching(false); setQ(""); }} className="text-xs font-semibold text-slate-500">மூடு / Close search</button>
+          <button type="button" onClick={() => { setSearching(false); setQ(""); }} className="text-xs font-semibold text-on-surface-variant">மூடு / Close search</button>
         </div>
       ) : (
-        <button type="button" onClick={() => setSearching(true)} className="text-xs font-semibold" style={{ color: "#0D5C63" }}>
+        <button type="button" onClick={() => setSearching(true)} className="text-xs font-semibold" style={{ color: "var(--primary)" }}>
           பங்கு உறுப்பினரைத் தேடு / Find a parish member
         </button>
       )}
@@ -222,23 +222,23 @@ function FamilyPicker({ value, onChange }: { value: { id: string; label: string 
   return (
     <BField ta="குடும்பம் (விருப்பம்)" en="Family (optional — leave empty for a non-parishioner)">
       {value ? (
-        <div className="flex items-center justify-between px-3 py-2 rounded-lg border text-sm" style={{ borderColor: "#dce3e9" }}>
+        <div className="flex items-center justify-between px-3 py-2 rounded-lg border text-sm" style={{ borderColor: "var(--outline-variant)" }}>
           <span>{value.label}</span>
-          <button type="button" onClick={() => onChange(null)} className="text-xs font-semibold" style={{ color: "#991b1b" }}>நீக்கு / Remove</button>
+          <button type="button" onClick={() => onChange(null)} className="text-xs font-semibold" style={{ color: "var(--on-error-container)" }}>நீக்கு / Remove</button>
         </div>
       ) : (
         <div className="space-y-1">
           <TextInput value={q} onChange={(e) => setQ(e.target.value)} placeholder="குடும்பக் குறியீடு அல்லது பெயர் / Family code or name" />
-          {isFetching && <p className="text-xs text-slate-500">…</p>}
-          {data && !data.success && <p className="text-xs" style={{ color: "#b45309" }}>{data.message || "தேட இயலவில்லை / Search unavailable"}</p>}
+          {isFetching && <p className="text-xs text-on-surface-variant">…</p>}
+          {data && !data.success && <p className="text-xs" style={{ color: "var(--on-warning-container)" }}>{data.message || "தேட இயலவில்லை / Search unavailable"}</p>}
           {rows.length > 0 && (
-            <ul className="divide-y border rounded-lg" style={{ borderColor: "#e2e8f0" }}>
+            <ul className="divide-y border rounded-lg" style={{ borderColor: "var(--outline-variant)" }}>
               {rows.map((f) => {
                 const head = typeof f.head_member_id === "object" && f.head_member_id ? f.head_member_id.name_ta || f.head_member_id.name : "";
                 const label = `${f.family_code}${head ? ` · ${head}` : ""}`;
                 return (
                   <li key={f._id}>
-                    <button type="button" className="w-full text-left px-2.5 py-1.5 text-sm hover:bg-slate-50" onClick={() => { onChange({ id: f._id, label }); setQ(""); }}>{label}</button>
+                    <button type="button" className="w-full text-left px-2.5 py-1.5 text-sm hover:bg-surface-container-low" onClick={() => { onChange({ id: f._id, label }); setQ(""); }}>{label}</button>
                   </li>
                 );
               })}

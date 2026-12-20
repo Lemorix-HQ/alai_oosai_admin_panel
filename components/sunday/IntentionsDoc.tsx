@@ -40,7 +40,7 @@ export default function IntentionsDoc({ sunday, state, parishTa }: { sunday: str
           <Bi ta="இறந்தோர் நினைவு மட்டும்" en="Departed only" />
         </label>
       </div>
-      {q.isLoading && <p className="text-sm text-slate-500">ஏற்றுகிறது… / Loading…</p>}
+      {q.isLoading && <p className="text-sm text-on-surface-variant">ஏற்றுகிறது… / Loading…</p>}
       {q.data && !q.data.success && <FormError message={q.data.message} />}
       {q.data?.success && q.data.data && <IntentionsSheet doc={q.data.data} churches={churches} parishTa={parishTa} />}
     </div>

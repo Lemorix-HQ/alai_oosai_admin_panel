@@ -11,8 +11,8 @@ import type { AnnouncementSheet, SheetSectionData } from "@/src/types/calendar";
 import SheetSection from "./SheetSection";
 
 const btn = "px-4 py-2 rounded-lg text-sm font-bold disabled:opacity-50";
-const primary = { backgroundColor: "#F59E0B", color: "#0D5C63" };
-const outline = { border: "1px solid #dce3e9", color: "#2c3338", backgroundColor: "#fff" };
+const primary = { backgroundColor: "var(--primary)", color: "var(--on-primary)" };
+const outline = { border: "1px solid var(--outline-variant)", color: "var(--on-surface)", backgroundColor: "var(--surface-container-lowest)" };
 
 /** Empty lines are dropped before sending (the server would too); a line with text must be Tamil. */
 function cleaned(sections: SheetSectionData[]): { sections: SheetSectionData[]; error: string | null } {
@@ -75,10 +75,10 @@ export default function SheetEditor({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="px-2.5 py-1 rounded-full text-xs font-bold" style={final ? { backgroundColor: "#dcfce7", color: "#166534" } : { backgroundColor: "#fef3c7", color: "#92400e" }}>
+        <span className="px-2.5 py-1 rounded-full text-xs font-bold" style={final ? { backgroundColor: "var(--success-container)", color: "var(--on-success-container)" } : { backgroundColor: "var(--warning-container)", color: "var(--on-warning-container)" }}>
           {final ? "இறுதி / Final" : "வரைவு / Draft"}
         </span>
-        {published && <span className="px-2.5 py-1 rounded-full text-xs font-bold" style={{ backgroundColor: "#dbeafe", color: "#1e40af" }}>ஆப்பில் வெளியிடப்பட்டது / Published</span>}
+        {published && <span className="px-2.5 py-1 rounded-full text-xs font-bold" style={{ backgroundColor: "var(--primary-container)", color: "var(--on-primary-container)" }}>ஆப்பில் வெளியிடப்பட்டது / Published</span>}
         <div className="flex-1" />
         {!final && (
           <>
@@ -108,10 +108,10 @@ export default function SheetEditor({
           />
         )}
       </div>
-      {sheet.generated_at && <p className="text-xs text-slate-500">உருவாக்கியது / Generated {formatDateTimeIST(sheet.generated_at)}</p>}
-      {!final && dirty && <p className="text-xs text-slate-500">சேமிக்கப்படாத மாற்றங்கள் உள்ளன. / You have unsaved changes (Print shows the saved sheet).</p>}
+      {sheet.generated_at && <p className="text-xs text-on-surface-variant">உருவாக்கியது / Generated {formatDateTimeIST(sheet.generated_at)}</p>}
+      {!final && dirty && <p className="text-xs text-on-surface-variant">சேமிக்கப்படாத மாற்றங்கள் உள்ளன. / You have unsaved changes (Print shows the saved sheet).</p>}
       <FormError message={error} />
-      {sections.length === 0 && <p className="text-sm text-slate-500"><Bi ta="இந்த வாரம் அறிவிக்க எதுவும் இல்லை" en="Nothing to announce this week" /></p>}
+      {sections.length === 0 && <p className="text-sm text-on-surface-variant"><Bi ta="இந்த வாரம் அறிவிக்க எதுவும் இல்லை" en="Nothing to announce this week" /></p>}
       {sections.map((s, i) => (
         <SheetSection key={s.key} section={s} disabled={final} onChange={(next) => setSections(sections.map((x, j) => (j === i ? next : x)))} />
       ))}

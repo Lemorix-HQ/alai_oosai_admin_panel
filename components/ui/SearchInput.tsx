@@ -103,7 +103,7 @@ export default function SearchInput({
         // own, to hang the suggestion list from. That makes the field a
         // positioned box painted after this one, and its white background
         // would otherwise cover the magnifier completely.
-        <span className="material-symbols-outlined pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 z-10 text-slate-400 text-[18px]">
+        <span className="material-symbols-outlined pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 z-10 text-outline text-[18px]">
           search
         </span>
       )}
@@ -114,13 +114,13 @@ export default function SearchInput({
         onChange={onChange}
         className={`w-full ${withIcon ? "pl-10" : "pl-3"} ${
           tamil ? "pr-16" : "pr-3"
-        } py-2.5 rounded-lg border bg-white text-sm outline-none focus:ring-2 ${className}`}
-        style={{ borderColor: "#dce3e9", ...style }}
+        } py-2.5 rounded-lg border bg-surface-container-lowest text-sm outline-none focus:ring-2 ${className}`}
+        style={{ borderColor: "var(--outline-variant)", ...style }}
       />
       {tamil && (
         <div
           className="search-lang absolute right-1.5 top-1/2 -translate-y-1/2 z-10 flex overflow-hidden rounded-md border"
-          style={{ borderColor: "#dce3e9" }}
+          style={{ borderColor: "var(--outline-variant)" }}
         >
           {([
             ["ta", "த", "Type in Tamil"],
@@ -143,8 +143,8 @@ export default function SearchInput({
                 }}
                 className="min-w-[24px] px-1.5 py-1 text-xs font-bold leading-none text-center transition-colors"
                 style={{
-                  backgroundColor: active ? "#0D5C63" : "#ffffff",
-                  color: active ? "#ffffff" : "#94a3b8",
+                  backgroundColor: active ? "var(--primary)" : "var(--surface-container-lowest)",
+                  color: active ? "var(--on-primary)" : "var(--outline)",
                 }}
               >
                 {glyph}

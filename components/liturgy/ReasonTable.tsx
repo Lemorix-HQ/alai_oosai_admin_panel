@@ -27,25 +27,25 @@ export default function ReasonTable() {
   }
 
   return (
-    <section className="bg-white rounded-xl border" style={{ borderColor: "#e2e8f0" }}>
-      <header className="flex items-center justify-between px-4 py-3 border-b" style={{ borderColor: "#e2e8f0" }}>
-        <h3 className="font-bold" style={{ color: "#0D5C63" }}><Bi ta="கருத்து வகைகள்" en="Reasons" /></h3>
-        <button type="button" onClick={() => setEditing({ r: null })} className="px-3 py-1.5 rounded-lg text-xs font-bold" style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}>
+    <section className="bg-surface-container-lowest rounded-xl shadow-sm">
+      <header className="flex items-center justify-between px-4 py-3 border-b" style={{ borderColor: "var(--outline-variant)" }}>
+        <h3 className="font-bold" style={{ color: "var(--primary)" }}><Bi ta="கருத்து வகைகள்" en="Reasons" /></h3>
+        <button type="button" onClick={() => setEditing({ r: null })} className="px-3 py-1.5 rounded-lg text-xs font-bold" style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}>
           <Bi ta="+ வகை சேர்" en="Add reason" />
         </button>
       </header>
       <div className="px-4 pt-3"><FormError message={error} /></div>
       {isLoading ? (
-        <p className="px-4 py-3 text-sm text-slate-500">ஏற்றுகிறது… / Loading…</p>
+        <p className="px-4 py-3 text-sm text-on-surface-variant">ஏற்றுகிறது… / Loading…</p>
       ) : rows.length === 0 ? (
-        <p className="px-4 py-3 text-sm text-slate-500">கருத்து வகைகள் இல்லை / No reasons yet</p>
+        <p className="px-4 py-3 text-sm text-on-surface-variant">கருத்து வகைகள் இல்லை / No reasons yet</p>
       ) : (
-        <ul className="divide-y" style={{ borderColor: "#f1f5f9" }}>
+        <ul className="divide-y" style={{ borderColor: "var(--outline-variant)" }}>
           {rows.map((r) => (
             <li key={r._id} className={`flex flex-wrap items-center gap-3 px-4 py-3 ${r.is_active ? "" : "opacity-50"}`}>
-              <span className="font-mono w-8 text-slate-500">{r.sort_order}</span>
+              <span className="font-mono w-8 text-on-surface-variant">{r.sort_order}</span>
               <span className="flex-1 min-w-[10rem]"><Bi ta={r.name_ta} en={r.name_en} /></span>
-              {!r.is_active && <span className="text-xs text-slate-500">செயலற்றது / Inactive</span>}
+              {!r.is_active && <span className="text-xs text-on-surface-variant">செயலற்றது / Inactive</span>}
               <EditButton onClick={() => setEditing({ r })} />
               <ActiveToggleButton active={r.is_active} busy={togglingId === r._id} onClick={() => toggle(r)} />
             </li>

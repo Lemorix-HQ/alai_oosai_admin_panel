@@ -200,7 +200,7 @@ function Inner({ entry, defaultDate, onClose }: { entry: CalendarEntry | null; d
               {substations.map((s) => <option key={s._id} value={s._id}>{s.name_ta || s.name}</option>)}
             </Select>
             {subRes && !subsLoaded && (
-              <p className="text-[11px] mt-1" style={{ color: "#92400e" }}>துணைக் கோயில்களை ஏற்ற இயலவில்லை / Could not load the substations; only the main church can be chosen.</p>
+              <p className="text-[11px] mt-1" style={{ color: "var(--on-warning-container)" }}>துணைக் கோயில்களை ஏற்ற இயலவில்லை / Could not load the substations; only the main church can be chosen.</p>
             )}
           </BField>
         </div>
@@ -218,19 +218,19 @@ function Inner({ entry, defaultDate, onClose }: { entry: CalendarEntry | null; d
         </BField>
         {isBanns && <BannsFields values={banns} errors={errors} wedding={date} onChange={setBanns} readingDates={readingDates} onReadingDates={changeReadings} />}
         {readingsMisplaced && (
-          <p role="alert" className="text-xs rounded-lg px-3 py-2" style={{ backgroundColor: "#fef3c7", color: "#92400e" }}>
+          <p role="alert" className="text-xs rounded-lg px-3 py-2" style={{ backgroundColor: "var(--warning-container)", color: "var(--on-warning-container)" }}>
             திருமண நாள் மாறியது; தேர்ந்தெடுத்த அறிவிப்பு நாட்களில் சில புதிய திருமண நாளுக்கு முன் இல்லை — அவற்றை மாற்றவும். / The wedding date changed and some of the chosen reading dates are no longer before it — change them.
           </p>
         )}
         {lateBanns && (
-          <p role="alert" className="text-xs rounded-lg px-3 py-2" style={{ backgroundColor: "#fef3c7", color: "#92400e" }}>
+          <p role="alert" className="text-xs rounded-lg px-3 py-2" style={{ backgroundColor: "var(--warning-container)", color: "var(--on-warning-container)" }}>
             முதல் அறிவிப்பு ஞாயிறு ({formatDate(firstReading as string)}) கடந்துவிட்டது. / The first reading Sunday ({formatDate(firstReading as string)}) has already passed.
           </p>
         )}
         {!isBanns && <MassChangeFields values={mcValues} errors={errors} onChange={setMc} category={category} />}
         <div className="space-y-2">
-          {check(<>ஞாயிறு அறிவிப்பில் <span className="text-[11px] text-slate-500">/ Announce on Sunday</span></>, announce, setAnnounce)}
-          {check(<>செயலியில் காட்டு <span className="text-[11px] text-slate-500">/ Show in app</span></>, showInApp, (v) => { setShowTouched(true); setShowInApp(v); })}
+          {check(<>ஞாயிறு அறிவிப்பில் <span className="text-[11px] text-on-surface-variant">/ Announce on Sunday</span></>, announce, setAnnounce)}
+          {check(<>செயலியில் காட்டு <span className="text-[11px] text-on-surface-variant">/ Show in app</span></>, showInApp, (v) => { setShowTouched(true); setShowInApp(v); })}
         </div>
         <FormError message={error} />
         <FormButtons busy={busy || preview.isPending} onClose={onClose} />

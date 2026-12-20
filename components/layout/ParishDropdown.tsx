@@ -37,7 +37,7 @@ export default function ParishDropdown({
   return (
     <div
       className="px-3 py-1 rounded-full font-bold flex items-center gap-2 text-sm"
-      style={{ backgroundColor: "#abeef6", color: "#0a5b62" }}
+      style={{ backgroundColor: "var(--primary-container)", color: "var(--on-primary-container)" }}
       title={error ?? undefined}
     >
       <span className="material-symbols-outlined text-sm">location_on</span>
@@ -46,7 +46,7 @@ export default function ParishDropdown({
         onChange={handleChange}
         disabled={isPending || parishes.length === 0}
         className="bg-transparent font-bold text-sm focus:outline-none cursor-pointer"
-        style={{ color: "#0a5b62" }}
+        style={{ color: "var(--on-primary-container)" }}
       >
         {!currentParishId && <option value="">Select a parish</option>}
         {parishes.map((v) => (

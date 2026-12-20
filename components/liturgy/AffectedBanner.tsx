@@ -15,7 +15,7 @@ export default function AffectedBanner({
   const days = [...byDate.entries()].sort(([a], [b]) => a.localeCompare(b));
   const total = new Set(days.flatMap(([, bs]) => bs.map((b) => b.id))).size;
   return (
-    <div role="alert" className="rounded-xl border px-4 py-3 mb-4" style={{ backgroundColor: "#fee2e2", borderColor: "#fca5a5", color: "#991b1b" }}>
+    <div role="alert" className="rounded-xl border px-4 py-3 mb-4" style={{ backgroundColor: "var(--error-container)", borderColor: "color-mix(in srgb, var(--error) 45%, transparent)", color: "var(--on-error-container)" }}>
       <p className="font-bold text-sm">
         <Bi ta={`${total} பதிவுகள் நடைபெறாத திருப்பலிக்கு உள்ளன`} en={`${total} booking(s) are on a Mass that is no longer held`} />
       </p>
@@ -25,8 +25,8 @@ export default function AffectedBanner({
             key={date}
             type="button"
             onClick={() => onOpenDay?.(date)}
-            className="px-2.5 py-1 rounded-lg text-xs font-bold border bg-white"
-            style={{ borderColor: "#fca5a5", color: "#991b1b" }}
+            className="px-2.5 py-1 rounded-lg text-xs font-bold border bg-surface-container-lowest"
+            style={{ borderColor: "color-mix(in srgb, var(--error) 45%, transparent)", color: "var(--on-error-container)" }}
           >
             {formatDate(date)} · {bs.length}
           </button>

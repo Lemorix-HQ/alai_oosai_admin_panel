@@ -84,9 +84,9 @@ function SubmissionsList() {
   return (
     <>
       {familyId && (
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-on-surface-variant">
           Showing one family&apos;s submissions.{" "}
-          <Link href="/submissions" style={{ color: "#0D5C63" }} className="font-bold">
+          <Link href="/submissions" style={{ color: "var(--primary)" }} className="font-bold">
             Show all
           </Link>
         </p>
@@ -120,7 +120,7 @@ function SubmissionsList() {
       />
 
       {isLoading ? (
-        <p className="text-sm text-slate-500">Loading…</p>
+        <p className="text-sm text-on-surface-variant">Loading…</p>
       ) : (
         <>
           <ResourceTable
@@ -158,7 +158,7 @@ export default function SubmissionsPage() {
       title="From families"
       subtitle="Filled in at home, confirmed at the door, approved by the priest."
     >
-      <Suspense fallback={<p className="text-sm text-slate-500">Loading…</p>}>
+      <Suspense fallback={<p className="text-sm text-on-surface-variant">Loading…</p>}>
         <SubmissionsList />
       </Suspense>
     </PageShell>

@@ -1,13 +1,307 @@
 @import "tailwindcss";
 
+/* ===========================================================================
+   THEME TOKENS — the only place a colour or shadow value is written.
+
+   Lourdes blue, sampled from the app icon (light wave #6EC1F2, mid #4A9BE6,
+   deep #1E4C96). Light values live in :root, dark in .dark (class on <html>,
+   set before first paint by the script in app/layout.tsx).
+
+   Rules: AA contrast (4.5:1 text, 3:1 UI edges) — which is why solid fills use
+   --primary (#1F6FD1), not the icon's lighter mid blue (~2.9:1 on white);
+   status colours are green / yellow / red and never blue; dark mode lifts
+   surfaces instead of leaning on shadow. Spec:
+   docs/superpowers/specs/2026-12-20-panel-blue-theme-design.md (hub repo).
+   Components never write a hex: use these tokens (Tailwind: bg-primary,
+   text-on-surface, border-outline-variant, shadow-md …; inline: var(--x)).
+   `npm run lint:colors` enforces it.
+   =========================================================================== */
 :root {
-  --background: #f7f9fc;
-  --foreground: #2c3338;
+  color-scheme: light;
+
+  /* Blue ramp — constant in both themes; for charts and one-off tints. */
+  --blue-50: #eaf9fd;
+  --blue-100: #caf0f8;
+  --blue-200: #ade8f4;
+  --blue-300: #90e0ef;
+  --blue-400: #48cae4;
+  --blue-500: #00b4d8;
+  --blue-600: #0096c7;
+  --blue-700: #0077b6;
+  --blue-800: #023e8a;
+  --blue-900: #03045e;
+
+  --background: #f2fafd;
+  --foreground: #0b2a4a;
+
+  --primary: #0077b6;
+  --primary-dim: #023e8a;
+  --primary-container: #caf0f8;
+  --on-primary: #ffffff;
+  --on-primary-container: #023e8a;
+  --secondary: #0096c7;
+  --secondary-dim: #0077b6;
+  --secondary-container: #ade8f4;
+  --on-secondary: #ffffff;
+  --on-secondary-container: #023e8a;
+  --on-secondary-fixed: #03045e;
+
+  --surface: #f2fafd;
+  --surface-bright: #f2fafd;
+  --surface-container-lowest: #ffffff;
+  --surface-container-low: #eaf6fb;
+  --surface-container: #dff1f8;
+  --surface-container-high: #d3ebf5;
+  --surface-container-highest: #c6e4f0;
+  --surface-variant: #c6e4f0;
+  --on-surface: #0b2a4a;
+  --on-surface-variant: #3d5a73;
+  --outline: #7494ab;
+  --outline-variant: #bcd6e4;
+
+  --success: #15803d;
+  --success-container: #dcfce7;
+  --on-success-container: #14532d;
+  --on-success: #ffffff;
+  --warning: #eab308;
+  --warning-container: #fef9c3;
+  --on-warning-container: #713f12;
+  --on-warning: #3a2a00;
+  --error: #dc2626;
+  --error-container: #fee2e2;
+  --on-error-container: #7f1d1d;
+  --on-error: #ffffff;
+
+  /* Tinted selection / hover wash, and categorical accents (badges, calendar
+     categories) that must stay distinct from each other and from the blues. */
+  --primary-tint: #e8f7fc;
+  --purple-container: #ede9fe;
+  --on-purple-container: #5b21b6;
+  --pink-container: #fce7f3;
+  --on-pink-container: #9d174d;
+  --orange-container: #ffedd5;
+  --on-orange-container: #9a3412;
+  --cyan-container: #ccfbf1;
+  --on-cyan-container: #115e59;
+
+  --shadow-tint: rgb(2 62 138 / 0.1);
+  --indigo-container: #dde6ff;
+  --on-indigo-container: #1e3a8a;
+  --accent: #00b4d8;
+  --sidebar-bg: linear-gradient(180deg, #0077b6 0%, #023e8a 100%);
+  --sidebar-fg: #ffffff;
+  --sidebar-fg-muted: #d4f1fa;
+  --sidebar-hover: rgb(255 255 255 / 0.12);
+  --sidebar-active: rgb(255 255 255 / 0.2);
+  --sidebar-accent: #90e0ef;
+  --scrim: rgb(12 24 41 / 0.45);
+  --focus-ring: color-mix(in srgb, var(--primary) 35%, transparent);
+  --login-gradient: linear-gradient(160deg, #ffffff 0%, #caf0f8 55%, #90e0ef 100%);
+
+  /* Elevation: 2–3 stacked soft shadows, tinted with the brand blue. */
+  --elev-1: 0 1px 2px rgb(2 62 138 / 0.07), 0 1px 3px rgb(2 62 138 / 0.05);
+  --elev-2: 0 1px 2px rgb(2 62 138 / 0.05), 0 4px 8px rgb(2 62 138 / 0.07), 0 8px 16px -2px rgb(2 62 138 / 0.07);
+  --elev-3: 0 2px 4px rgb(2 62 138 / 0.05), 0 8px 16px rgb(2 62 138 / 0.08), 0 20px 36px -6px rgb(2 62 138 / 0.14);
+  --elev-4: 0 4px 8px rgb(2 62 138 / 0.06), 0 16px 32px rgb(2 62 138 / 0.11), 0 40px 72px -12px rgb(2 62 138 / 0.2);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --background: #061a30;
+  --foreground: #e4f4fa;
+
+  --primary: #48cae4;
+  --primary-dim: #90e0ef;
+  --primary-container: #0c3a63;
+  --on-primary: #03234a;
+  --on-primary-container: #caf0f8;
+  --secondary: #00b4d8;
+  --secondary-dim: #48cae4;
+  --secondary-container: #0a4466;
+  --on-secondary: #03234a;
+  --on-secondary-container: #ade8f4;
+  --on-secondary-fixed: #ade8f4;
+
+  --surface: #061a30;
+  --surface-bright: #163e66;
+  --surface-container-lowest: #0a2340;
+  --surface-container-low: #0d2b4d;
+  --surface-container: #113458;
+  --surface-container-high: #163e66;
+  --surface-container-highest: #1d4a78;
+  --surface-variant: #1d4a78;
+  --on-surface: #e4f4fa;
+  --on-surface-variant: #9fc3d6;
+  --outline: #5b86a0;
+  --outline-variant: #234a6b;
+
+  --success: #4ade80;
+  --success-container: #12351f;
+  --on-success-container: #bbf7d0;
+  --on-success: #052e16;
+  --warning: #facc15;
+  --warning-container: #3a2f08;
+  --on-warning-container: #fef08a;
+  --on-warning: #3a2a00;
+  --error: #f87171;
+  --error-container: #3f1414;
+  --on-error-container: #fecaca;
+  --on-error: #450a0a;
+
+  --primary-tint: #0f3253;
+  --purple-container: #2a2152;
+  --on-purple-container: #ddd6fe;
+  --pink-container: #3f1730;
+  --on-pink-container: #fbcfe8;
+  --orange-container: #3a2110;
+  --on-orange-container: #fed7aa;
+  --cyan-container: #0f3330;
+  --on-cyan-container: #99f6e4;
+
+  --shadow-tint: rgb(0 0 0 / 0.4);
+  --indigo-container: #1b2a5e;
+  --on-indigo-container: #c7d6ff;
+  --accent: #00b4d8;
+  --sidebar-bg: linear-gradient(180deg, #0a2a4d 0%, #061a30 100%);
+  --sidebar-fg: #e4f4fa;
+  --sidebar-fg-muted: #9fc3d6;
+  --sidebar-hover: rgb(255 255 255 / 0.07);
+  --sidebar-active: rgb(72 202 228 / 0.16);
+  --sidebar-accent: #48cae4;
+  --scrim: rgb(2 8 18 / 0.65);
+  --login-gradient: linear-gradient(160deg, #061a30 0%, #023e8a 100%);
+
+  /* On dark, depth is mostly the lighter surface; shadows are deeper and a
+     1px top highlight stands in for light catching the edge. */
+  --elev-1: 0 1px 2px rgb(0 0 0 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.04);
+  --elev-2: 0 2px 4px rgb(0 0 0 / 0.35), 0 6px 14px rgb(0 0 0 / 0.3),
+    inset 0 1px 0 rgb(255 255 255 / 0.05);
+  --elev-3: 0 4px 8px rgb(0 0 0 / 0.4), 0 16px 32px rgb(0 0 0 / 0.4),
+    inset 0 1px 0 rgb(255 255 255 / 0.06);
+  --elev-4: 0 8px 16px rgb(0 0 0 / 0.45), 0 32px 64px rgb(0 0 0 / 0.5),
+    inset 0 1px 0 rgb(255 255 255 / 0.07);
+}
+
+/* Printed certificates and letters stay on white paper in both themes. */
+.force-light {
+  color-scheme: light;
+  --background: #f2fafd;
+  --foreground: #0b2a4a;
+  --primary: #0077b6;
+  --primary-dim: #023e8a;
+  --primary-container: #caf0f8;
+  --on-primary: #ffffff;
+  --on-primary-container: #023e8a;
+  --surface: #f2fafd;
+  --surface-container-lowest: #ffffff;
+  --surface-container-low: #eaf6fb;
+  --surface-container: #dff1f8;
+  --surface-container-high: #d3ebf5;
+  --surface-container-highest: #c6e4f0;
+  --on-surface: #0b2a4a;
+  --on-surface-variant: #3d5a73;
+  --outline: #7494ab;
+  --outline-variant: #bcd6e4;
+  --secondary: #0096c7;
+  --secondary-container: #ade8f4;
+  --on-secondary-container: #023e8a;
+  --primary-tint: #e8f7fc;
+  --on-success: #ffffff;
+  --on-warning: #3a2a00;
+  --on-error: #ffffff;
+  --success: #15803d;
+  --success-container: #dcfce7;
+  --on-success-container: #14532d;
+  --warning: #eab308;
+  --warning-container: #fef9c3;
+  --on-warning-container: #713f12;
+  --error: #dc2626;
+  --error-container: #fee2e2;
+  --on-error-container: #7f1d1d;
+  --elev-1: 0 1px 2px rgb(2 62 138 / 0.07), 0 1px 3px rgb(2 62 138 / 0.05);
+  --elev-2: 0 1px 2px rgb(2 62 138 / 0.05), 0 4px 8px rgb(2 62 138 / 0.07), 0 8px 16px -2px rgb(2 62 138 / 0.07);
+  background: var(--surface-container-lowest);
+  color: var(--on-surface);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+
+  --color-blue-50: var(--blue-50);
+  --color-blue-100: var(--blue-100);
+  --color-blue-200: var(--blue-200);
+  --color-blue-300: var(--blue-300);
+  --color-blue-400: var(--blue-400);
+  --color-blue-500: var(--blue-500);
+  --color-blue-600: var(--blue-600);
+  --color-blue-700: var(--blue-700);
+  --color-blue-800: var(--blue-800);
+  --color-blue-900: var(--blue-900);
+
+  --color-primary: var(--primary);
+  --color-primary-dim: var(--primary-dim);
+  --color-primary-container: var(--primary-container);
+  --color-on-primary: var(--on-primary);
+  --color-on-primary-container: var(--on-primary-container);
+  --color-secondary: var(--secondary);
+  --color-secondary-dim: var(--secondary-dim);
+  --color-secondary-container: var(--secondary-container);
+  --color-on-secondary: var(--on-secondary);
+  --color-on-secondary-container: var(--on-secondary-container);
+  --color-on-secondary-fixed: var(--on-secondary-fixed);
+  --color-surface: var(--surface);
+  --color-surface-bright: var(--surface-bright);
+  --color-surface-container-lowest: var(--surface-container-lowest);
+  --color-surface-container-low: var(--surface-container-low);
+  --color-surface-container: var(--surface-container);
+  --color-surface-container-high: var(--surface-container-high);
+  --color-surface-container-highest: var(--surface-container-highest);
+  --color-surface-variant: var(--surface-variant);
+  --color-on-surface: var(--on-surface);
+  --color-on-surface-variant: var(--on-surface-variant);
+  --color-outline: var(--outline);
+  --color-outline-variant: var(--outline-variant);
+  --color-success: var(--success);
+  --color-success-container: var(--success-container);
+  --color-on-success-container: var(--on-success-container);
+  --color-on-success: var(--on-success);
+  --color-warning: var(--warning);
+  --color-warning-container: var(--warning-container);
+  --color-on-warning-container: var(--on-warning-container);
+  --color-on-warning: var(--on-warning);
+  --color-error: var(--error);
+  --color-error-container: var(--error-container);
+  --color-on-error-container: var(--on-error-container);
+  --color-on-error: var(--on-error);
+  --color-scrim: var(--scrim);
+  --color-accent: var(--accent);
+  --color-indigo-container: var(--indigo-container);
+  --color-on-indigo-container: var(--on-indigo-container);
+  --color-sidebar-fg: var(--sidebar-fg);
+  --color-sidebar-fg-muted: var(--sidebar-fg-muted);
+  --color-sidebar-hover: var(--sidebar-hover);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-primary-tint: var(--primary-tint);
+  --color-purple-container: var(--purple-container);
+  --color-on-purple-container: var(--on-purple-container);
+  --color-pink-container: var(--pink-container);
+  --color-on-pink-container: var(--on-pink-container);
+  --color-orange-container: var(--orange-container);
+  --color-on-orange-container: var(--on-orange-container);
+  --color-cyan-container: var(--cyan-container);
+  --color-on-cyan-container: var(--on-cyan-container);
+
+  /* The existing shadow-* classes pick up the elevation scale. */
+  --shadow: var(--elev-1);
+  --shadow-xs: var(--elev-1);
+  --shadow-sm: var(--elev-1);
+  --shadow-md: var(--elev-2);
+  --shadow-lg: var(--elev-3);
+  --shadow-xl: var(--elev-4);
+  --shadow-2xl: var(--elev-4);
 }
 
 body {
@@ -23,46 +317,95 @@ body {
   font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
 }
 
+/* Sidebar surface */
+.bg-sidebar {
+  background: var(--sidebar-bg);
+}
+
 /* Auth pages gradient background */
 .bg-login-gradient {
-  background: linear-gradient(to bottom, #0D5C63, #084047);
+  background: var(--login-gradient);
 }
 
 /* OTP input focus style */
 .otp-input:focus {
   outline: none;
-  border-color: #21686f;
-  box-shadow: 0 0 0 2px rgba(33, 104, 111, 0.1);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--focus-ring);
 }
 
-/* Custom color tokens as CSS custom properties */
-:root {
-  --primary: #21686f;
-  --primary-dim: #0d5c63;
-  --primary-container: #abeef6;
-  --on-primary: #e9fdff;
-  --on-primary-container: #0a5b62;
-  --secondary: #865400;
-  --secondary-dim: #764900;
-  --secondary-container: #ffddb8;
-  --on-secondary: #fff7f3;
-  --on-secondary-container: #744800;
-  --on-secondary-fixed: #5b3700;
-  --surface: #f7f9fc;
-  --surface-bright: #f7f9fc;
-  --surface-container: #e9eef3;
-  --surface-container-low: #f0f4f8;
-  --surface-container-lowest: #ffffff;
-  --surface-container-high: #e3e9ee;
-  --surface-container-highest: #dce3e9;
-  --surface-variant: #dce3e9;
-  --on-surface: #2c3338;
-  --on-surface-variant: #596065;
-  --outline: #747c81;
-  --outline-variant: #abb3b9;
-  --error: #a83836;
-  --error-container: #fa746f;
-  --on-error-container: #6e0a12;
+/* Hover lift — interactive cards and buttons rise a touch and step up one
+   elevation level. Short ease-out; no movement for reduced-motion users. */
+.lift,
+.lift-sm {
+  transition:
+    transform 180ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 180ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    background-color 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease;
+}
+.lift:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--elev-3);
+}
+.lift-sm:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: var(--elev-2);
+}
+.lift:active,
+.lift-sm:active {
+  transform: translateY(0);
+  box-shadow: var(--elev-1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lift,
+  .lift-sm {
+    transition: box-shadow 180ms ease;
+  }
+  .lift:hover,
+  .lift-sm:hover:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* Disabled solid buttons.
+   A coloured fill faded with `opacity` drags its label toward the page colour
+   and the text becomes hard to read (white on a half-faded blue). Any disabled
+   button that carries a solid brand/status fill gets one neutral, legible
+   disabled look instead: muted surface, muted text, not-allowed cursor.
+   Unlayered with !important because the fills are inline styles. */
+button:disabled:is(
+    [style*="background-color: var(--primary)"],
+    [style*="background-color:var(--primary)"],
+    [style*="background-color: var(--error)"],
+    [style*="background-color:var(--error)"],
+    [style*="background-color: var(--success)"],
+    [style*="background-color:var(--success)"],
+    [style*="background-color: var(--warning)"],
+    [style*="background-color:var(--warning)"],
+    [style*="background-color: var(--on-error-container)"],
+    [style*="background-color:var(--on-error-container)"],
+    [style*="background-color: var(--on-success-container)"],
+    [style*="background-color:var(--on-success-container)"],
+    [style*="background-color: var(--on-warning-container)"],
+    [style*="background-color:var(--on-warning-container)"],
+    .bg-primary
+  ) {
+  background-color: var(--surface-container-high) !important;
+  color: var(--on-surface-variant) !important;
+  opacity: 1 !important;
+  box-shadow: none !important;
+  cursor: not-allowed;
+}
+
+/* Keyboard focus: one visible ring everywhere. In the base layer so a
+   component's own `outline-none` utility still wins. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
 }
 
 /* Actionable elements show a pointer cursor.
@@ -91,24 +434,24 @@ body {
    rides on `outline` and `box-shadow`, which no inline style can win over,
    and leaves the chip's own border alone.
 
-   Only the alpha is animated, from a fixed amber rather than from
+   Only the alpha is animated, from the warning colour rather than from
    `transparent` — fading to `transparent` interpolates through rgba(0,0,0,0)
    and dips grey on the way. Easing is ease-in-out so it breathes rather than
    flashes. */
 @keyframes anbiyam-blink {
   0%,
   100% {
-    outline-color: rgba(245, 158, 11, 0);
-    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
+    outline-color: color-mix(in srgb, var(--accent) 0%, transparent);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent);
   }
   50% {
-    outline-color: rgba(245, 158, 11, 1);
-    box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.22);
+    outline-color: color-mix(in srgb, var(--accent) 100%, transparent);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 22%, transparent);
   }
 }
 
 .anbiyam-highlight {
-  outline: 3px solid rgba(245, 158, 11, 0);
+  outline: 3px solid color-mix(in srgb, var(--accent) 0%, transparent);
   outline-offset: 3px;
   border-radius: 0.5rem;
   animation: anbiyam-blink 1.4s ease-in-out infinite;
@@ -119,8 +462,8 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .anbiyam-highlight {
     animation: none;
-    outline-color: rgba(245, 158, 11, 1);
-    box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.22);
+    outline-color: color-mix(in srgb, var(--accent) 100%, transparent);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 22%, transparent);
   }
 }
 

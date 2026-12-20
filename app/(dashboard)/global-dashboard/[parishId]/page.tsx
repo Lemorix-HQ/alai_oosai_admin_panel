@@ -28,7 +28,7 @@ export default function ParishDetailPage({
   if (isLoading) {
     return (
       <PageShell title="Parish">
-        <p className="text-sm text-slate-500">Loading…</p>
+        <p className="text-sm text-on-surface-variant">Loading…</p>
       </PageShell>
     );
   }
@@ -36,7 +36,7 @@ export default function ParishDetailPage({
   if (!parish) {
     return (
       <PageShell title="Parish" breadcrumb={[{ href: "/global-dashboard", label: "All parishes" }]}>
-        <p className="text-sm text-slate-500">{statsRes?.message ?? "Parish not found."}</p>
+        <p className="text-sm text-on-surface-variant">{statsRes?.message ?? "Parish not found."}</p>
       </PageShell>
     );
   }
@@ -57,7 +57,7 @@ export default function ParishDetailPage({
               else setError(res.message);
             }}
             className="font-bold py-2.5 px-5 rounded-lg inline-flex items-center gap-2 shadow-sm"
-            style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}
+            style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}
           >
             <span className="material-symbols-outlined text-[20px]">login</span>
             Work in this parish
@@ -66,7 +66,7 @@ export default function ParishDetailPage({
       }
     >
       {error && (
-        <div className="mb-4 px-4 py-3 rounded-lg text-sm font-medium" style={{ backgroundColor: "#fee2e2", color: "#991b1b" }}>
+        <div className="mb-4 px-4 py-3 rounded-lg text-sm font-medium" style={{ backgroundColor: "var(--error-container)", color: "var(--on-error-container)" }}>
           {error}
         </div>
       )}
@@ -85,24 +85,24 @@ export default function ParishDetailPage({
             description="What the parish still has to work through. Both are expected to be high on a freshly seeded parish."
           >
             <div className="grid sm:grid-cols-2 gap-3">
-              <div className="rounded-lg p-4" style={{ backgroundColor: "#fff7ed" }}>
-                <p className="text-2xl font-black" style={{ color: "#9a3412" }}>
+              <div className="rounded-lg p-4" style={{ backgroundColor: "var(--orange-container)" }}>
+                <p className="text-2xl font-black" style={{ color: "var(--on-orange-container)" }}>
                   {stats.unverifiedCount.toLocaleString()}
                 </p>
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                <p className="text-xs font-bold uppercase tracking-wider text-on-surface-variant">
                   Families not yet verified at the door
                 </p>
               </div>
-              <div className="rounded-lg p-4" style={{ backgroundColor: "#eff6ff" }}>
-                <p className="text-2xl font-black" style={{ color: "#1e40af" }}>
+              <div className="rounded-lg p-4" style={{ backgroundColor: "var(--primary-tint)" }}>
+                <p className="text-2xl font-black" style={{ color: "var(--on-primary-container)" }}>
                   {stats.incompleteCount.toLocaleString()}
                 </p>
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                <p className="text-xs font-bold uppercase tracking-wider text-on-surface-variant">
                   Families whose member list is incomplete
                 </p>
               </div>
             </div>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-on-surface-variant">
               A seeded family carries only its head and spouse. Until a visit fills in the rest,
               an incomplete family is indistinguishable from a small one by count alone — which is
               why completeness is recorded rather than inferred.
@@ -120,11 +120,11 @@ export default function ParishDetailPage({
                 { label: "Reports", value: stats.reportCount },
               ].map((s) => {
                 const body = (
-                  <div className="rounded-lg py-3" style={{ backgroundColor: "#f8fafc" }}>
-                    <p className="font-black" style={{ color: "#0D5C63" }}>
+                  <div className="rounded-lg py-3" style={{ backgroundColor: "var(--surface-container-low)" }}>
+                    <p className="font-black" style={{ color: "var(--primary)" }}>
                       {s.value.toLocaleString()}
                     </p>
-                    <p className="text-[10px] uppercase tracking-wider font-bold text-slate-400">
+                    <p className="text-[10px] uppercase tracking-wider font-bold text-outline">
                       {s.label}
                     </p>
                   </div>
@@ -143,8 +143,8 @@ export default function ParishDetailPage({
           <FormCard title="Parish priest">
             {stats.parishAdmin ? (
               <div>
-                <p className="font-bold" style={{ color: "#0D5C63" }}>{stats.parishAdmin.name}</p>
-                <p className="text-sm text-slate-500">{stats.parishAdmin.phone ?? "No phone"}</p>
+                <p className="font-bold" style={{ color: "var(--primary)" }}>{stats.parishAdmin.name}</p>
+                <p className="text-sm text-on-surface-variant">{stats.parishAdmin.phone ?? "No phone"}</p>
                 <div className="mt-2">
                   <StatusPill
                     label={stats.parishAdmin.status === "active" ? "Registered" : "Awaiting first login"}
@@ -153,17 +153,17 @@ export default function ParishDetailPage({
                 </div>
               </div>
             ) : (
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-on-surface-variant">
                 None assigned. Nobody here can approve a change request yet.
               </p>
             )}
-            <Link href={`/parishes/${parishId}/staff`} className="text-sm font-bold" style={{ color: "#0D5C63" }}>
+            <Link href={`/parishes/${parishId}/staff`} className="text-sm font-bold" style={{ color: "var(--primary)" }}>
               Manage staff →
             </Link>
           </FormCard>
 
           <FormCard title="Manage">
-            <div className="flex flex-col gap-2 text-sm font-bold" style={{ color: "#0D5C63" }}>
+            <div className="flex flex-col gap-2 text-sm font-bold" style={{ color: "var(--primary)" }}>
               <Link href={`/parishes/${parishId}/edit`}>Edit parish details →</Link>
               <Link href={`/parishes/${parishId}/settings`}>Pastoral settings →</Link>
               <Link href={`/system/audit?parish_id=${parishId}`}>Audit log →</Link>
@@ -171,13 +171,13 @@ export default function ParishDetailPage({
           </FormCard>
 
           <FormCard title="Danger zone">
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-on-surface-variant">
               A parish can only be deleted while nothing references it. With {stats.familyCount}{" "}
               families it will refuse, and say so.
             </p>
             <ConfirmDialog
               trigger={
-                <button className="text-sm font-bold" style={{ color: "#dc2626" }}>
+                <button className="text-sm font-bold" style={{ color: "var(--error)" }}>
                   Delete this parish
                 </button>
               }

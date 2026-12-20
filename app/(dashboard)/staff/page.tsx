@@ -74,8 +74,8 @@ function NewStaffForm({ onDone }: { onDone: () => void }) {
         className="px-3 py-2.5 rounded-lg text-xs font-medium flex items-start gap-2"
         style={
           targetParish
-            ? { backgroundColor: "#e0f2fe", color: "#075985" }
-            : { backgroundColor: "#fef3c7", color: "#92400e" }
+            ? { backgroundColor: "var(--secondary-container)", color: "var(--on-secondary-container)" }
+            : { backgroundColor: "var(--warning-container)", color: "var(--on-warning-container)" }
         }
       >
         <span className="material-symbols-outlined text-[16px] leading-none mt-0.5">
@@ -172,7 +172,7 @@ function StaffList() {
           {u._id === user?.id && (
             <span
               className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider"
-              style={{ backgroundColor: "#f0fdfc", color: "#0D5C63" }}
+              style={{ backgroundColor: "var(--primary-tint)", color: "var(--primary)" }}
             >
               You
             </span>
@@ -239,7 +239,7 @@ function StaffList() {
           <PermissionGate permission={P.access.userManage}>
             <ConfirmDialog
               trigger={
-                <button className="text-xs font-bold" style={{ color: "#dc2626" }}>
+                <button className="text-xs font-bold" style={{ color: "var(--error)" }}>
                   Delete
                 </button>
               }
@@ -275,12 +275,12 @@ function StaffList() {
         }
       />
       {deleteError && (
-        <p className="mb-3 text-sm font-medium" style={{ color: "#dc2626" }}>
+        <p className="mb-3 text-sm font-medium" style={{ color: "var(--error)" }}>
           {deleteError}
         </p>
       )}
       {isLoading ? (
-        <p className="text-sm text-slate-500">Loading staff…</p>
+        <p className="text-sm text-on-surface-variant">Loading staff…</p>
       ) : (
         <ResourceTable
           rows={staff}
@@ -309,7 +309,7 @@ export default function StaffPage() {
           <button
             onClick={() => setOpen(true)}
             className="font-bold py-2.5 px-5 rounded-lg inline-flex items-center gap-2 shadow-sm"
-            style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}
+            style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}
           >
             <span className="material-symbols-outlined text-[20px]">add</span>
             New staff account
@@ -317,7 +317,7 @@ export default function StaffPage() {
         </PermissionGate>
       }
     >
-      <Suspense fallback={<p className="text-sm text-slate-500">Loading…</p>}>
+      <Suspense fallback={<p className="text-sm text-on-surface-variant">Loading…</p>}>
         <StaffList />
       </Suspense>
 

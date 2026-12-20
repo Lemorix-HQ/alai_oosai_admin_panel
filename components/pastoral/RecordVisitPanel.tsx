@@ -128,7 +128,7 @@ export default function RecordVisitPanel({
     >
       <section className="mb-6">
         <div className="flex items-center justify-between gap-2 mb-2">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-on-surface-variant">
             Household {members.length > 0 && `(${members.length})`}
           </h3>
           {!editing && (
@@ -137,7 +137,7 @@ export default function RecordVisitPanel({
                 type="button"
                 onClick={startAdd}
                 className="text-sm font-bold py-1.5 px-3 rounded-lg border"
-                style={{ color: "#0D5C63", borderColor: "#cbd5e1" }}
+                style={{ color: "var(--primary)", borderColor: "var(--outline-variant)" }}
               >
                 + Add a person
               </button>
@@ -146,11 +146,11 @@ export default function RecordVisitPanel({
         </div>
 
         {isLoading ? (
-          <p className="text-sm text-slate-500">Loading the household…</p>
+          <p className="text-sm text-on-surface-variant">Loading the household…</p>
         ) : (
-          <ul className="rounded-lg border divide-y" style={{ borderColor: "#e2e8f0" }}>
+          <ul className="rounded-lg border divide-y" style={{ borderColor: "var(--outline-variant)" }}>
             {members.length === 0 && (
-              <li className="p-3 text-sm text-slate-500">
+              <li className="p-3 text-sm text-on-surface-variant">
                 Nobody is on this card yet.
               </li>
             )}
@@ -159,10 +159,10 @@ export default function RecordVisitPanel({
               return (
                 <li key={m._id} className="p-3 flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold" style={{ color: "#0D5C63" }}>
+                    <p className="text-sm font-semibold" style={{ color: "var(--primary)" }}>
                       {m.name_ta || m.name}
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-on-surface-variant">
                       {RELATIONSHIP_LABEL[m.relationship_to_head] ?? m.relationship_to_head}
                       {" · "}
                       {m.gender === "male" ? "M" : "F"}
@@ -176,7 +176,7 @@ export default function RecordVisitPanel({
                         type="button"
                         onClick={() => startEdit(m)}
                         className="text-xs font-bold shrink-0"
-                        style={{ color: "#0D5C63" }}
+                        style={{ color: "var(--primary)" }}
                       >
                         Edit
                       </button>
@@ -189,20 +189,20 @@ export default function RecordVisitPanel({
         )}
 
         {editing && (
-          <div className="mt-3 rounded-lg border p-3" style={{ borderColor: "#0D5C63" }}>
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
+          <div className="mt-3 rounded-lg border p-3" style={{ borderColor: "var(--primary)" }}>
+            <p className="text-xs font-bold uppercase tracking-wider text-on-surface-variant mb-3">
               {editing.mode === "add" ? "New person" : `Editing ${editing.member.name_ta || editing.member.name}`}
             </p>
             <div className="space-y-3">
               <MemberFields v={mv} setV={setMv} compact showStatus={editing.mode === "edit"} />
-              {memberError && <p className="text-sm font-medium text-red-700">{memberError}</p>}
+              {memberError && <p className="text-sm font-medium text-on-error-container">{memberError}</p>}
               <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={saveMember}
                   disabled={addMember.isPending || updateMember.isPending}
                   className="font-bold py-2 px-4 rounded-lg text-sm disabled:opacity-50"
-                  style={{ backgroundColor: "#0D5C63", color: "white" }}
+                  style={{ backgroundColor: "var(--primary)", color: "white" }}
                 >
                   {editing.mode === "add" ? "Add to household" : "Save"}
                 </button>
@@ -210,7 +210,7 @@ export default function RecordVisitPanel({
                   type="button"
                   onClick={() => setEditing(null)}
                   className="font-bold py-2 px-4 rounded-lg text-sm border"
-                  style={{ borderColor: "#cbd5e1" }}
+                  style={{ borderColor: "var(--outline-variant)" }}
                 >
                   Cancel
                 </button>
@@ -220,8 +220,8 @@ export default function RecordVisitPanel({
         )}
       </section>
 
-      <form onSubmit={submitVisit} className="space-y-4 border-t pt-5" style={{ borderColor: "#e2e8f0" }}>
-        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">The visit</h3>
+      <form onSubmit={submitVisit} className="space-y-4 border-t pt-5" style={{ borderColor: "var(--outline-variant)" }}>
+        <h3 className="text-xs font-bold uppercase tracking-wider text-on-surface-variant">The visit</h3>
 
         <Field label="Date of visit" required>
           <DateInput value={visitDate} onValueChange={setVisitDate} />

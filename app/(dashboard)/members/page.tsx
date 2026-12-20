@@ -56,7 +56,7 @@ function MembersList() {
           <Avatar name={m.name_ta || m.name} photo={m.photo} size={26} />
           <span>
             {m.name_ta || m.name}
-            {m.name_ta && m.name && <span className="block text-xs text-slate-400">{m.name}</span>}
+            {m.name_ta && m.name && <span className="block text-xs text-outline">{m.name}</span>}
           </span>
         </span>
       ),
@@ -130,8 +130,8 @@ function MembersList() {
             {parts.length > 0 && (
               // Muted once the newest record is behind the current year, so a
               // stale row looks stale instead of looking like today's truth.
-              <span className={newest < year ? "text-slate-400" : ""}>
-                {parts.join(" / ")} <span className="text-xs text-slate-400">· {newest}</span>
+              <span className={newest < year ? "text-outline" : ""}>
+                {parts.join(" / ")} <span className="text-xs text-outline">· {newest}</span>
               </span>
             )}
             {m.job_seeking?.is_seeking_job && (
@@ -179,7 +179,7 @@ function MembersList() {
         ]}
       />
       {isLoading ? (
-        <p className="text-sm text-slate-500">Loading members…</p>
+        <p className="text-sm text-on-surface-variant">Loading members…</p>
       ) : (
         <>
           <ResourceTable
@@ -207,7 +207,7 @@ export default function MembersPage() {
       title="Members"
       subtitle="Everyone known to the parish. A member is a person, not a login — most never have an account."
     >
-      <Suspense fallback={<p className="text-sm text-slate-500">Loading…</p>}>
+      <Suspense fallback={<p className="text-sm text-on-surface-variant">Loading…</p>}>
         <MembersList />
       </Suspense>
     </PageShell>

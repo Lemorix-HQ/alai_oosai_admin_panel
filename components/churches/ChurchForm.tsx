@@ -118,7 +118,7 @@ function Inner({ church, onClose }: { church: Church | null; onClose: () => void
         </BField>
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={ownPage} onChange={(e) => setOwnPage(e.target.checked)} />
-          <span>தனி அறிவிப்புப் பக்கம் <span className="text-[11px] text-slate-500">/ Own Sunday announcements page</span></span>
+          <span>தனி அறிவிப்புப் பக்கம் <span className="text-[11px] text-on-surface-variant">/ Own Sunday announcements page</span></span>
         </label>
         <BField ta="வரிசை" en="Order">
           <TextInput value={sortOrder} onChange={(e) => setSortOrder(e.target.value)} inputMode="numeric" />

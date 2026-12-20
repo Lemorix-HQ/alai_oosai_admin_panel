@@ -27,7 +27,7 @@ export default function MassIntentionSettingsPage() {
   if (!can(P.liturgy.manage) || !can(P.liturgy.configure)) {
     return (
       <PageShell title="திருப்பலி அமைப்புகள் / Mass settings">
-        <div className="bg-white rounded-xl border" style={{ borderColor: "#e2e8f0" }}>
+        <div className="bg-surface-container-lowest rounded-xl shadow-sm">
           <EmptyState icon="lock" title="அனுமதி இல்லை / You do not have permission" description="இந்தப் பக்கத்தைப் பார்க்க அனுமதி இல்லை. / You are not allowed to view this page." />
         </div>
       </PageShell>
@@ -36,7 +36,7 @@ export default function MassIntentionSettingsPage() {
 
   return (
     <PageShell title="திருப்பலி அமைப்புகள் / Mass settings" subtitle="நேரசூசி, கருத்து வகைகள், விலைகள் / Timetable, reasons and prices for Mass intentions">
-      <div role="tablist" className="flex gap-1 border-b mb-5 overflow-x-auto" style={{ borderColor: "#e2e8f0" }}>
+      <div role="tablist" className="flex gap-1 border-b mb-5 overflow-x-auto" style={{ borderColor: "var(--outline-variant)" }}>
         {TABS.map((t) => (
           <button
             key={t.key}
@@ -44,7 +44,7 @@ export default function MassIntentionSettingsPage() {
             aria-selected={tab === t.key}
             onClick={() => setTab(t.key)}
             className="px-4 py-2.5 text-sm font-bold whitespace-nowrap border-b-2 -mb-px"
-            style={tab === t.key ? { borderColor: "#F59E0B", color: "#0D5C63" } : { borderColor: "transparent", color: "#64748b" }}
+            style={tab === t.key ? { borderColor: "var(--primary)", color: "var(--primary)" } : { borderColor: "transparent", color: "var(--on-surface-variant)" }}
           >
             <Bi ta={t.ta} en={t.en} />
           </button>

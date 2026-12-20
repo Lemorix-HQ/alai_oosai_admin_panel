@@ -73,19 +73,19 @@ function ActivityValue({
   const place = typeof block.place_id === "string" ? block.place_id : undefined;
 
   return (
-    <div className="text-sm text-slate-700 space-y-0.5">
+    <div className="text-sm text-on-surface space-y-0.5">
       {chosen && (
         <p className="font-bold">{names[chosen] ?? "— no longer on the parish list"}</p>
       )}
       {place && (
         <p>
-          <span className="text-slate-400">Place: </span>
+          <span className="text-outline">Place: </span>
           {names[place] ?? "— no longer on the parish list"}
         </p>
       )}
       {named.map(([k, v]) => (
         <p key={k}>
-          <span className="text-slate-400">{ACTIVITY_FIELD_LABEL[k]}: </span>
+          <span className="text-outline">{ACTIVITY_FIELD_LABEL[k]}: </span>
           {String(v)}
         </p>
       ))}
@@ -116,7 +116,7 @@ function Payload({
   );
 
   if (entries.length === 0 && removals.length === 0) {
-    return <p className="text-sm text-slate-500">Nothing recorded.</p>;
+    return <p className="text-sm text-on-surface-variant">Nothing recorded.</p>;
   }
 
   return (
@@ -124,10 +124,10 @@ function Payload({
       <dl className="grid sm:grid-cols-2 gap-x-6 gap-y-2">
         {entries.map(([k, v]) => (
           <div key={k} className={isActivityKey(k) ? "sm:col-span-2" : undefined}>
-            <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <dt className="text-[11px] font-bold uppercase tracking-wider text-outline">
               {k.replace(/_/g, " ")}
             </dt>
-            <dd className="text-sm text-slate-700 break-words">
+            <dd className="text-sm text-on-surface break-words">
               {isActivityKey(k) ? (
                 <ActivityValue block={v as Record<string, unknown>} names={names} />
               ) : (
@@ -139,7 +139,7 @@ function Payload({
       </dl>
 
       {removals.map((k) => (
-        <p key={k} className="text-sm" style={{ color: "#92400e" }}>
+        <p key={k} className="text-sm" style={{ color: "var(--on-warning-container)" }}>
           They say this person is no longer {k === "work" ? "working" : `at ${k === "schooling" ? "school" : "college"}`} — the
           block on the record will be cleared.
         </p>
@@ -185,7 +185,7 @@ export default function SubmissionPage({ params }: { params: Promise<{ id: strin
   if (isLoading) {
     return (
       <PageShell title="From a family">
-        <p className="text-sm text-slate-500">Loading…</p>
+        <p className="text-sm text-on-surface-variant">Loading…</p>
       </PageShell>
     );
   }
@@ -193,7 +193,7 @@ export default function SubmissionPage({ params }: { params: Promise<{ id: strin
   if (!s) {
     return (
       <PageShell title="From a family">
-        <p className="text-sm text-slate-500">That submission was not found.</p>
+        <p className="text-sm text-on-surface-variant">That submission was not found.</p>
       </PageShell>
     );
   }
@@ -213,13 +213,13 @@ export default function SubmissionPage({ params }: { params: Promise<{ id: strin
       breadcrumb={[{ href: "/submissions", label: "From families" }, { label: family?.family_code ?? "" }]}
     >
       <div className="space-y-4 max-w-3xl">
-        <section className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
+        <section className="rounded-xl border-outline-variant bg-surface-container-lowest p-5 space-y-3 shadow-sm">
           <div className="flex flex-wrap items-center gap-2">
             <StatusPill
               label={SUBMISSION_STATUS_LABEL[s.status] ?? s.status}
               tone={submissionStatusTone(s.status)}
             />
-            <span className="text-sm text-slate-500">
+            <span className="text-sm text-on-surface-variant">
               {s.change_count} change{s.change_count === 1 ? "" : "s"} · sent {formatDateOr(s.submitted_at)}
             </span>
           </div>
@@ -227,9 +227,9 @@ export default function SubmissionPage({ params }: { params: Promise<{ id: strin
           <dl className="grid sm:grid-cols-2 gap-x-6 gap-y-2 text-sm">
             {family && (
               <div>
-                <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Family</dt>
+                <dt className="text-[11px] font-bold uppercase tracking-wider text-outline">Family</dt>
                 <dd>
-                  <Link href={`/families/${family._id}`} style={{ color: "#0D5C63" }} className="font-bold">
+                  <Link href={`/families/${family._id}`} style={{ color: "var(--primary)" }} className="font-bold">
                     {family.family_code}
                   </Link>
                 </dd>
@@ -237,7 +237,7 @@ export default function SubmissionPage({ params }: { params: Promise<{ id: strin
             )}
             {s.submitter_phone && (
               <div>
-                <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <dt className="text-[11px] font-bold uppercase tracking-wider text-outline">
                   Their number
                 </dt>
                 <dd>{s.submitter_phone}</dd>
@@ -247,7 +247,7 @@ export default function SubmissionPage({ params }: { params: Promise<{ id: strin
 
           {s.note && (
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-outline">
                 Their note to the parish
               </p>
               <p className="text-sm whitespace-pre-wrap">{s.note}</p>
@@ -255,7 +255,7 @@ export default function SubmissionPage({ params }: { params: Promise<{ id: strin
           )}
 
           {s.shares_household_phone?.length > 0 && (
-            <p className="text-xs rounded-lg px-3 py-2" style={{ backgroundColor: "#fef3c7", color: "#92400e" }}>
+            <p className="text-xs rounded-lg px-3 py-2" style={{ backgroundColor: "var(--warning-container)", color: "var(--on-warning-container)" }}>
               {s.shares_household_phone.length} adult
               {s.shares_household_phone.length === 1 ? "" : "s"} said they have no number of their own and
               use the household&apos;s. Worth asking at the door — the phone is how a person signs in.
@@ -263,22 +263,22 @@ export default function SubmissionPage({ params }: { params: Promise<{ id: strin
           )}
 
           {s.based_on_family_updated_at && (
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-on-surface-variant">
               Filled in against the record as it stood on {formatDateOr(s.based_on_family_updated_at)}. If staff
               have edited it since, check before approving.
             </p>
           )}
         </section>
 
-        <section className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500">
+        <section className="rounded-xl border-outline-variant bg-surface-container-lowest p-5 space-y-4 shadow-sm">
+          <h2 className="text-sm font-bold uppercase tracking-wider text-on-surface-variant">
             What they changed
           </h2>
 
           {s.requests.map((r) => (
-            <div key={r._id} className="rounded-lg border p-4 space-y-2" style={{ borderColor: "#e2e8f0" }}>
+            <div key={r._id} className="rounded-lg border p-4 space-y-2" style={{ borderColor: "var(--outline-variant)" }}>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-bold" style={{ color: "#0D5C63" }}>
+                <p className="font-bold" style={{ color: "var(--primary)" }}>
                   {CHANGE_REQUEST_TYPE_LABEL[r.type] ?? r.type}
                 </p>
                 <div className="flex items-center gap-2">
@@ -286,22 +286,22 @@ export default function SubmissionPage({ params }: { params: Promise<{ id: strin
                     label={REQUEST_STATUS_LABEL[r.status] ?? r.status}
                     tone={requestStatusTone(r.status)}
                   />
-                  <Link href={`/requests/${r._id}`} className="text-xs font-bold" style={{ color: "#596065" }}>
+                  <Link href={`/requests/${r._id}`} className="text-xs font-bold" style={{ color: "var(--on-surface-variant)" }}>
                     open
                   </Link>
                 </div>
               </div>
               <Payload request={r} names={s.lookup_names} />
               {r.decision_note && (
-                <p className="text-xs text-slate-500">Note: {r.decision_note}</p>
+                <p className="text-xs text-on-surface-variant">Note: {r.decision_note}</p>
               )}
             </div>
           ))}
         </section>
 
         {(open || s.status === "approved") && (
-          <section className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500">
+          <section className="rounded-xl border-outline-variant bg-surface-container-lowest p-5 space-y-4 shadow-sm">
+            <h2 className="text-sm font-bold uppercase tracking-wider text-on-surface-variant">
               Decision on the whole sitting
             </h2>
 
@@ -316,7 +316,7 @@ export default function SubmissionPage({ params }: { params: Promise<{ id: strin
                     disabled={decide.isPending}
                     onClick={() => void run("verify")}
                     className="font-bold py-2.5 px-5 rounded-lg shadow-sm disabled:opacity-50"
-                    style={{ backgroundColor: "#0D5C63", color: "white" }}
+                    style={{ backgroundColor: "var(--primary)", color: "white" }}
                   >
                     Seen at the door — verify all {s.change_count}
                   </button>
@@ -329,7 +329,7 @@ export default function SubmissionPage({ params }: { params: Promise<{ id: strin
                     disabled={decide.isPending}
                     onClick={() => void run("approve")}
                     className="font-bold py-2.5 px-5 rounded-lg shadow-sm disabled:opacity-50"
-                    style={{ backgroundColor: "#0D5C63", color: "white" }}
+                    style={{ backgroundColor: "var(--primary)", color: "white" }}
                   >
                     Approve all {s.change_count}
                   </button>
@@ -342,7 +342,7 @@ export default function SubmissionPage({ params }: { params: Promise<{ id: strin
                     disabled={decide.isPending}
                     onClick={() => void run("apply")}
                     className="font-bold py-2.5 px-5 rounded-lg shadow-sm disabled:opacity-50"
-                    style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}
+                    style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}
                   >
                     Apply to the parish record
                   </button>
@@ -354,8 +354,8 @@ export default function SubmissionPage({ params }: { params: Promise<{ id: strin
                   <button
                     disabled={decide.isPending}
                     onClick={() => void run("reject")}
-                    className="font-bold py-2.5 px-5 rounded-lg border border-slate-200 disabled:opacity-50"
-                    style={{ color: "#991b1b" }}
+                    className="font-bold py-2.5 px-5 rounded-lg border border-outline-variant disabled:opacity-50"
+                    style={{ color: "var(--on-error-container)" }}
                   >
                     Reject the whole sitting
                   </button>
@@ -364,21 +364,21 @@ export default function SubmissionPage({ params }: { params: Promise<{ id: strin
             </div>
 
             {s.status === "pending" && (
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-on-surface-variant">
                 Nothing here is approved until someone has been to the door. A change already past this
                 step is skipped rather than refused, so a sitting half-done yesterday can be finished
                 today.
               </p>
             )}
 
-            {error && <p className="text-sm font-medium text-red-700">{error}</p>}
+            {error && <p className="text-sm font-medium text-on-error-container">{error}</p>}
           </section>
         )}
 
         {s.status === "partially_applied" && (
           <p
             className="text-sm rounded-lg px-4 py-3"
-            style={{ backgroundColor: "#fee2e2", color: "#991b1b" }}
+            style={{ backgroundColor: "var(--error-container)", color: "var(--on-error-container)" }}
           >
             Some changes went in and some could not — each one above shows its own state. Nothing was
             rolled back. The ones still marked approved can be applied again once whatever blocked them
@@ -389,7 +389,7 @@ export default function SubmissionPage({ params }: { params: Promise<{ id: strin
         {failures.length > 0 && (
           <section
             className="rounded-xl p-4 space-y-2"
-            style={{ backgroundColor: "#fef3c7", color: "#92400e" }}
+            style={{ backgroundColor: "var(--warning-container)", color: "var(--on-warning-container)" }}
           >
             <p className="text-sm font-bold">{failures.length} could not be done:</p>
             <ul className="text-sm space-y-1">

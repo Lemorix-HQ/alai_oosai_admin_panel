@@ -25,13 +25,13 @@ export const addDays = (iso: string, n: number) => {
 /** A printed page shows only `.sheet`: the shell's sidebar, header and controls are hidden. */
 export const PRINT_CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+Tamil:wght@400;700&display=swap');
-.sheet { font-family: "Noto Serif Tamil", "Latha", "Tamil Sangam MN", "Nirmala UI", serif; color: #000; }
+.sheet { font-family: "Noto Serif Tamil", "Latha", "Tamil Sangam MN", "Nirmala UI", serif; color: var(--on-surface); }
 @media print {
   @page { size: A4; margin: 14mm; }
   aside, header, .no-print { display: none !important; }
   main > div > :not(.sheet-wrap) { display: none !important; }
   main { margin: 0 !important; padding: 0 !important; min-height: 0 !important; }
-  body, main > div { background: #fff !important; }
+  body, main > div { background: var(--surface-container-lowest) !important; }
   main > div { padding: 0 !important; min-height: 0 !important; }
   .sheet { border: 0 !important; box-shadow: none !important; padding: 0 !important; max-width: none !important; }
   .sheet tr, .sheet li { break-inside: avoid; }

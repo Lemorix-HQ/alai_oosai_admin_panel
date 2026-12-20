@@ -64,17 +64,17 @@ export default function OfficeFeesPage() {
     <PageShell title={title} subtitle="குடும்பங்கள் செலுத்தும் தொகை / What families pay for each service">
       {res && !res.success && <FormError message={res.message} />}
       <FormError message={error} />
-      {isLoading && <p className="text-sm text-slate-500">ஏற்றுகிறது… / Loading…</p>}
-      <div className="bg-white rounded-xl border overflow-x-auto" style={{ borderColor: "#e2e8f0" }}>
+      {isLoading && <p className="text-sm text-on-surface-variant">ஏற்றுகிறது… / Loading…</p>}
+      <div className="bg-surface-container-lowest rounded-xl overflow-x-auto shadow-sm">
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left text-xs text-slate-500 border-b" style={{ borderColor: "#e2e8f0" }}>
+            <tr className="text-left text-xs text-on-surface-variant border-b" style={{ borderColor: "var(--outline-variant)" }}>
               {[["சேவை", "Service"], ["பெயர்", "Name"], ["தொகை", "Amount"], ["நிலை", "Status"], ["", ""]].map(([ta, en], i) => <th key={i} className="px-3 py-2 font-bold">{ta && <Bi ta={ta} en={en} />}</th>)}
             </tr>
           </thead>
           <tbody>
             {res?.data?.map((f) => (
-              <tr key={f._id} className="border-b last:border-0" style={{ borderColor: "#eef2f6" }}>
+              <tr key={f._id} className="border-b last:border-0" style={{ borderColor: "var(--outline-variant)" }}>
                 <td className="px-3 py-2"><Bi ta={KIND_LABEL[f.kind]?.ta ?? f.kind} en={`${KIND_LABEL[f.kind]?.en ?? f.kind} · ${f.sub_kind}`} /></td>
                 <td className="px-3 py-2"><Bi ta={f.name_ta} en={f.name_en} /></td>
                 <td className="px-3 py-2 font-semibold">{formatPaise(f.amount)}</td>

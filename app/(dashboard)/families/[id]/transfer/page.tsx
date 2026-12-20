@@ -57,14 +57,14 @@ export default function TransferFamilyPage({ params }: { params: Promise<{ id: s
   if (isLoading) {
     return (
       <PageShell title="Transfer">
-        <p className="text-sm text-slate-500">Loading…</p>
+        <p className="text-sm text-on-surface-variant">Loading…</p>
       </PageShell>
     );
   }
   if (!family) {
     return (
       <PageShell title="Transfer">
-        <p className="text-sm text-slate-500">Family not found.</p>
+        <p className="text-sm text-on-surface-variant">Family not found.</p>
       </PageShell>
     );
   }
@@ -81,11 +81,11 @@ export default function TransferFamilyPage({ params }: { params: Promise<{ id: s
     >
       <form onSubmit={submit} className="space-y-4 max-w-2xl">
         <FormCard title="From">
-          <div className="rounded-lg p-4" style={{ backgroundColor: "#f8fafc" }}>
-            <p className="font-mono text-xl font-black" style={{ color: "#0D5C63" }}>
+          <div className="rounded-lg p-4" style={{ backgroundColor: "var(--surface-container-low)" }}>
+            <p className="font-mono text-xl font-black" style={{ color: "var(--primary)" }}>
               {cardNumber(family.family_code, family.card_year)}
             </p>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-on-surface-variant">
               {typeof family.anbiyam_id === "string"
                 ? "Current Anbiyam"
                 : `${family.anbiyam_id.code}${family.anbiyam_id.name_ta ? ` · ${family.anbiyam_id.name_ta}` : ""}`}
@@ -93,7 +93,7 @@ export default function TransferFamilyPage({ params }: { params: Promise<{ id: s
               {family.serial_in_anbiyam}
             </p>
           </div>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-on-surface-variant">
             The old code is kept in this family&apos;s history, so a paper record marked{" "}
             <span className="font-mono">{family.family_code}</span> still resolves to them.
             Position {family.serial_in_anbiyam} is released to the next household there.
@@ -124,11 +124,11 @@ export default function TransferFamilyPage({ params }: { params: Promise<{ id: s
           </Field>
 
           {toAnbiyamId && method === "vacant_slot" && serialRes?.data && (
-            <div className="rounded-lg p-4" style={{ backgroundColor: "#f0fdfc" }}>
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+            <div className="rounded-lg p-4" style={{ backgroundColor: "var(--primary-tint)" }}>
+              <p className="text-xs font-bold uppercase tracking-wider text-on-surface-variant">
                 New family code
               </p>
-              <p className="text-2xl font-black font-mono" style={{ color: "#0D5C63" }}>
+              <p className="text-2xl font-black font-mono" style={{ color: "var(--primary)" }}>
                 {serialRes.data.family_code}
               </p>
               <div className="mt-2">

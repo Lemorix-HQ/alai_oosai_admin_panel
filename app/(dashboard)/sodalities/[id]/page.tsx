@@ -25,14 +25,14 @@ export default function SodalityPage({ params }: { params: Promise<{ id: string 
   if (isLoading) {
     return (
       <PageShell title="Sodality">
-        <p className="text-sm text-slate-500">Loading…</p>
+        <p className="text-sm text-on-surface-variant">Loading…</p>
       </PageShell>
     );
   }
   if (!sodality) {
     return (
       <PageShell title="Sodality" breadcrumb={[{ href: "/sodalities", label: "Sodalities" }]}>
-        <p className="text-sm text-slate-500">{data?.message ?? "Sodality not found."}</p>
+        <p className="text-sm text-on-surface-variant">{data?.message ?? "Sodality not found."}</p>
       </PageShell>
     );
   }
@@ -48,7 +48,7 @@ export default function SodalityPage({ params }: { params: Promise<{ id: string 
             <Link
               href={`/sodalities/${id}/edit`}
               className="font-bold py-2.5 px-5 rounded-lg text-sm shadow-sm"
-              style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}
+              style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}
             >
               Edit
             </Link>
@@ -57,7 +57,7 @@ export default function SodalityPage({ params }: { params: Promise<{ id: string 
       }
     >
       {error && (
-        <div className="mb-4 px-4 py-3 rounded-lg text-sm font-medium" style={{ backgroundColor: "#fee2e2", color: "#991b1b" }}>
+        <div className="mb-4 px-4 py-3 rounded-lg text-sm font-medium" style={{ backgroundColor: "var(--error-container)", color: "var(--on-error-container)" }}>
           {error}
         </div>
       )}
@@ -81,13 +81,13 @@ export default function SodalityPage({ params }: { params: Promise<{ id: string 
           <PermissionGate permission={P.sodality.manage}>
             {sodality.status === "active" && (
               <FormCard title="Retire this sodality">
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-on-surface-variant">
                   It is marked inactive, not deleted, and only once nobody is actively enrolled. The
                   record and its past membership stay readable.
                 </p>
                 <ConfirmDialog
                   trigger={
-                    <button className="px-3 py-2 rounded-lg border text-xs font-bold" style={{ borderColor: "#e2e8f0", color: "#dc2626" }}>
+                    <button className="px-3 py-2 rounded-lg border text-xs font-bold" style={{ borderColor: "var(--outline-variant)", color: "var(--error)" }}>
                       Retire {sodality.name}
                     </button>
                   }

@@ -43,9 +43,9 @@ export default function GatheringAttendancePage({
       action={row ? <StatusPill label={STATUS[row.status].label} tone={STATUS[row.status].tone} /> : undefined}
     >
       {isLoading ? (
-        <p className="text-sm text-slate-500">Loading attendance…</p>
+        <p className="text-sm text-on-surface-variant">Loading attendance…</p>
       ) : data && !data.success ? (
-        <p role="alert" className="text-sm" style={{ color: "#991b1b" }}>
+        <p role="alert" className="text-sm" style={{ color: "var(--on-error-container)" }}>
           {data.message || "Could not load this gathering."}
         </p>
       ) : roster ? (

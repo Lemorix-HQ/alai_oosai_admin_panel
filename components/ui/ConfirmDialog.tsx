@@ -55,23 +55,23 @@ export default function ConfirmDialog({
     <>
       <span onClick={() => setOpen(true)}>{trigger}</span>
       {open && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/40">
-          <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6">
-            <h3 className="text-lg font-bold mb-2" style={{ color: "#2c3338" }}>
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-scrim">
+          <div className="bg-surface-container-lowest rounded-xl shadow-xl max-w-md w-full p-6">
+            <h3 className="text-lg font-bold mb-2" style={{ color: "var(--on-surface)" }}>
               {title}
             </h3>
-            <p className="text-sm text-slate-600 mb-4">{message}</p>
+            <p className="text-sm text-on-surface-variant mb-4">{message}</p>
 
             {requireTyping && (
               <div className="mb-4">
-                <label className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                <label className="text-xs font-bold uppercase tracking-wider text-on-surface-variant">
                   Type <span className="font-mono normal-case">{requireTyping}</span> to confirm
                 </label>
                 <input
                   value={typed}
                   onChange={(e) => setTyped(e.target.value)}
                   className="mt-1 w-full px-3 py-2 rounded-lg border text-sm outline-none"
-                  style={{ borderColor: "#dce3e9" }}
+                  style={{ borderColor: "var(--outline-variant)" }}
                 />
               </div>
             )}
@@ -80,7 +80,7 @@ export default function ConfirmDialog({
               <button
                 onClick={() => setOpen(false)}
                 className="px-4 py-2 rounded-lg text-sm font-medium border"
-                style={{ borderColor: "#dce3e9", color: "#596065" }}
+                style={{ borderColor: "var(--outline-variant)", color: "var(--on-surface-variant)" }}
               >
                 {cancelLabel}
               </button>
@@ -89,8 +89,8 @@ export default function ConfirmDialog({
                 disabled={blocked || busy}
                 className="px-4 py-2 rounded-lg text-sm font-bold disabled:opacity-50"
                 style={{
-                  backgroundColor: tone === "danger" ? "#dc2626" : "#F59E0B",
-                  color: tone === "danger" ? "#ffffff" : "#0D5C63",
+                  backgroundColor: tone === "danger" ? "var(--error)" : "var(--primary)",
+                  color: tone === "danger" ? "var(--on-error)" : "var(--on-primary)",
                 }}
               >
                 {busy ? "Working…" : confirmLabel}

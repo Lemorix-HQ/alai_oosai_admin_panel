@@ -37,11 +37,11 @@ function View() {
   return (
     <PrintFrame title="ஞாயிறு ஆவணங்கள் / Sunday documents" sunday={sunday} ready={ready}>
       {drafts.length > 0 && (
-        <p className="no-print text-sm px-3 py-2 rounded-lg mb-4" style={{ backgroundColor: "#fef3c7", color: "#92400e" }}>
+        <p className="no-print text-sm px-3 py-2 rounded-lg mb-4" style={{ backgroundColor: "var(--warning-container)", color: "var(--on-warning-container)" }}>
           இறுதி செய்யப்படாதவை அச்சிடப்படாது: {drafts.map((d) => DRAFT_TA[d]).join(", ")} / Not finalised, so not printed: {drafts.join(", ")}
         </p>
       )}
-      <div className="sheet-wrap space-y-6">
+      <div className="force-light sheet-wrap space-y-6">
         {final("schedule") && schedule?.success && schedule.data && (
           <div className="page-break"><ScheduleSheet schedule={schedule.data} parishTa={parishTa} priestTa={parish?.settings?.parish_priest_name_ta ?? null} /></div>
         )}

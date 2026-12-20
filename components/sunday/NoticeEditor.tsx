@@ -59,8 +59,8 @@ export default function NoticeEditor({ sunday, locked }: { sunday: string; locke
   return (
     <div className="no-print space-y-4 mb-6">
       {suggestions.length > 0 && !locked && (
-        <section className="bg-white rounded-xl border p-4" style={{ borderColor: "#fde68a" }}>
-          <h3 className="font-bold text-sm mb-2" style={{ color: "#92400e" }}><Bi ta="நாட்காட்டியிலிருந்து பரிந்துரைகள்" en="Suggestions from the calendar" /></h3>
+        <section className="bg-surface-container-lowest rounded-xl p-4 shadow-sm" style={{ borderColor: "color-mix(in srgb, var(--warning) 45%, transparent)" }}>
+          <h3 className="font-bold text-sm mb-2" style={{ color: "var(--on-warning-container)" }}><Bi ta="நாட்காட்டியிலிருந்து பரிந்துரைகள்" en="Suggestions from the calendar" /></h3>
           <ul className="space-y-2">
             {suggestions.map((s) => (
               <li key={s.entry_id} className="flex flex-wrap items-start gap-2 text-sm">
@@ -68,7 +68,7 @@ export default function NoticeEditor({ sunday, locked }: { sunday: string; locke
                 <button type="button" className="text-xs font-bold underline" onClick={() => create.mutate({ text_ta: s.text_ta, first_sunday: sunday, last_sunday: sunday, churches: "all", source_entry_id: s.entry_id, sort_order: notices.length })}>
                   <Bi ta="சேர்" en="Add" />
                 </button>
-                <button type="button" className="text-xs underline text-slate-500" onClick={() => dismiss.mutate(s.entry_id)}>
+                <button type="button" className="text-xs underline text-on-surface-variant" onClick={() => dismiss.mutate(s.entry_id)}>
                   <Bi ta="வேண்டாம்" en="Dismiss" />
                 </button>
               </li>
@@ -77,22 +77,22 @@ export default function NoticeEditor({ sunday, locked }: { sunday: string; locke
         </section>
       )}
 
-      <section className="bg-white rounded-xl border" style={{ borderColor: "#e2e8f0" }}>
-        <header className="flex items-center justify-between px-4 py-3 border-b" style={{ borderColor: "#e2e8f0" }}>
-          <h3 className="font-bold" style={{ color: "#0D5C63" }}><Bi ta="அறிவிப்புகள்" en="Announcements" /></h3>
+      <section className="bg-surface-container-lowest rounded-xl shadow-sm">
+        <header className="flex items-center justify-between px-4 py-3 border-b" style={{ borderColor: "var(--outline-variant)" }}>
+          <h3 className="font-bold" style={{ color: "var(--primary)" }}><Bi ta="அறிவிப்புகள்" en="Announcements" /></h3>
           {!locked && (
-            <button type="button" onClick={() => setForm(EMPTY)} className="px-3 py-1.5 rounded-lg text-xs font-bold" style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}>
+            <button type="button" onClick={() => setForm(EMPTY)} className="px-3 py-1.5 rounded-lg text-xs font-bold" style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}>
               <Bi ta="+ அறிவிப்பு" en="Add item" />
             </button>
           )}
         </header>
-        <ol className="divide-y" style={{ borderColor: "#f1f5f9" }}>
+        <ol className="divide-y" style={{ borderColor: "var(--outline-variant)" }}>
           {notices.map((n, i) => (
             <li key={n._id} className="px-4 py-3 flex flex-wrap gap-3 items-start">
               <span className="font-bold w-6">{i + 1}.</span>
               <div className="flex-1 min-w-[14rem]">
                 <p className="text-sm">{n.text_ta}</p>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-on-surface-variant">
                   {churchLabel(n)} · {n.last_sunday === n.first_sunday ? "ஒருமுறை / One time" : n.last_sunday ? `தொடர் ${formatDate(n.last_sunday)} வரை / Standing until ${formatDate(n.last_sunday)}` : "தொடர் / Standing"}
                 </p>
               </div>
@@ -104,17 +104,17 @@ export default function NoticeEditor({ sunday, locked }: { sunday: string; locke
                     id: n._id, text: n.text_ta, all: n.churches === "all", churches: n.churches === "all" ? [] : n.churches,
                     standing: n.last_sunday !== n.first_sunday, until: n.last_sunday && n.last_sunday !== n.first_sunday ? n.last_sunday : "",
                   })}><Bi ta="திருத்து" en="Edit" /></button>
-                  <button type="button" className="underline text-red-700" onClick={() => remove.mutate(n._id)}><Bi ta="நீக்கு" en="Remove" /></button>
+                  <button type="button" className="underline text-on-error-container" onClick={() => remove.mutate(n._id)}><Bi ta="நீக்கு" en="Remove" /></button>
                 </div>
               )}
             </li>
           ))}
-          {notices.length === 0 && <li className="px-4 py-3 text-sm text-slate-500">அறிவிப்பு இல்லை / No items yet</li>}
+          {notices.length === 0 && <li className="px-4 py-3 text-sm text-on-surface-variant">அறிவிப்பு இல்லை / No items yet</li>}
         </ol>
       </section>
 
       {form && (
-        <section className="bg-white rounded-xl border p-4 space-y-3" style={{ borderColor: "#0D5C63" }}>
+        <section className="bg-surface-container-lowest rounded-xl p-4 space-y-3 shadow-sm" style={{ borderColor: "var(--primary)" }}>
           <TamilTextArea value={form.text} onChange={(e) => setForm({ ...form, text: e.target.value })} rows={4} placeholder="இன்று காலை 9.30 மணிக்கு மறைக்கல்வி நடைபெறும்." />
           <div className="flex flex-wrap gap-4 text-sm">
             <label className="flex items-center gap-1"><input type="radio" checked={form.all} onChange={() => setForm({ ...form, all: true })} /> அனைத்து ஆலயங்களும் / All churches</label>
@@ -140,16 +140,16 @@ export default function NoticeEditor({ sunday, locked }: { sunday: string; locke
             {form.standing && (
               <span className="flex items-center gap-2">
                 <DateInput value={form.until} onValueChange={(v) => setForm({ ...form, until: v })} />
-                <span className="text-[11px] text-slate-500">வெறுமை = முடிவில்லை / blank = no end</span>
+                <span className="text-[11px] text-on-surface-variant">வெறுமை = முடிவில்லை / blank = no end</span>
               </span>
             )}
           </div>
           <FormError message={error} />
           <div className="flex gap-2">
-            <button type="button" onClick={save} disabled={create.isPending || update.isPending} className="px-4 py-2 rounded-lg text-sm font-bold" style={{ backgroundColor: "#0D5C63", color: "#fff" }}>
+            <button type="button" onClick={save} disabled={create.isPending || update.isPending} className="px-4 py-2 rounded-lg text-sm font-bold" style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}>
               <Bi ta="சேமி" en="Save" />
             </button>
-            <button type="button" onClick={() => setForm(null)} className="px-4 py-2 rounded-lg text-sm font-bold border" style={{ borderColor: "#cbd5e1" }}>
+            <button type="button" onClick={() => setForm(null)} className="px-4 py-2 rounded-lg text-sm font-bold border" style={{ borderColor: "var(--outline-variant)" }}>
               <Bi ta="ரத்து" en="Cancel" />
             </button>
           </div>

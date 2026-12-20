@@ -87,34 +87,34 @@ export default function CertificatePrintPage() {
       title={title}
       breadcrumb={[{ href: "/office", label: "கோரிக்கைகள் / Queue" }, { href: `/office/${id}/certificate`, label: "சான்றிதழ் / Certificate" }, { label: "அச்சு / Print" }]}
       action={c && !c.certificate.revoked && !closed ? (
-        <button type="button" aria-label="அச்சிடு / Print" onClick={() => window.print()} className="no-print px-5 py-2.5 rounded-lg text-sm font-bold" style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}>
+        <button type="button" aria-label="அச்சிடு / Print" onClick={() => window.print()} className="no-print px-5 py-2.5 rounded-lg text-sm font-bold" style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}>
           <Bi ta="அச்சிடு" en="Print" />
         </button>
       ) : undefined}
     >
       <style>{DOC_PRINT_CSS}</style>
-      {isLoading && <p className="text-sm text-slate-500">…</p>}
+      {isLoading && <p className="text-sm text-on-surface-variant">…</p>}
       {failed && <FormError message={res.message || "ஏற்ற முடியவில்லை / Could not load"} />}
       {c && c.certificate.revoked && (
-        <div className="no-print rounded-lg p-3 mb-4 text-sm" style={{ backgroundColor: "#fee2e2", color: "#991b1b" }}>
+        <div className="no-print rounded-lg p-3 mb-4 text-sm" style={{ backgroundColor: "var(--error-container)", color: "var(--on-error-container)" }}>
           <b><Bi ta="இந்தச் சான்றிதழ் ரத்து செய்யப்பட்டது; அச்சிட வேண்டாம்" en="This certificate is revoked; do not print it" /></b>
           {c.certificate.revoked_reason && <p>{c.certificate.revoked_reason}</p>}
           <Link href={`/office/${id}/certificate`} className="underline">பக்கத்துக்குத் திரும்பு / Back</Link>
         </div>
       )}
       {c && closed && !c.certificate.revoked && (
-        <div className="no-print rounded-lg p-3 mb-4 text-sm" style={{ backgroundColor: "#fee2e2", color: "#991b1b" }}>
+        <div className="no-print rounded-lg p-3 mb-4 text-sm" style={{ backgroundColor: "var(--error-container)", color: "var(--on-error-container)" }}>
           <b><Bi ta={reqStatus === "cancelled" ? "இந்தக் கோரிக்கை ரத்து செய்யப்பட்டது; அச்சிட வேண்டாம்" : "இந்தக் கோரிக்கை நிராகரிக்கப்பட்டது; அச்சிட வேண்டாம்"} en={reqStatus === "cancelled" ? "This request was cancelled; do not print it" : "This request was rejected; do not print it"} /></b>
           <Link href={`/office/${id}/certificate`} className="underline">பக்கத்துக்குத் திரும்பு / Back</Link>
         </div>
       )}
-      {c && c.legacy && <p className="no-print text-xs text-amber-700 mb-3">பதிவின் தற்போதைய நிலையிலிருந்து மீளமைக்கப்பட்டது / Rebuilt from the live entry (issued before snapshots)</p>}
+      {c && c.legacy && <p className="no-print text-xs text-on-warning-container mb-3">பதிவின் தற்போதைய நிலையிலிருந்து மீளமைக்கப்பட்டது / Rebuilt from the live entry (issued before snapshots)</p>}
       {c && !c.certificate.revoked && (
-        <article className="sheet bg-white rounded-xl border p-8 max-w-3xl mx-auto" style={{ borderColor: "#e2e8f0" }}>
+        <article className="force-light sheet bg-surface-container-lowest rounded-xl p-8 max-w-3xl mx-auto shadow-sm">
           <Letterhead parish={c.parish} />
           <div className="text-center mb-5">
             <h2 className="text-2xl font-bold">{kind?.ta ?? c.certificate.type} சான்றிதழ்</h2>
-            <p className="text-sm text-slate-600">{kind?.en ?? c.certificate.type} certificate</p>
+            <p className="text-sm text-on-surface-variant">{kind?.en ?? c.certificate.type} certificate</p>
             <p className="mt-1 text-sm">எண் / No.: <b>{c.certificate.number}</b></p>
           </div>
 
@@ -123,7 +123,7 @@ export default function CertificatePrintPage() {
               {nameTa && <p className="text-lg font-bold">{nameTa}</p>}
               {nameEn && <p className="text-base">{nameEn}</p>}
               {censusDiffers && (
-                <p className="text-xs text-slate-600 mt-1">
+                <p className="text-xs text-on-surface-variant mt-1">
                   பங்குப் பதிவேட்டில் (குடும்பக் கணக்கெடுப்பு) உள்ள பெயர் / Name in the parish census: {[censusTa, censusEn].filter(Boolean).join(" / ")}
                 </p>
               )}
@@ -131,17 +131,17 @@ export default function CertificatePrintPage() {
           )}
           <dl className="grid grid-cols-[11rem_1fr] gap-x-4 gap-y-1.5 text-sm">
             {present(FIELDS).map(([k, ta, en]) => (
-              <div key={k} className="contents"><dt className="text-slate-600">{ta} / {en}</dt><dd className="font-medium break-words">{show(entry[k])}</dd></div>
+              <div key={k} className="contents"><dt className="text-on-surface-variant">{ta} / {en}</dt><dd className="font-medium break-words">{show(entry[k])}</dd></div>
             ))}
             {present(BOOK).length > 0 && (
-              <div className="contents"><dt className="text-slate-600">பதிவேடு / Register</dt>
+              <div className="contents"><dt className="text-on-surface-variant">பதிவேடு / Register</dt>
                 <dd className="font-medium">{present(BOOK).map(([k, ta, en]) => `${ta} / ${en} ${String(entry[k])}`).join(" · ")}</dd></div>
             )}
           </dl>
 
           {c.marginal_notes.length > 0 && (
             <section className="sheet-keep mt-5">
-              <h3 className="font-bold text-sm border-b pb-1 mb-1" style={{ borderColor: "#cbd5e1" }}>ஓரக் குறிப்புகள் / Marginal notes</h3>
+              <h3 className="font-bold text-sm border-b pb-1 mb-1" style={{ borderColor: "var(--outline-variant)" }}>ஓரக் குறிப்புகள் / Marginal notes</h3>
               <ul className="text-sm space-y-1">
                 {c.marginal_notes.map((n, i) => (
                   <li key={i}>{[noteType(n.type), n.date && formatDate(n.date), n.place, n.detail].filter(Boolean).join(" — ")}</li>
@@ -152,8 +152,8 @@ export default function CertificatePrintPage() {
 
           {c.corrections.length > 0 && (
             <section className="sheet-keep mt-5">
-              <h3 className="font-bold text-sm border-b pb-1 mb-1" style={{ borderColor: "#cbd5e1" }}>திருத்தங்கள் / Corrections to the register entry</h3>
-              <p className="text-xs text-slate-600 mb-1">மேலே உள்ள மதிப்புகளில் இத்திருத்தங்கள் சேர்க்கப்பட்டுள்ளன. / The values above already include these corrections.</p>
+              <h3 className="font-bold text-sm border-b pb-1 mb-1" style={{ borderColor: "var(--outline-variant)" }}>திருத்தங்கள் / Corrections to the register entry</h3>
+              <p className="text-xs text-on-surface-variant mb-1">மேலே உள்ள மதிப்புகளில் இத்திருத்தங்கள் சேர்க்கப்பட்டுள்ளன. / The values above already include these corrections.</p>
               <ul className="text-sm space-y-1">
                 {c.corrections.map((x, i) => (
                   <li key={i}>
@@ -168,10 +168,10 @@ export default function CertificatePrintPage() {
           {c.marriage_validity && (
             <p className="sheet-keep mt-5 text-sm">
               திருமணத்திற்காக வழங்கப்பட்டது; {formatDate(c.marriage_validity.until)} வரை செல்லும் ({c.marriage_validity.months} மாதங்கள்).
-              <span className="block text-xs text-slate-600">Issued for marriage; valid for {c.marriage_validity.months} months, until {formatDate(c.marriage_validity.until)}.</span>
+              <span className="block text-xs text-on-surface-variant">Issued for marriage; valid for {c.marriage_validity.months} months, until {formatDate(c.marriage_validity.until)}.</span>
             </p>
           )}
-          {c.certificate.issued_to && <p className="mt-4 text-xs text-slate-600">பெற்றவர் / Issued to: {c.certificate.issued_to}</p>}
+          {c.certificate.issued_to && <p className="mt-4 text-xs text-on-surface-variant">பெற்றவர் / Issued to: {c.certificate.issued_to}</p>}
 
           <DocFooter issuedOn={c.certificate.issued_on} verifyCode={c.certificate.verify_code} verifyPath={c.certificate.verify_path} verifyUrl={c.certificate.verify_url} />
         </article>

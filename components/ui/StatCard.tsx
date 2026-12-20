@@ -15,21 +15,21 @@ export default function StatCard({
 }) {
   const body = (
     <div
-      className="bg-white rounded-xl border p-4 sm:p-5 h-full transition-shadow hover:shadow-sm"
-      style={{ borderColor: "#e2e8f0" }}
+      className={`bg-surface-container-lowest rounded-xl p-4 sm:p-5 h-full shadow-sm ${href ? "lift" : ""}`}
+      style={{ borderColor: "var(--outline-variant)" }}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{label}</p>
-          <p className="text-2xl font-black mt-1" style={{ color: "#0D5C63" }}>
+          <p className="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">{label}</p>
+          <p className="text-2xl font-black mt-1" style={{ color: "var(--primary)" }}>
             {value}
           </p>
-          {hint && <p className="text-xs text-slate-500 mt-0.5">{hint}</p>}
+          {hint && <p className="text-xs text-on-surface-variant mt-0.5">{hint}</p>}
         </div>
         {icon && (
           <span
             className="material-symbols-outlined shrink-0"
-            style={{ color: "#F59E0B" }}
+            style={{ color: "var(--secondary)" }}
           >
             {icon}
           </span>

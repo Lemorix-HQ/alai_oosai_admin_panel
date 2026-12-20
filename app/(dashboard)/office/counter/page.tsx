@@ -126,11 +126,11 @@ export default function OfficeCounterPage() {
       // The slip's print CSS hides every child of the shell except `.slip`, so the slip must be a
       // direct child of PageShell — wrapped in a div, it was hidden with its wrapper and printed blank.
       <PageShell title={title}>
-        <p className="no-print mb-4 text-sm font-semibold" style={{ color: "#065f46" }}>கோரிக்கை பதிவாயிற்று / Request recorded</p>
+        <p className="no-print mb-4 text-sm font-semibold" style={{ color: "var(--on-success-container)" }}>கோரிக்கை பதிவாயிற்று / Request recorded</p>
         <AckSlip request={done} parishName={parish ? (parish.name_ta || parish.name) : null} />
         <div className="no-print mt-4 flex gap-2">
-          <button type="button" onClick={() => window.print()} className={btn} style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}><Bi ta="அச்சிடு" en="Print" /></button>
-          <button type="button" onClick={reset} className={`${btn} border bg-white`} style={{ borderColor: "#dce3e9" }}><Bi ta="புதிய கோரிக்கை" en="New request" /></button>
+          <button type="button" onClick={() => window.print()} className={btn} style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}><Bi ta="அச்சிடு" en="Print" /></button>
+          <button type="button" onClick={reset} className={`${btn} border bg-surface-container-lowest`} style={{ borderColor: "var(--outline-variant)" }}><Bi ta="புதிய கோரிக்கை" en="New request" /></button>
         </div>
       </PageShell>
     );
@@ -138,11 +138,11 @@ export default function OfficeCounterPage() {
 
   return (
     <PageShell title={title} subtitle="அலுவலகத்தில் நேரில் வந்தவருக்கான கோரிக்கை / A request taken in person at the office">
-      <form onSubmit={submit} className="bg-white rounded-xl border p-4 sm:p-6 space-y-5 max-w-3xl" style={{ borderColor: "#e2e8f0" }}>
+      <form onSubmit={submit} className="bg-surface-container-lowest rounded-xl p-4 sm:p-6 space-y-5 max-w-3xl shadow-sm">
         <section className="space-y-2">
-          <div className="text-xs font-bold text-slate-500"><Bi ta="குடும்பம்" en="Family" /></div>
+          <div className="text-xs font-bold text-on-surface-variant"><Bi ta="குடும்பம்" en="Family" /></div>
           {familyId ? (
-            <div className="flex items-center justify-between rounded-lg px-3 py-2 text-sm" style={{ backgroundColor: "#e6f4f1" }}>
+            <div className="flex items-center justify-between rounded-lg px-3 py-2 text-sm" style={{ backgroundColor: "var(--primary-tint)" }}>
               <span className="font-semibold">{familyLabel}</span>
               <button type="button" onClick={clearFamily} className="text-xs underline"><Bi ta="மாற்று" en="Change" /></button>
             </div>
@@ -150,16 +150,16 @@ export default function OfficeCounterPage() {
             <>
               <TextInput placeholder="குடும்ப எண் அல்லது பெயர் / Family code or name — or leave empty for a walk-in" value={search} onChange={(e) => setSearch(e.target.value)} />
               {search.trim().length >= 2 && (
-                <ul className="rounded-lg border divide-y text-sm" style={{ borderColor: "#dce3e9" }}>
+                <ul className="rounded-lg border divide-y text-sm" style={{ borderColor: "var(--outline-variant)" }}>
                   {(found?.data?.rows ?? []).map((f) => {
                     const head = typeof f.head_member_id === "object" && f.head_member_id ? (f.head_member_id as { name?: string; name_ta?: string }) : null;
                     const label = `${f.family_code}${head ? ` · ${head.name_ta || head.name}` : ""}`;
-                    return <li key={f._id}><button type="button" className="w-full text-left px-3 py-2 hover:bg-slate-50" onClick={() => pickFamily(f._id, label, f.primary_phone)}>{label}</button></li>;
+                    return <li key={f._id}><button type="button" className="w-full text-left px-3 py-2 hover:bg-surface-container-low" onClick={() => pickFamily(f._id, label, f.primary_phone)}>{label}</button></li>;
                   })}
-                  {found && (found.data?.rows ?? []).length === 0 && <li className="px-3 py-2 text-slate-500">கிடைக்கவில்லை / No match</li>}
+                  {found && (found.data?.rows ?? []).length === 0 && <li className="px-3 py-2 text-on-surface-variant">கிடைக்கவில்லை / No match</li>}
                 </ul>
               )}
-              <p className="text-xs text-slate-500">குடும்பம் இல்லாமல் சான்றிதழ் மட்டுமே பதிய முடியும் / Without a family only a certificate can be recorded (a walk-in).</p>
+              <p className="text-xs text-on-surface-variant">குடும்பம் இல்லாமல் சான்றிதழ் மட்டுமே பதிய முடியும் / Without a family only a certificate can be recorded (a walk-in).</p>
             </>
           )}
         </section>
@@ -187,7 +187,7 @@ export default function OfficeCounterPage() {
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={typed} onChange={(e) => setTyped(e.target.checked)} /><Bi ta="நபர் பதிவில் இல்லை — தட்டச்சு செய்வேன்" en="Person is not in the census — type them in" /></label>
             )}
             {useTyped ? (
-              <div className="grid gap-4 sm:grid-cols-2 rounded-lg border p-3" style={{ borderColor: "#dce3e9" }}>
+              <div className="grid gap-4 sm:grid-cols-2 rounded-lg border p-3" style={{ borderColor: "var(--outline-variant)" }}>
                 <BField ta="பெயர் (தமிழ்)" en="Name (Tamil)" required lang="tamil"><TamilTextInput value={subjTa} onChange={(e) => setSubjTa(e.target.value)} /></BField>
                 <BField ta="பெயர் (ஆங்கிலம்)" en="Name (English)" lang="english"><TextInput value={subjEn} onChange={(e) => setSubjEn(e.target.value)} /></BField>
                 <BField ta="தந்தை" en="Father" lang="english"><TextInput value={father} onChange={(e) => setFather(e.target.value)} /></BField>
@@ -210,7 +210,7 @@ export default function OfficeCounterPage() {
           <section className="space-y-4">
             <BField ta="கடிதம்" en="Letter" required><Select value={letterType} onChange={(e) => setLetterType(e.target.value)}>{Object.entries(LETTER_TYPE).map(([k, v]) => <option key={k} value={k}>{v.ta} / {v.en}</option>)}</Select></BField>
             {walkIn ? (
-              <p className="text-xs font-semibold" style={{ color: "#b45309" }}><Bi ta="கடிதத்திற்குக் குடும்பமும் உறுப்பினரும் தேவை" en="A letter needs a family and a member" /></p>
+              <p className="text-xs font-semibold" style={{ color: "var(--on-warning-container)" }}><Bi ta="கடிதத்திற்குக் குடும்பமும் உறுப்பினரும் தேவை" en="A letter needs a family and a member" /></p>
             ) : (
               <BField ta="உறுப்பினர்" en="Member" required><Select value={memberId} onChange={(e) => setMemberId(e.target.value)}><option value="">—</option>{members.map((m) => <option key={m._id} value={m._id}>{m.name_ta || m.name}</option>)}</Select></BField>
             )}
@@ -221,26 +221,26 @@ export default function OfficeCounterPage() {
         {kind === "meeting" && (
           <section className="space-y-4">
             <p className="text-sm"><Bi ta="தலைப்பு: திருமண சுதந்திரச் சான்று" en="Topic: free status" /></p>
-            {walkIn && <p className="text-xs font-semibold" style={{ color: "#b45309" }}><Bi ta="சந்திப்புக்குக் குடும்பம் தேவை" en="A meeting needs a family" /></p>}
+            {walkIn && <p className="text-xs font-semibold" style={{ color: "var(--on-warning-container)" }}><Bi ta="சந்திப்புக்குக் குடும்பம் தேவை" en="A meeting needs a family" /></p>}
             <div className="space-y-2">
-              <div className="text-xs font-bold text-slate-500"><Bi ta="விருப்பத் தேதிகள் (3 வரை)" en="Preferred dates (up to 3)" /></div>
+              <div className="text-xs font-bold text-on-surface-variant"><Bi ta="விருப்பத் தேதிகள் (3 வரை)" en="Preferred dates (up to 3)" /></div>
               <div className="flex flex-wrap gap-2">
                 {dates.map((d, i) => <div key={i} className="w-40"><DateInput value={d} onValueChange={(v) => setDates(dates.map((x, j) => (j === i ? v : x)))} /></div>)}
-                {dates.length < 3 && <button type="button" onClick={() => setDates([...dates, ""])} className="px-3 py-2 rounded-lg border text-xs" style={{ borderColor: "#dce3e9" }}>+ <Bi ta="தேதி" en="Date" className="inline-flex" /></button>}
+                {dates.length < 3 && <button type="button" onClick={() => setDates([...dates, ""])} className="px-3 py-2 rounded-lg border text-xs" style={{ borderColor: "var(--outline-variant)" }}>+ <Bi ta="தேதி" en="Date" className="inline-flex" /></button>}
               </div>
             </div>
             <BField ta="குறிப்பு" en="Note"><TextArea rows={3} value={note} onChange={(e) => setNote(e.target.value)} /></BField>
           </section>
         )}
 
-        <section className="space-y-2 rounded-lg p-3" style={{ backgroundColor: "#f7f9fc" }}>
+        <section className="space-y-2 rounded-lg p-3" style={{ backgroundColor: "var(--surface)" }}>
           <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={paidHere} onChange={(e) => setPaidHere(e.target.checked)} /><Bi ta="கட்டணம் அலுவலகத்தில் செலுத்தப்பட்டது" en="Fee paid at the office" /></label>
           {paidHere && <BField ta="ரசீது எண்" en="Receipt number" required><TextInput value={receipt} onChange={(e) => setReceipt(e.target.value)} /></BField>}
         </section>
 
         <FormError message={error} />
         <div className="flex justify-end">
-          <button type="submit" disabled={create.isPending} className={btn} style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}>{create.isPending ? "…" : <Bi ta="பதிவு செய்" en="Record request" />}</button>
+          <button type="submit" disabled={create.isPending} className={btn} style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}>{create.isPending ? "…" : <Bi ta="பதிவு செய்" en="Record request" />}</button>
         </div>
       </form>
     </PageShell>

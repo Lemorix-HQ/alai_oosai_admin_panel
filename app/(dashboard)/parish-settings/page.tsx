@@ -19,15 +19,15 @@ export default function OwnParishSettingsPage() {
   return (
     <ParishSettingsScreen parishId={user.parish_id}>
       <section id="churches" className="mt-8 max-w-3xl space-y-2">
-        <h2 className="text-lg font-bold" style={{ color: "#0D5C63" }}>ஆலயங்கள் / Churches</h2>
-        <p className="text-sm text-slate-500">
+        <h2 className="text-lg font-bold" style={{ color: "var(--primary)" }}>ஆலயங்கள் / Churches</h2>
+        <p className="text-sm text-on-surface-variant">
           The parish church, its substations, chapels and shrines — named on the Mass schedule, each with its own feast and, if chosen, its own Sunday announcements page.
         </p>
         <ChurchesTab />
       </section>
       <section id="wording" className="mt-8 max-w-3xl space-y-2">
-        <h2 className="text-lg font-bold" style={{ color: "#0D5C63" }}>தமிழ் சொற்கள் / Tamil wording</h2>
-        <p className="text-sm text-slate-500">
+        <h2 className="text-lg font-bold" style={{ color: "var(--primary)" }}>தமிழ் சொற்கள் / Tamil wording</h2>
+        <p className="text-sm text-on-surface-variant">
           Every fixed Tamil line the Sunday documents print — Sunday names, banns wording, headings, times — as this parish says it.
         </p>
         <WordingTab />

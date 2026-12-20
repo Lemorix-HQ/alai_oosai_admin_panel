@@ -81,7 +81,7 @@ function RequestsList() {
       />
 
       {isLoading ? (
-        <p className="text-sm text-slate-500">Loading requests…</p>
+        <p className="text-sm text-on-surface-variant">Loading requests…</p>
       ) : (
         <>
           <ResourceTable
@@ -114,7 +114,7 @@ export default function RequestsPage() {
           <Link
             href="/requests/new"
             className="font-bold py-2.5 px-5 rounded-lg inline-flex items-center gap-2 shadow-sm"
-            style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}
+            style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}
           >
             <span className="material-symbols-outlined text-[20px]">add</span>
             Raise a request
@@ -122,7 +122,7 @@ export default function RequestsPage() {
         </PermissionGate>
       }
     >
-      <Suspense fallback={<p className="text-sm text-slate-500">Loading…</p>}>
+      <Suspense fallback={<p className="text-sm text-on-surface-variant">Loading…</p>}>
         <RequestsList />
       </Suspense>
     </PageShell>

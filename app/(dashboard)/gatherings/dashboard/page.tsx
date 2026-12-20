@@ -30,9 +30,9 @@ type AbsenteeRow = Absentee & { _id: string };
 type FamilyAbsenteeRow = FamilyAbsentee & { _id: string };
 
 const select =
-  "shrink-0 field-sizing-content max-w-full px-3 py-2.5 rounded-lg border bg-white text-sm outline-none";
-const card = "bg-white rounded-xl border p-4 sm:p-5";
-const cardStyle = { borderColor: "#e2e8f0" };
+  "shrink-0 field-sizing-content max-w-full px-3 py-2.5 rounded-lg border bg-surface-container-lowest text-sm outline-none";
+const card = "bg-surface-container-lowest rounded-xl border p-4 sm:p-5";
+const cardStyle = { borderColor: "var(--outline-variant)" };
 
 function Section({
   title,
@@ -49,10 +49,10 @@ function Section({
     <section className="min-w-0">
       <div className="mb-2 flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h2 className="font-bold" style={{ color: "#0D5C63" }}>
+          <h2 className="font-bold" style={{ color: "var(--primary)" }}>
             {title}
           </h2>
-          {hint && <p className="text-xs text-slate-500">{hint}</p>}
+          {hint && <p className="text-xs text-on-surface-variant">{hint}</p>}
         </div>
         {aside}
       </div>
@@ -140,7 +140,7 @@ function Dashboard() {
       render: (r) => (
         <span>
           <span className="font-mono font-semibold">{r.code}</span>{" "}
-          <span className="text-slate-600">{anbiyamName(r)}</span>
+          <span className="text-on-surface-variant">{anbiyamName(r)}</span>
         </span>
       ),
     },
@@ -160,7 +160,7 @@ function Dashboard() {
         return (
           <span>
             {n.primary}
-            {n.secondary && <span className="ml-1.5 text-xs text-slate-500">{n.secondary}</span>}
+            {n.secondary && <span className="ml-1.5 text-xs text-on-surface-variant">{n.secondary}</span>}
           </span>
         );
       },
@@ -189,7 +189,7 @@ function Dashboard() {
           value={by}
           onChange={(e) => set({ by: e.target.value === "family" ? "family" : undefined })}
           className={select}
-          style={{ borderColor: "#dce3e9" }}
+          style={{ borderColor: "var(--outline-variant)" }}
         >
           <option value="member">Chart: by members</option>
           <option value="family">Chart: by families</option>
@@ -199,7 +199,7 @@ function Dashboard() {
           value={String(range)}
           onChange={(e) => set({ range: e.target.value === "12" ? undefined : e.target.value })}
           className={select}
-          style={{ borderColor: "#dce3e9" }}
+          style={{ borderColor: "var(--outline-variant)" }}
         >
           {RANGES.map((r) => (
             <option key={r} value={r}>
@@ -212,7 +212,7 @@ function Dashboard() {
           value={mandalamId ?? ""}
           onChange={(e) => set({ mandalam_id: e.target.value || undefined, anbiyam_id: undefined })}
           className={select}
-          style={{ borderColor: "#dce3e9" }}
+          style={{ borderColor: "var(--outline-variant)" }}
         >
           <option value="">Mandalam: All</option>
           {mandalams.map((m) => (
@@ -226,7 +226,7 @@ function Dashboard() {
           value={anbiyamId ?? ""}
           onChange={(e) => set({ anbiyam_id: e.target.value || undefined })}
           className={select}
-          style={{ borderColor: "#dce3e9" }}
+          style={{ borderColor: "var(--outline-variant)" }}
         >
           <option value="">Anbiyam: All</option>
           {anbiyams.map((a) => (
@@ -238,13 +238,13 @@ function Dashboard() {
       </div>
 
       {stats.data && !stats.data.success && (
-        <p role="alert" className="text-sm mb-3" style={{ color: "#991b1b" }}>
+        <p role="alert" className="text-sm mb-3" style={{ color: "var(--on-error-container)" }}>
           {stats.data.message}
         </p>
       )}
 
       {stats.isLoading ? (
-        <p className="text-sm text-slate-500">Loading attendance…</p>
+        <p className="text-sm text-on-surface-variant">Loading attendance…</p>
       ) : s ? (
         <div className={`space-y-6 transition-opacity ${refetching ? "opacity-60" : ""}`}>
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
@@ -284,13 +284,13 @@ function Dashboard() {
                 <>
                   <AttendanceLine monthly={chartMonthly} />
                   <details className="mt-3 text-sm">
-                    <summary className="cursor-pointer text-xs font-semibold" style={{ color: "#0D5C63" }}>
+                    <summary className="cursor-pointer text-xs font-semibold" style={{ color: "var(--primary)" }}>
                       Show as table
                     </summary>
                     <div className="mt-2 overflow-x-auto">
                       <table className="w-full text-xs" style={{ fontVariantNumeric: "tabular-nums" }}>
                         <thead>
-                          <tr className="text-left text-slate-500">
+                          <tr className="text-left text-on-surface-variant">
                             <th className="py-1 pr-3 font-semibold">Month</th>
                             <th className="py-1 pr-3 font-semibold">Held</th>
                             <th className="py-1 pr-3 font-semibold">Members</th>
@@ -301,7 +301,7 @@ function Dashboard() {
                         </thead>
                         <tbody>
                           {monthly.map((m) => (
-                            <tr key={m.period} className="border-t" style={{ borderColor: "#e2e8f0" }}>
+                            <tr key={m.period} className="border-t" style={{ borderColor: "var(--outline-variant)" }}>
                               <td className="py-1 pr-3">{periodLabel(m.period)}</td>
                               <td className="py-1 pr-3">{m.held}</td>
                               <td className="py-1 pr-3">{m.eligible ? `${m.present} / ${m.eligible}` : "—"}</td>
@@ -346,7 +346,7 @@ function Dashboard() {
                   value={String(last)}
                   onChange={(e) => set({ last: e.target.value === "3" ? undefined : e.target.value })}
                   className={select}
-                  style={{ borderColor: "#dce3e9" }}
+                  style={{ borderColor: "var(--outline-variant)" }}
                 >
                   {LASTS.map((n) => (
                     <option key={n} value={n}>
@@ -357,12 +357,12 @@ function Dashboard() {
               }
             >
               {absenteeState.data && !absenteeState.data.success && (
-                <p role="alert" className="text-sm mb-3" style={{ color: "#991b1b" }}>
+                <p role="alert" className="text-sm mb-3" style={{ color: "var(--on-error-container)" }}>
                   {absenteeState.data.message}
                 </p>
               )}
               {absenteeState.isLoading ? (
-                <p className="text-sm text-slate-500">Loading absentees…</p>
+                <p className="text-sm text-on-surface-variant">Loading absentees…</p>
               ) : by === "family" && familyAbsentees.data?.success ? (
                 <ResourceTable
                   rows={familyAbsenteeRows}
@@ -414,7 +414,7 @@ export default function GatheringsDashboardPage() {
           />
         }
       >
-        <Suspense fallback={<p className="text-sm text-slate-500">Loading…</p>}>
+        <Suspense fallback={<p className="text-sm text-on-surface-variant">Loading…</p>}>
           <Dashboard />
         </Suspense>
       </PermissionGate>

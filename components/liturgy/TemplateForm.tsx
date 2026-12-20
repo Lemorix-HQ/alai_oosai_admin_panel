@@ -94,17 +94,17 @@ function Inner({ template, onClose }: { template: IntentionTemplate | null; onCl
         </div>
 
         <BField ta="அனுமதிக்கப்பட்ட கருத்து வகைகள்" en="Allowed reasons">
-          <div className="space-y-1.5 border rounded-lg p-3" style={{ borderColor: "#dce3e9" }}>
-            {reasons.length === 0 && <p className="text-sm text-slate-500">முதலில் கருத்து வகைகளைச் சேர்க்கவும் / Add reasons first</p>}
+          <div className="space-y-1.5 border rounded-lg p-3" style={{ borderColor: "var(--outline-variant)" }}>
+            {reasons.length === 0 && <p className="text-sm text-on-surface-variant">முதலில் கருத்து வகைகளைச் சேர்க்கவும் / Add reasons first</p>}
             {reasons.map((r) => (
               <label key={r._id} className="flex items-center gap-2 text-sm">
                 <input type="checkbox" checked={reasonIds.includes(r._id)} onChange={() => toggleReason(r._id)} />
-                <span>{r.name_ta}{r.name_en ? <span className="text-[11px] text-slate-500"> / {r.name_en}</span> : null}{r.is_active ? "" : " (செயலற்றது / inactive)"}</span>
+                <span>{r.name_ta}{r.name_en ? <span className="text-[11px] text-on-surface-variant"> / {r.name_en}</span> : null}{r.is_active ? "" : " (செயலற்றது / inactive)"}</span>
               </label>
             ))}
           </div>
           {reasonIds.length === 0 && (
-            <p role="alert" className="text-xs font-medium mt-1" style={{ color: "#b45309" }}>
+            <p role="alert" className="text-xs font-medium mt-1" style={{ color: "var(--on-warning-container)" }}>
               {NO_REASON_WARNING} — இல்லாவிட்டால் செயலியில் பதிவு செய்ய முடியாது / without one it cannot be booked from the app
             </p>
           )}
@@ -112,7 +112,7 @@ function Inner({ template, onClose }: { template: IntentionTemplate | null; onCl
 
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} />
-          <span>செயலில் <span className="text-[11px] text-slate-500">/ Active</span></span>
+          <span>செயலில் <span className="text-[11px] text-on-surface-variant">/ Active</span></span>
         </label>
         <FormError message={error} />
         <FormButtons busy={busy} onClose={onClose} />

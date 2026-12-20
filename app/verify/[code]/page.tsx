@@ -15,14 +15,14 @@ export default function PublicVerifyPage() {
   try { shown = decodeURIComponent(code); } catch { /* keep as typed */ }
   shown = shown.toUpperCase();
   return (
-    <main className="min-h-screen flex items-start justify-center p-4 sm:p-8" style={{ backgroundColor: "#f7f9fc" }}>
+    <main className="min-h-screen flex items-start justify-center p-4 sm:p-8" style={{ backgroundColor: "var(--surface)" }}>
       <div className="w-full max-w-md space-y-4">
-        <h1 className="text-xl font-black" style={{ color: "#0D5C63" }}>சான்றிதழ் சரிபார்ப்பு <span className="block text-xs font-normal text-slate-500">Certificate verification</span></h1>
-        <p className="text-sm text-slate-600">குறியீடு / Code: <b className="font-mono tracking-widest">{shown}</b></p>
-        {q.isLoading && <p className="text-sm text-slate-500">சரிபார்க்கிறது… / Checking…</p>}
+        <h1 className="text-xl font-black" style={{ color: "var(--primary)" }}>சான்றிதழ் சரிபார்ப்பு <span className="block text-xs font-normal text-on-surface-variant">Certificate verification</span></h1>
+        <p className="text-sm text-on-surface-variant">குறியீடு / Code: <b className="font-mono tracking-widest">{shown}</b></p>
+        {q.isLoading && <p className="text-sm text-on-surface-variant">சரிபார்க்கிறது… / Checking…</p>}
         {res?.success && res.data && <VerifyResultCard result={res.data} />}
         {((res && !res.success) || q.isError) && (
-          <p className="text-sm" style={{ color: "#991b1b" }}>{res && !res.success ? res.message : "சரிபார்க்க முடியவில்லை / Could not check"}</p>
+          <p className="text-sm" style={{ color: "var(--on-error-container)" }}>{res && !res.success ? res.message : "சரிபார்க்க முடியவில்லை / Could not check"}</p>
         )}
       </div>
     </main>

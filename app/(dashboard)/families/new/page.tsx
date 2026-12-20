@@ -82,15 +82,15 @@ export default function NewFamilyPage() {
           </Field>
 
           {anbiyamId && (
-            <div className="rounded-lg p-4" style={{ backgroundColor: "#f0fdfc" }}>
+            <div className="rounded-lg p-4" style={{ backgroundColor: "var(--primary-tint)" }}>
               {serialLoading || !serial ? (
-                <p className="text-sm text-slate-500">Resolving the next free position…</p>
+                <p className="text-sm text-on-surface-variant">Resolving the next free position…</p>
               ) : (
                 <>
-                  <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  <p className="text-xs font-bold uppercase tracking-wider text-on-surface-variant">
                     Family code to be issued
                   </p>
-                  <p className="text-2xl font-black font-mono" style={{ color: "#0D5C63" }}>
+                  <p className="text-2xl font-black font-mono" style={{ color: "var(--primary)" }}>
                     {serial.family_code}
                   </p>
                   <div className="mt-2">
@@ -100,7 +100,7 @@ export default function NewFamilyPage() {
                       <StatusPill label="New position" tone="success" />
                     )}
                   </div>
-                  <p className="text-xs text-slate-500 mt-2">
+                  <p className="text-xs text-on-surface-variant mt-2">
                     {serial.reused_vacant_slot
                       ? "A family that left this Anbiyam released this slot. A paper record from an earlier year marked with this code refers to a different household."
                       : `Position ${serial.serial} continues the sequence; ${serial.active_families} families are active here.`}
@@ -164,8 +164,8 @@ export default function NewFamilyPage() {
                 key={f}
                 className="px-3 py-2 rounded-lg border text-xs font-medium cursor-pointer flex items-center gap-2"
                 style={{
-                  borderColor: flags.has(f) ? "#0D5C63" : "#e2e8f0",
-                  backgroundColor: flags.has(f) ? "#f0fdfc" : "#ffffff",
+                  borderColor: flags.has(f) ? "var(--primary)" : "var(--outline-variant)",
+                  backgroundColor: flags.has(f) ? "var(--primary-tint)" : "var(--surface-container-lowest)",
                 }}
               >
                 <input

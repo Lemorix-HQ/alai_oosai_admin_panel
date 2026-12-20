@@ -68,13 +68,13 @@ function Chip({
       aria-pressed={on}
       className="px-2.5 py-1.5 rounded-lg border text-xs text-left transition-colors cursor-pointer"
       style={{
-        borderColor: on ? "#0D5C63" : "#e2e8f0",
-        backgroundColor: on ? "#f0fdfc" : "#ffffff",
-        color: on ? "#0D5C63" : "#475569",
+        borderColor: on ? "var(--primary)" : "var(--outline-variant)",
+        backgroundColor: on ? "var(--primary-tint)" : "var(--surface-container-lowest)",
+        color: on ? "var(--primary)" : "var(--on-surface-variant)",
       }}
     >
       <span className="font-bold">{label}</span>
-      {sub && <span className="ml-1.5 text-slate-400">{sub}</span>}
+      {sub && <span className="ml-1.5 text-outline">{sub}</span>}
     </button>
   );
 }
@@ -132,7 +132,7 @@ export default function RoleScopePicker({
   }
 
   if (loadingM || loadingA) {
-    return <p className="text-sm text-slate-500">Loading the parish structure…</p>;
+    return <p className="text-sm text-on-surface-variant">Loading the parish structure…</p>;
   }
 
   return (
@@ -170,10 +170,10 @@ export default function RoleScopePicker({
                     <div className="flex items-center justify-between mb-1.5">
                       <h4
                         className="text-[11px] font-bold uppercase tracking-wider"
-                        style={{ color: "#596065" }}
+                        style={{ color: "var(--on-surface-variant)" }}
                       >
                         {z.label}
-                        <span className="ml-2 font-normal normal-case text-slate-400">
+                        <span className="ml-2 font-normal normal-case text-outline">
                           {ticked.length === 0
                             ? `all ${inZone.length}`
                             : `${ticked.length} of ${inZone.length}`}
@@ -191,14 +191,14 @@ export default function RoleScopePicker({
                             })
                           }
                           className="text-[11px] font-bold cursor-pointer"
-                          style={{ color: "#0D5C63" }}
+                          style={{ color: "var(--primary)" }}
                         >
                           Take the whole Mandalam
                         </button>
                       )}
                     </div>
                     {inZone.length === 0 ? (
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-outline">
                         This Mandalam has no Anbiyams, so the role would cover nothing.
                       </p>
                     ) : (
@@ -221,7 +221,7 @@ export default function RoleScopePicker({
         </Field>
       )}
 
-      <p className="text-xs" style={{ color: covered.length === 0 ? "#92400e" : "#0D5C63" }}>
+      <p className="text-xs" style={{ color: covered.length === 0 ? "var(--on-warning-container)" : "var(--primary)" }}>
         {value.mandalam_ids.length === 0
           ? "Whole parish — this role is not limited to any Anbiyam."
           : covered.length === 0

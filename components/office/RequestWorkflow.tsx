@@ -76,14 +76,14 @@ export default function RequestWorkflow({ request }: { request: RequestStaffView
   return (
     <div className="space-y-5">
       <div className="space-y-2">
-        <div className="text-xs font-bold text-slate-500"><Bi ta="நிலையை மாற்று" en="Move to" /></div>
-        {moves.length === 0 && <p className="text-sm text-slate-500">இனி மாற்றங்கள் இல்லை / No further moves</p>}
+        <div className="text-xs font-bold text-on-surface-variant"><Bi ta="நிலையை மாற்று" en="Move to" /></div>
+        {moves.length === 0 && <p className="text-sm text-on-surface-variant">இனி மாற்றங்கள் இல்லை / No further moves</p>}
         <div className="flex flex-wrap gap-2">
           {moves.map((to) => {
             const approveBlocked = to === "approved" && (selfRaised || !can(P.service.approve));
             const why = to === "approved" ? (selfRaised ? SELF_APPROVE : !can(P.service.approve) ? "அங்கீகரிக்க அனுமதி இல்லை / You may not approve requests" : undefined) : undefined;
             const danger = to === "rejected" || to === "cancelled";
-            const style = danger ? { border: "1px solid #fca5a5", color: "#991b1b", backgroundColor: "#fff" } : { backgroundColor: "#F59E0B", color: "#0D5C63" };
+            const style = danger ? { border: "1px solid color-mix(in srgb, var(--error) 45%, transparent)", color: "var(--on-error-container)", backgroundColor: "var(--surface-container-lowest)" } : { backgroundColor: "var(--primary)", color: "var(--on-primary)" };
             if (to === "cancelled" || to === "completed") {
               return (
                 <ConfirmDialog key={to}
@@ -105,26 +105,26 @@ export default function RequestWorkflow({ request }: { request: RequestStaffView
             );
           })}
         </div>
-        {selfRaised && moves.includes("approved") && <p className="text-xs" style={{ color: "#991b1b" }}>{SELF_APPROVE}</p>}
+        {selfRaised && moves.includes("approved") && <p className="text-xs" style={{ color: "var(--on-error-container)" }}>{SELF_APPROVE}</p>}
         {rejecting && (
-          <div className="rounded-lg border p-3 space-y-2" style={{ borderColor: "#fca5a5" }}>
-            {printed && <p className="text-xs font-semibold" style={{ color: "#991b1b" }}>{PRINTED_WARNING}</p>}
+          <div className="rounded-lg border p-3 space-y-2" style={{ borderColor: "color-mix(in srgb, var(--error) 45%, transparent)" }}>
+            {printed && <p className="text-xs font-semibold" style={{ color: "var(--on-error-container)" }}>{PRINTED_WARNING}</p>}
             <BField ta="குடும்பத்திற்கான குறிப்பு" en="Note to the family (Tamil, required)" required lang="tamil">
               <TamilTextArea rows={3} value={publicNote} onChange={(e) => setPublicNote(e.target.value)} />
             </BField>
             <div className="flex gap-2 justify-end">
-              <button type="button" onClick={() => { setRejecting(false); setError(null); }} className="px-4 py-2 rounded-lg border text-sm" style={{ borderColor: "#dce3e9" }}><Bi ta="மூடு" en="Cancel" /></button>
-              <button type="button" disabled={update.isPending || !publicNote.trim()} onClick={submitReject} className={btn} style={{ backgroundColor: "#991b1b", color: "#fff" }}><Bi ta="நிராகரி" en="Reject" /></button>
+              <button type="button" onClick={() => { setRejecting(false); setError(null); }} className="px-4 py-2 rounded-lg border text-sm" style={{ borderColor: "var(--outline-variant)" }}><Bi ta="மூடு" en="Cancel" /></button>
+              <button type="button" disabled={update.isPending || !publicNote.trim()} onClick={submitReject} className={btn} style={{ backgroundColor: "var(--error)", color: "var(--on-error)" }}><Bi ta="நிராகரி" en="Reject" /></button>
             </div>
           </div>
         )}
         {canHoldMeeting && (
-          <div className="rounded-lg border p-3 space-y-2" style={{ borderColor: "#dce3e9" }}>
+          <div className="rounded-lg border p-3 space-y-2" style={{ borderColor: "var(--outline-variant)" }}>
             <BField ta="சந்திப்புக் குறிப்பு (தமிழ்)" en="Meeting note (Tamil, optional)" lang="tamil" error={meetingNoteBad ? NOT_TAMIL : null}>
               <TamilTextArea rows={2} value={meetingNote} onChange={(e) => setMeetingNote(e.target.value)} />
             </BField>
             <ConfirmDialog
-              trigger={<button type="button" disabled={complete.isPending || meetingNoteBad} className={btn} style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}><Bi ta="சந்திப்பு நடந்தது" en="Meeting held" /></button>}
+              trigger={<button type="button" disabled={complete.isPending || meetingNoteBad} className={btn} style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}><Bi ta="சந்திப்பு நடந்தது" en="Meeting held" /></button>}
               title="சந்திப்பு நடந்ததா? / Mark the meeting held?"
               message="இந்தக் கோரிக்கை நிறைவு செய்யப்படும் / This completes the request. இதைத் திரும்பப் பெற முடியாது / This cannot be undone."
               confirmLabel="நடந்தது / Meeting held"
@@ -152,16 +152,16 @@ export default function RequestWorkflow({ request }: { request: RequestStaffView
       </div>
 
       <div className="space-y-2">
-        <div className="text-xs font-bold text-slate-500"><Bi ta="அலுவலகக் குறிப்புகள்" en="Staff notes (not shown to the family)" /></div>
-        {(request.staff_notes ?? []).length === 0 && <p className="text-sm text-slate-500">குறிப்புகள் இல்லை / No notes</p>}
+        <div className="text-xs font-bold text-on-surface-variant"><Bi ta="அலுவலகக் குறிப்புகள்" en="Staff notes (not shown to the family)" /></div>
+        {(request.staff_notes ?? []).length === 0 && <p className="text-sm text-on-surface-variant">குறிப்புகள் இல்லை / No notes</p>}
         <ul className="space-y-1 text-sm">
           {(request.staff_notes ?? []).map((n, i) => (
-            <li key={i} className="rounded-lg px-3 py-2" style={{ backgroundColor: "#f7f9fc" }}>{n.text}<div className="text-[11px] text-slate-500">{formatDateTime(n.at)}</div></li>
+            <li key={i} className="rounded-lg px-3 py-2" style={{ backgroundColor: "var(--surface)" }}>{n.text}<div className="text-[11px] text-on-surface-variant">{formatDateTime(n.at)}</div></li>
           ))}
         </ul>
         <div className="flex flex-col sm:flex-row gap-2">
           <TextArea rows={2} value={staffNote} onChange={(e) => setStaffNote(e.target.value)} placeholder="குறிப்பு / Note" />
-          <button type="button" disabled={update.isPending || !staffNote.trim()} className={`${btn} sm:self-end`} style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}
+          <button type="button" disabled={update.isPending || !staffNote.trim()} className={`${btn} sm:self-end`} style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}
             onClick={() => void send({ staff_note: staffNote.trim() }, () => setStaffNote(""))}>
             <Bi ta="சேர்" en="Add" />
           </button>

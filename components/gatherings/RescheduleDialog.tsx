@@ -65,7 +65,7 @@ export default function RescheduleDialog({
     >
       <form onSubmit={submit} className="space-y-4">
         {move ? (
-          <label className="block text-sm font-medium text-slate-700">
+          <label className="block text-sm font-medium text-on-surface">
             New date
             <div className="mt-1">
               <DateInput
@@ -73,26 +73,26 @@ export default function RescheduleDialog({
                 onValueChange={setDate}
                 min={min}
                 max={max}
-                className="w-full px-3 py-2.5 rounded-lg border bg-white text-sm outline-none"
-                style={{ borderColor: "#dce3e9" }}
+                className="w-full px-3 py-2.5 rounded-lg border bg-surface-container-lowest text-sm outline-none"
+                style={{ borderColor: "var(--outline-variant)" }}
               />
             </div>
           </label>
         ) : (
-          <label className="block text-sm font-medium text-slate-700">
+          <label className="block text-sm font-medium text-on-surface">
             Reason
             <textarea
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               rows={3}
-              className="mt-1 w-full px-3 py-2.5 rounded-lg border bg-white text-sm outline-none"
-              style={{ borderColor: "#dce3e9" }}
+              className="mt-1 w-full px-3 py-2.5 rounded-lg border bg-surface-container-lowest text-sm outline-none"
+              style={{ borderColor: "var(--outline-variant)" }}
             />
           </label>
         )}
 
         {error && (
-          <p role="alert" className="text-sm" style={{ color: "#991b1b" }}>
+          <p role="alert" className="text-sm" style={{ color: "var(--on-error-container)" }}>
             {error}
           </p>
         )}
@@ -101,8 +101,8 @@ export default function RescheduleDialog({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2.5 rounded-lg border bg-white text-sm font-medium"
-            style={{ borderColor: "#dce3e9" }}
+            className="px-4 py-2.5 rounded-lg border bg-surface-container-lowest text-sm font-medium"
+            style={{ borderColor: "var(--outline-variant)" }}
           >
             Close
           </button>
@@ -112,8 +112,8 @@ export default function RescheduleDialog({
             className="px-5 py-2.5 rounded-lg text-sm font-bold disabled:opacity-50"
             style={
               move
-                ? { backgroundColor: "#F59E0B", color: "#0D5C63" }
-                : { backgroundColor: "#991b1b", color: "#ffffff" }
+                ? { backgroundColor: "var(--primary)", color: "var(--on-primary)" }
+                : { backgroundColor: "var(--error)", color: "var(--on-error)" }
             }
           >
             {reschedule.isPending

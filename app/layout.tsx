@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import QueryProvider from "@/src/providers/QueryProvider";
+import { ThemeProvider, themeInitScript } from "@/src/theme/ThemeProvider";
 import ServiceWorkerRegister from "@/components/pwa/ServiceWorkerRegister";
 
 export const metadata: Metadata = {
@@ -19,7 +20,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0d5c63",
+  // <meta> cannot read CSS variables: literal = --primary (globals.css). Allow-listed in lint:colors.
+  themeColor: "#0077b6",
 };
 
 export default function RootLayout({
@@ -28,8 +30,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <link
           href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
           rel="stylesheet"
@@ -40,7 +43,9 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen">
-        <QueryProvider>{children}</QueryProvider>
+        <ThemeProvider>
+          <QueryProvider>{children}</QueryProvider>
+        </ThemeProvider>
         <ServiceWorkerRegister />
       </body>
     </html>
