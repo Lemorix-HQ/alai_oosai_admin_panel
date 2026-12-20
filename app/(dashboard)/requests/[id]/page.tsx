@@ -47,7 +47,7 @@ function Progress({ status }: { status: ChangeRequest["status"] }) {
 
   if (status === "rejected" || status === "cancelled") {
     return (
-      <p className="text-sm text-slate-500">
+      <p className="text-sm text-on-surface-variant">
         This request was {status === "rejected" ? "rejected" : "cancelled"} and went no further.
       </p>
     );
@@ -94,14 +94,14 @@ export default function ChangeRequestPage({ params }: { params: Promise<{ id: st
   if (isLoading) {
     return (
       <PageShell title="Change request">
-        <p className="text-sm text-slate-500">Loading…</p>
+        <p className="text-sm text-on-surface-variant">Loading…</p>
       </PageShell>
     );
   }
   if (!request) {
     return (
       <PageShell title="Change request">
-        <p className="text-sm text-slate-500">Request not found.</p>
+        <p className="text-sm text-on-surface-variant">Request not found.</p>
       </PageShell>
     );
   }
@@ -124,17 +124,17 @@ export default function ChangeRequestPage({ params }: { params: Promise<{ id: st
       }
     >
       <div className="space-y-6 max-w-3xl">
-        <section className="rounded-xl border border-slate-200 bg-white p-5">
+        <section className="rounded-xl border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
           <Progress status={request.status} />
         </section>
 
-        <section className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500">
+        <section className="rounded-xl border-outline-variant bg-surface-container-lowest p-5 space-y-3 shadow-sm">
+          <h2 className="text-sm font-bold uppercase tracking-wider text-on-surface-variant">
             What was asked
           </h2>
           <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
             <div>
-              <dt className="text-xs text-slate-500">Family</dt>
+              <dt className="text-xs text-on-surface-variant">Family</dt>
               <dd className="font-mono font-bold">
                 {family ? (
                   <Link href={`/families/${family._id}`} className="hover:underline">
@@ -146,36 +146,36 @@ export default function ChangeRequestPage({ params }: { params: Promise<{ id: st
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-slate-500">Raised by</dt>
+              <dt className="text-xs text-on-surface-variant">Raised by</dt>
               <dd>
                 {request.requester_name || "—"}
                 {request.requester_phone ? ` · ${request.requester_phone}` : ""}
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-slate-500">Raised on</dt>
+              <dt className="text-xs text-on-surface-variant">Raised on</dt>
               <dd>{formatDateOr(request.createdAt)}</dd>
             </div>
             <div>
-              <dt className="text-xs text-slate-500">Verified on</dt>
+              <dt className="text-xs text-on-surface-variant">Verified on</dt>
               <dd>{formatDateOr(request.verified_on)}</dd>
             </div>
           </dl>
 
           {request.reason && (
             <div>
-              <p className="text-xs text-slate-500">Reason given</p>
+              <p className="text-xs text-on-surface-variant">Reason given</p>
               <p className="text-sm">{request.reason}</p>
             </div>
           )}
 
           {Object.keys(request.payload ?? {}).length > 0 && (
             <div>
-              <p className="text-xs text-slate-500 mb-1">Details</p>
-              <dl className="rounded-lg bg-slate-50 p-3 text-sm space-y-1">
+              <p className="text-xs text-on-surface-variant mb-1">Details</p>
+              <dl className="rounded-lg bg-surface-container-low p-3 text-sm space-y-1">
                 {Object.entries(request.payload).map(([key, value]) => (
                   <div key={key} className="flex gap-2">
-                    <dt className="text-slate-500 min-w-40">{key.replace(/_/g, " ")}</dt>
+                    <dt className="text-on-surface-variant min-w-40">{key.replace(/_/g, " ")}</dt>
                     <dd className="font-medium">{formatIfDate(value)}</dd>
                   </div>
                 ))}
@@ -185,15 +185,15 @@ export default function ChangeRequestPage({ params }: { params: Promise<{ id: st
 
           {request.decision_note && (
             <div>
-              <p className="text-xs text-slate-500">Decision note</p>
+              <p className="text-xs text-on-surface-variant">Decision note</p>
               <p className="text-sm">{request.decision_note}</p>
             </div>
           )}
         </section>
 
         {(open || request.status === "approved") && !ownRequest && (
-          <section className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500">Decision</h2>
+          <section className="rounded-xl border-outline-variant bg-surface-container-lowest p-5 space-y-4 shadow-sm">
+            <h2 className="text-sm font-bold uppercase tracking-wider text-on-surface-variant">Decision</h2>
 
             <Field label="Note" lang="tamil" hint="Recorded on the request and kept with it.">
               <TamilTextArea rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
@@ -206,7 +206,7 @@ export default function ChangeRequestPage({ params }: { params: Promise<{ id: st
                     disabled={busy}
                     onClick={() => run(verify)}
                     className="font-bold py-2.5 px-5 rounded-lg shadow-sm disabled:opacity-50"
-                    style={{ backgroundColor: "#0D5C63", color: "white" }}
+                    style={{ backgroundColor: "var(--primary)", color: "white" }}
                   >
                     Verified at the door
                   </button>
@@ -219,7 +219,7 @@ export default function ChangeRequestPage({ params }: { params: Promise<{ id: st
                     disabled={busy}
                     onClick={() => run(approve)}
                     className="font-bold py-2.5 px-5 rounded-lg shadow-sm disabled:opacity-50"
-                    style={{ backgroundColor: "#0D5C63", color: "white" }}
+                    style={{ backgroundColor: "var(--primary)", color: "white" }}
                   >
                     Approve
                   </button>
@@ -232,7 +232,7 @@ export default function ChangeRequestPage({ params }: { params: Promise<{ id: st
                     disabled={busy}
                     onClick={() => run(apply)}
                     className="font-bold py-2.5 px-5 rounded-lg shadow-sm disabled:opacity-50"
-                    style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}
+                    style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}
                   >
                     Apply the change
                   </button>
@@ -244,8 +244,8 @@ export default function ChangeRequestPage({ params }: { params: Promise<{ id: st
                   <button
                     disabled={busy}
                     onClick={() => run(reject)}
-                    className="font-bold py-2.5 px-5 rounded-lg border border-slate-200 disabled:opacity-50"
-                    style={{ color: "#991b1b" }}
+                    className="font-bold py-2.5 px-5 rounded-lg border border-outline-variant disabled:opacity-50"
+                    style={{ color: "var(--on-error-container)" }}
                   >
                     Reject
                   </button>
@@ -254,18 +254,18 @@ export default function ChangeRequestPage({ params }: { params: Promise<{ id: st
             </div>
 
             {request.status === "pending" && (
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-on-surface-variant">
                 A request is approved only after someone has been to the door. Until it is verified,
                 there is nothing to approve.
               </p>
             )}
 
-            {error && <p className="text-sm font-medium text-red-700">{error}</p>}
+            {error && <p className="text-sm font-medium text-on-error-container">{error}</p>}
           </section>
         )}
 
         {ownRequest && open && (
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-on-surface-variant">
             You raised this request, so you cannot verify or approve it yourself. Someone else in the
             parish has to.
           </p>

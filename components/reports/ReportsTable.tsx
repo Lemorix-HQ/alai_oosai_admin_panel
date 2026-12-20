@@ -35,37 +35,36 @@ export default function ReportsTable({ initialReports }: ReportsTableProps) {
   return (
     <>
       <div
-        className="bg-white rounded-xl shadow-sm border overflow-hidden"
-        style={{ borderColor: "#f1f5f9" }}
+        className="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden"
       >
         {isLoading ? (
-          <div className="p-12 text-center text-slate-400 font-medium">Loading reports...</div>
+          <div className="p-12 text-center text-outline font-medium">Loading reports...</div>
         ) : reports.length === 0 ? (
-          <div className="p-12 text-center text-slate-400 font-medium">No reports found.</div>
+          <div className="p-12 text-center text-outline font-medium">No reports found.</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr
                   className="uppercase text-[11px] font-bold tracking-widest"
-                  style={{ backgroundColor: "#f0f4f8", color: "#596065" }}
+                  style={{ backgroundColor: "var(--surface-container-low)", color: "var(--on-surface-variant)" }}
                 >
-                  <th className="px-6 py-4 border-b" style={{ borderColor: "#f1f5f9" }}>Title</th>
-                  <th className="px-6 py-4 border-b" style={{ borderColor: "#f1f5f9" }}>Upload Date</th>
-                  <th className="px-6 py-4 border-b text-center" style={{ borderColor: "#f1f5f9" }}>File</th>
-                  <th className="px-6 py-4 border-b text-right" style={{ borderColor: "#f1f5f9" }}>Actions</th>
+                  <th className="px-6 py-4 border-b" style={{ borderColor: "var(--outline-variant)" }}>Title</th>
+                  <th className="px-6 py-4 border-b" style={{ borderColor: "var(--outline-variant)" }}>Upload Date</th>
+                  <th className="px-6 py-4 border-b text-center" style={{ borderColor: "var(--outline-variant)" }}>File</th>
+                  <th className="px-6 py-4 border-b text-right" style={{ borderColor: "var(--outline-variant)" }}>Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y text-sm" style={{ borderColor: "#f8fafc" }}>
+              <tbody className="divide-y text-sm" style={{ borderColor: "var(--outline-variant)" }}>
                 {paged.map((report) => (
-                  <tr key={report.id} className="hover:bg-slate-50/50 transition-colors">
+                  <tr key={report.id} className="hover:bg-surface-container-low/50 transition-colors">
                     <td className="px-6 py-4">
-                      <p className="font-semibold" style={{ color: "#134e4a" }}>
+                      <p className="font-semibold" style={{ color: "var(--on-primary-container)" }}>
                         {report.title}
                       </p>
-                      <p className="text-xs text-slate-500">{report.description}</p>
+                      <p className="text-xs text-on-surface-variant">{report.description}</p>
                     </td>
-                    <td className="px-6 py-4 font-medium" style={{ color: "#596065" }}>
+                    <td className="px-6 py-4 font-medium" style={{ color: "var(--on-surface-variant)" }}>
                       {formatDate(report.createdAt)}
                     </td>
                     <td className="px-6 py-4 text-center">
@@ -75,16 +74,16 @@ export default function ReportsTable({ initialReports }: ReportsTableProps) {
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center justify-center w-9 h-9 rounded hover:opacity-80 transition-opacity"
-                          style={{ backgroundColor: "#fee2e2" }}
+                          style={{ backgroundColor: "var(--error-container)" }}
                           title="View PDF"
                         >
-                          <span className="material-symbols-outlined" style={{ color: "#dc2626" }}>
+                          <span className="material-symbols-outlined" style={{ color: "var(--error)" }}>
                             picture_as_pdf
                           </span>
                         </a>
                       ) : (
-                        <div className="inline-flex items-center justify-center w-9 h-9 rounded" style={{ backgroundColor: "#fee2e2" }}>
-                          <span className="material-symbols-outlined" style={{ color: "#dc2626" }}>
+                        <div className="inline-flex items-center justify-center w-9 h-9 rounded" style={{ backgroundColor: "var(--error-container)" }}>
+                          <span className="material-symbols-outlined" style={{ color: "var(--error)" }}>
                             picture_as_pdf
                           </span>
                         </div>
@@ -94,21 +93,21 @@ export default function ReportsTable({ initialReports }: ReportsTableProps) {
                       <div className="flex items-center justify-end gap-2">
                         <Link
                           href={`/reports/${report.id}`}
-                          className="p-2 hover:bg-slate-100 rounded-lg transition-colors text-slate-400 hover:text-[#0D5C63]"
+                          className="p-2 hover:bg-surface-container rounded-lg transition-colors text-outline hover:text-primary"
                           title="View"
                         >
                           <span className="material-symbols-outlined text-xl">visibility</span>
                         </Link>
                         <Link
                           href={`/reports/${report.id}/edit`}
-                          className="p-2 hover:bg-slate-100 rounded-lg transition-colors"
-                          style={{ color: "#0f766e" }}
+                          className="p-2 hover:bg-surface-container rounded-lg transition-colors"
+                          style={{ color: "var(--primary)" }}
                           title="Edit"
                         >
                           <span className="material-symbols-outlined text-xl">edit</span>
                         </Link>
                         <button
-                          className="p-2 hover:bg-red-50 rounded-lg text-red-500 transition-colors"
+                          className="p-2 hover:bg-error-container rounded-lg text-error transition-colors"
                           title="Delete"
                           onClick={() => {
                             setDeleteId(report.id);
@@ -129,23 +128,23 @@ export default function ReportsTable({ initialReports }: ReportsTableProps) {
         {/* Pagination Footer */}
         <div
           className="px-6 py-4 border-t flex items-center justify-between text-sm"
-          style={{ backgroundColor: "rgba(248,250,252,0.5)", borderColor: "#f1f5f9" }}
+          style={{ backgroundColor: "color-mix(in srgb, var(--surface-container-low) 50%, transparent)", borderColor: "var(--outline-variant)" }}
         >
-          <span className="text-slate-500 font-medium">
+          <span className="text-on-surface-variant font-medium">
             Showing{" "}
-            <span className="font-bold" style={{ color: "#0D5C63" }}>
+            <span className="font-bold" style={{ color: "var(--primary)" }}>
               {reports.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1}–{Math.min(safePage * PAGE_SIZE, reports.length)}
             </span>{" "}
             of{" "}
-            <span className="font-bold" style={{ color: "#0D5C63" }}>
+            <span className="font-bold" style={{ color: "var(--primary)" }}>
               {reports.length}
             </span>{" "}
             results
           </span>
           <div className="flex items-center gap-4">
             <button
-              className="flex items-center gap-1 font-bold disabled:text-slate-300 disabled:cursor-not-allowed"
-              style={{ color: safePage <= 1 ? undefined : "#0D5C63" }}
+              className="flex items-center gap-1 font-bold disabled:text-outline disabled:cursor-not-allowed"
+              style={{ color: safePage <= 1 ? undefined : "var(--primary)" }}
               disabled={safePage <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
             >
@@ -159,8 +158,8 @@ export default function ReportsTable({ initialReports }: ReportsTableProps) {
                   className="h-8 w-8 rounded font-bold text-xs transition-colors"
                   style={
                     p === safePage
-                      ? { backgroundColor: "#0D5C63", color: "#fff" }
-                      : { backgroundColor: "#f1f5f9", color: "#596065" }
+                      ? { backgroundColor: "var(--primary)", color: "var(--on-primary)" }
+                      : { backgroundColor: "var(--surface-container)", color: "var(--on-surface-variant)" }
                   }
                   onClick={() => setPage(p)}
                 >
@@ -169,8 +168,8 @@ export default function ReportsTable({ initialReports }: ReportsTableProps) {
               ))}
             </div>
             <button
-              className="flex items-center gap-1 font-bold disabled:text-slate-300 disabled:cursor-not-allowed"
-              style={{ color: safePage >= totalPages ? undefined : "#0D5C63" }}
+              className="flex items-center gap-1 font-bold disabled:text-outline disabled:cursor-not-allowed"
+              style={{ color: safePage >= totalPages ? undefined : "var(--primary)" }}
               disabled={safePage >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
             >
@@ -183,23 +182,23 @@ export default function ReportsTable({ initialReports }: ReportsTableProps) {
 
       {/* Delete Confirmation Modal */}
       {deleteId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim backdrop-blur-sm">
+          <div className="bg-surface-container-lowest rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
             <div className="p-6">
               <div
                 className="w-12 h-12 rounded-full flex items-center justify-center mb-4"
-                style={{ backgroundColor: "#fa746f" }}
+                style={{ backgroundColor: "var(--error)" }}
               >
-                <span className="material-symbols-outlined" style={{ fontSize: "28px", color: "#6e0a12" }}>
+                <span className="material-symbols-outlined" style={{ fontSize: "28px", color: "var(--on-error-container)" }}>
                   warning
                 </span>
               </div>
-              <h3 className="text-xl font-extrabold mb-2" style={{ color: "#2c3338" }}>
+              <h3 className="text-xl font-extrabold mb-2" style={{ color: "var(--on-surface)" }}>
                 Delete Report?
               </h3>
-              <p style={{ color: "#596065" }} className="leading-relaxed">
+              <p style={{ color: "var(--on-surface-variant)" }} className="leading-relaxed">
                 Are you sure you want to delete{" "}
-                <span className="font-bold" style={{ color: "#2c3338" }}>
+                <span className="font-bold" style={{ color: "var(--on-surface)" }}>
                   {deleteTitle}
                 </span>
                 ? This action is permanent and cannot be undone.
@@ -207,11 +206,11 @@ export default function ReportsTable({ initialReports }: ReportsTableProps) {
             </div>
             <div
               className="px-6 py-4 flex flex-col sm:flex-row-reverse gap-3"
-              style={{ backgroundColor: "#f0f4f8" }}
+              style={{ backgroundColor: "var(--surface-container-low)" }}
             >
               <button
-                className="w-full sm:w-auto px-6 py-2.5 font-bold rounded-lg shadow-md transition-colors text-white disabled:opacity-60"
-                style={{ backgroundColor: "#a83836" }}
+                className="w-full sm:w-auto px-6 py-2.5 font-bold rounded-lg shadow-md transition-colors text-on-primary disabled:opacity-60"
+                style={{ backgroundColor: "var(--error)" }}
                 disabled={deleteReport.isPending}
                 onClick={handleDelete}
               >
@@ -219,7 +218,7 @@ export default function ReportsTable({ initialReports }: ReportsTableProps) {
               </button>
               <button
                 className="w-full sm:w-auto px-6 py-2.5 font-bold border rounded-lg transition-colors"
-                style={{ color: "#596065", borderColor: "#abb3b9" }}
+                style={{ color: "var(--on-surface-variant)", borderColor: "var(--outline-variant)" }}
                 onClick={() => {
                   setDeleteId(null);
                   setDeleteTitle("");

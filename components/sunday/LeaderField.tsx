@@ -30,7 +30,7 @@ export default function LeaderField({ value, onChange, disabled }: { value: Lead
     <div className="flex flex-col gap-1 min-w-[14rem]">
       <select
         className="border rounded-md px-2 py-1 text-sm"
-        style={{ borderColor: "#cbd5e1" }}
+        style={{ borderColor: "var(--outline-variant)" }}
         disabled={disabled}
         value={current}
         onChange={(e) => {
@@ -54,7 +54,7 @@ export default function LeaderField({ value, onChange, disabled }: { value: Lead
       {typing && (
         <input
           className="border rounded-md px-2 py-1 text-sm"
-          style={{ borderColor: "#cbd5e1" }}
+          style={{ borderColor: "var(--outline-variant)" }}
           value={text}
           disabled={disabled}
           placeholder="புனித அந்திரேயா வணக்கம் கொண்டாடும் குடும்பத்தார்"
@@ -63,7 +63,7 @@ export default function LeaderField({ value, onChange, disabled }: { value: Lead
         />
       )}
       {value && value.kind !== "text" && last.data?.success && (
-        <span className="text-[11px] text-slate-500">
+        <span className="text-[11px] text-on-surface-variant">
           {last.data.data?.date
             ? `கடைசியாக வழிநடத்தியது ${formatDate(last.data.data.date)} / Last led ${formatDate(last.data.data.date)}`
             : "இதுவரை இல்லை / Not led before"}

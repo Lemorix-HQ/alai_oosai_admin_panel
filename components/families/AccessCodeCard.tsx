@@ -74,13 +74,13 @@ export default function AccessCodeCard({
         <>
           <div className="flex items-center gap-2">
             {isLoading ? (
-              <span className="text-sm text-slate-500">Loading…</span>
+              <span className="text-sm text-on-surface-variant">Loading…</span>
             ) : (
               <StatusPill label={STATE[state].label} tone={STATE[state].tone} />
             )}
           </div>
 
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-on-surface-variant">
             {hasLiveCode
               ? `A code is out for ${familyCode}. Issuing another cancels it.`
               : `The family enters this code with ${familyCode} to fill in their own details before a visit.`}
@@ -89,17 +89,17 @@ export default function AccessCodeCard({
           {status?.issued_at && (
             <dl className="space-y-2 text-sm">
               <div>
-                <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <dt className="text-[11px] font-bold uppercase tracking-wider text-outline">
                   Issued
                 </dt>
-                <dd className="text-slate-700">{formatDate(status.issued_at)}</dd>
+                <dd className="text-on-surface">{formatDate(status.issued_at)}</dd>
               </div>
               {status.expires_at && (
                 <div>
-                  <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  <dt className="text-[11px] font-bold uppercase tracking-wider text-outline">
                     {hasLiveCode ? "Expires" : "Expired"}
                   </dt>
-                  <dd className="text-slate-700">{formatDate(status.expires_at)}</dd>
+                  <dd className="text-on-surface">{formatDate(status.expires_at)}</dd>
                 </div>
               )}
             </dl>
@@ -108,7 +108,7 @@ export default function AccessCodeCard({
           {status?.locked_until && (
             <p
               className="text-xs rounded-lg px-3 py-2"
-              style={{ backgroundColor: "#fef3c7", color: "#92400e" }}
+              style={{ backgroundColor: "var(--warning-container)", color: "var(--on-warning-container)" }}
             >
               Too many wrong codes have been tried for this family. It is locked until{" "}
               {formatDate(status.locked_until)}. Issuing a new code lifts the lock, because the
@@ -123,7 +123,7 @@ export default function AccessCodeCard({
                   trigger={
                     <button
                       className="px-3 py-2 rounded-lg text-xs font-bold"
-                      style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}
+                      style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}
                     >
                       Issue a new code
                     </button>
@@ -140,7 +140,7 @@ export default function AccessCodeCard({
                   onClick={doIssue}
                   disabled={issue.isPending}
                   className="px-3 py-2 rounded-lg text-xs font-bold disabled:opacity-60"
-                  style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}
+                  style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}
                 >
                   {issue.isPending ? "Issuing…" : "Issue a code"}
                 </button>
@@ -151,7 +151,7 @@ export default function AccessCodeCard({
                   trigger={
                     <button
                       className="px-3 py-2 rounded-lg border text-xs font-bold"
-                      style={{ borderColor: "#e2e8f0", color: "#dc2626" }}
+                      style={{ borderColor: "var(--outline-variant)", color: "var(--error)" }}
                     >
                       Revoke
                     </button>
@@ -174,7 +174,7 @@ export default function AccessCodeCard({
       {error && (
         <p
           className="text-xs rounded-lg px-3 py-2"
-          style={{ backgroundColor: "#fee2e2", color: "#991b1b" }}
+          style={{ backgroundColor: "var(--error-container)", color: "var(--on-error-container)" }}
         >
           {error}
         </p>

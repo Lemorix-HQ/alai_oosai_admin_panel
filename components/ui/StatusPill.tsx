@@ -1,9 +1,9 @@
 const TONES: Record<string, { bg: string; fg: string }> = {
-  neutral: { bg: "#e2e8f0", fg: "#475569" },
-  success: { bg: "#d1fae5", fg: "#065f46" },
-  warning: { bg: "#ffddb8", fg: "#744800" },
-  danger: { bg: "#fee2e2", fg: "#991b1b" },
-  info: { bg: "#abeef6", fg: "#0a5b62" },
+  neutral: { bg: "var(--surface-container-high)", fg: "var(--on-surface-variant)" },
+  success: { bg: "var(--success-container)", fg: "var(--on-success-container)" },
+  warning: { bg: "var(--warning-container)", fg: "var(--on-warning-container)" },
+  danger: { bg: "var(--error-container)", fg: "var(--on-error-container)" },
+  info: { bg: "var(--primary-container)", fg: "var(--on-primary-container)" },
 };
 
 export type Tone = keyof typeof TONES;

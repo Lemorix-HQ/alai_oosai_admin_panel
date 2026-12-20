@@ -34,46 +34,46 @@ export default function RuleTable() {
   }
 
   return (
-    <section className="bg-white rounded-xl border" style={{ borderColor: "#e2e8f0" }}>
-      <header className="flex items-center justify-between px-4 py-3 border-b" style={{ borderColor: "#e2e8f0" }}>
-        <h3 className="font-bold" style={{ color: "#0D5C63" }}><Bi ta="விதிகள்" en="Rules" /></h3>
+    <section className="bg-surface-container-lowest rounded-xl shadow-sm">
+      <header className="flex items-center justify-between px-4 py-3 border-b" style={{ borderColor: "var(--outline-variant)" }}>
+        <h3 className="font-bold" style={{ color: "var(--primary)" }}><Bi ta="விதிகள்" en="Rules" /></h3>
         <div className="flex items-center gap-3">
-          <label className="flex items-center gap-1.5 text-xs text-slate-600">
+          <label className="flex items-center gap-1.5 text-xs text-on-surface-variant">
             <input type="checkbox" checked={showRetired} onChange={(e) => setShowRetired(e.target.checked)} />
             நீக்கியவை / Show retired
           </label>
-          <button type="button" onClick={() => setAdding(true)} className="px-3 py-1.5 rounded-lg text-xs font-bold" style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}>
+          <button type="button" onClick={() => setAdding(true)} className="px-3 py-1.5 rounded-lg text-xs font-bold" style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}>
             <Bi ta="+ விதி சேர்" en="Add rule" />
           </button>
         </div>
       </header>
       <div className="px-4 pt-3"><FormError message={error} /></div>
       {isLoading ? (
-        <p className="px-4 py-3 text-sm text-slate-500">ஏற்றுகிறது… / Loading…</p>
+        <p className="px-4 py-3 text-sm text-on-surface-variant">ஏற்றுகிறது… / Loading…</p>
       ) : rows.length === 0 ? (
-        <p className="px-4 py-3 text-sm text-slate-500">விதிகள் இல்லை / No rules yet</p>
+        <p className="px-4 py-3 text-sm text-on-surface-variant">விதிகள் இல்லை / No rules yet</p>
       ) : (
-        <ul className="divide-y" style={{ borderColor: "#f1f5f9" }}>
+        <ul className="divide-y" style={{ borderColor: "var(--outline-variant)" }}>
           {rows.map((r) => (
             <li key={r._id} className={`flex flex-wrap items-center gap-3 px-4 py-3 ${r.is_active ? "" : "opacity-50"}`}>
               <span className="flex-1 min-w-[14rem]">
                 <Bi ta={r.summary.ta} en={r.summary.en} />
                 {(r.starts_on || r.ends_on) && (
-                  <span className="block text-[11px] text-slate-500">
+                  <span className="block text-[11px] text-on-surface-variant">
                     {r.starts_on ? formatDate(r.starts_on) : "…"} – {r.ends_on ? formatDate(r.ends_on) : "…"}
                   </span>
                 )}
-                <span className="block text-[11px] text-slate-500">{r.reason_ta}{r.reason_en ? ` / ${r.reason_en}` : ""}</span>
+                <span className="block text-[11px] text-on-surface-variant">{r.reason_ta}{r.reason_en ? ` / ${r.reason_en}` : ""}</span>
               </span>
-              <span className="text-[11px] font-bold px-2 py-0.5 rounded" style={{ backgroundColor: r.kind === "change" ? "#fef3c7" : "#e6f4f1", color: "#0D5C63" }}>
+              <span className="text-[11px] font-bold px-2 py-0.5 rounded" style={{ backgroundColor: r.kind === "change" ? "var(--warning-container)" : "var(--primary-tint)", color: "var(--primary)" }}>
                 {r.kind === "change" ? "திருப்பலி மாற்றம் / Mass change" : "கருத்து விதி / Intentions rule"}
               </span>
               {r.is_active ? (
-                <button type="button" disabled={busyId === r._id} onClick={() => stop(r)} className="px-3 py-1.5 rounded-lg border text-xs font-semibold disabled:opacity-50" style={{ borderColor: "#dce3e9", color: "#991b1b" }}>
+                <button type="button" disabled={busyId === r._id} onClick={() => stop(r)} className="px-3 py-1.5 rounded-lg border text-xs font-semibold disabled:opacity-50" style={{ borderColor: "var(--outline-variant)", color: "var(--on-error-container)" }}>
                   <Bi ta="நீக்கு" en="Retire" />
                 </button>
               ) : (
-                <span className="text-xs text-slate-500">நீக்கப்பட்டது / Retired</span>
+                <span className="text-xs text-on-surface-variant">நீக்கப்பட்டது / Retired</span>
               )}
             </li>
           ))}

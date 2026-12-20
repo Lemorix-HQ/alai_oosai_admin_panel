@@ -51,7 +51,7 @@ export default function OfficeQueuePage() {
       subtitle="சான்றிதழ், கடிதம், சந்திப்பு / Certificates, letters and meetings"
       action={can(P.service.manage) ? { href: "/office/counter", label: "கவுண்டர் / Counter", icon: "point_of_sale" } : undefined}
     >
-      <div className="bg-white rounded-xl border p-4 mb-4 grid gap-3 sm:grid-cols-4 items-end" style={{ borderColor: "#e2e8f0" }}>
+      <div className="bg-surface-container-lowest rounded-xl p-4 mb-4 grid gap-3 sm:grid-cols-4 items-end shadow-sm">
         <BField ta="வகை" en="Kind">
           <Select value={kind} onChange={(e) => change(() => setKind(e.target.value))}>
             <option value="">அனைத்தும் / All</option>
@@ -71,15 +71,15 @@ export default function OfficeQueuePage() {
       </div>
 
       {res && !res.success && <FormError message={res.message || "ஏற்ற இயலவில்லை / Could not load"} />}
-      {isLoading && <p className="text-sm text-slate-500">ஏற்றுகிறது… / Loading…</p>}
+      {isLoading && <p className="text-sm text-on-surface-variant">ஏற்றுகிறது… / Loading…</p>}
 
-      <div className="bg-white rounded-xl border overflow-x-auto" style={{ borderColor: "#e2e8f0" }}>
+      <div className="bg-surface-container-lowest rounded-xl overflow-x-auto shadow-sm">
         {list && list.items.length === 0 ? (
           <EmptyState icon="inbox" title="கோரிக்கைகள் இல்லை / No requests" />
         ) : (
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-xs text-slate-500 border-b" style={{ borderColor: "#e2e8f0" }}>
+              <tr className="text-left text-xs text-on-surface-variant border-b" style={{ borderColor: "var(--outline-variant)" }}>
                 {[["எண்", "No."], ["தேதி", "Date"], ["வகை", "Kind"], ["கோரியவர்", "Requester"], ["பொருள்", "Subject"], ["நிலை", "Status"], ["கட்டணம்", "Fee"]].map(([ta, en]) => (
                   <th key={en} className="px-3 py-2 font-bold"><Bi ta={ta} en={en} /></th>
                 ))}
@@ -90,14 +90,14 @@ export default function OfficeQueuePage() {
                 const id = requestIdOf(r);
                 const refund = isStaffView(r) && r.refund_due;
                 return (
-                  <tr key={id} className="border-b last:border-0 hover:bg-slate-50" style={{ borderColor: "#eef2f6" }}>
-                    <td className="px-3 py-2 font-mono text-xs"><Link href={`/office/${id}`} className="underline" style={{ color: "#0D5C63" }}>{requestNo(id)}</Link></td>
+                  <tr key={id} className="border-b last:border-0 hover:bg-surface-container-low" style={{ borderColor: "var(--outline-variant)" }}>
+                    <td className="px-3 py-2 font-mono text-xs"><Link href={`/office/${id}`} className="underline" style={{ color: "var(--primary)" }}>{requestNo(id)}</Link></td>
                     <td className="px-3 py-2 whitespace-nowrap">{formatDate(r.createdAt)}</td>
                     <td className="px-3 py-2"><Bi ta={KIND_LABEL[r.kind].ta} en={KIND_LABEL[r.kind].en} /></td>
-                    <td className="px-3 py-2">{r.requester_name_ta}<div className="text-[11px] text-slate-500">{r.requester_phone}</div></td>
+                    <td className="px-3 py-2">{r.requester_name_ta}<div className="text-[11px] text-on-surface-variant">{r.requester_phone}</div></td>
                     <td className="px-3 py-2">{subjectOf(r)}</td>
-                    <td className="px-3 py-2" title={statusTa(r)}><OfficeStatusPill request={r} />{refund && <div className="text-[11px] font-bold mt-1" style={{ color: "#991b1b" }}>பணம் திருப்ப வேண்டும் / Refund due</div>}</td>
-                    <td className="px-3 py-2 whitespace-nowrap">{r.fee ? <>{formatPaise(r.fee.amount)}<div className="text-[11px] text-slate-500"><Bi ta={FEE_STATUS[r.fee.status]?.ta ?? r.fee.status} en={FEE_STATUS[r.fee.status]?.en} /></div></> : "—"}</td>
+                    <td className="px-3 py-2" title={statusTa(r)}><OfficeStatusPill request={r} />{refund && <div className="text-[11px] font-bold mt-1" style={{ color: "var(--on-error-container)" }}>பணம் திருப்ப வேண்டும் / Refund due</div>}</td>
+                    <td className="px-3 py-2 whitespace-nowrap">{r.fee ? <>{formatPaise(r.fee.amount)}<div className="text-[11px] text-on-surface-variant"><Bi ta={FEE_STATUS[r.fee.status]?.ta ?? r.fee.status} en={FEE_STATUS[r.fee.status]?.en} /></div></> : "—"}</td>
                   </tr>
                 );
               })}
@@ -107,11 +107,11 @@ export default function OfficeQueuePage() {
       </div>
 
       {pages > 1 && (
-        <div className="mt-4 flex items-center justify-between text-xs text-slate-500">
+        <div className="mt-4 flex items-center justify-between text-xs text-on-surface-variant">
           <span>{list?.total} · {page} / {pages}</span>
           <div className="flex gap-2">
-            <button disabled={page <= 1} onClick={() => setPage(page - 1)} className="px-3 py-1.5 rounded-lg border bg-white disabled:opacity-40" style={{ borderColor: "#dce3e9" }}>Previous</button>
-            <button disabled={page >= pages} onClick={() => setPage(page + 1)} className="px-3 py-1.5 rounded-lg border bg-white disabled:opacity-40" style={{ borderColor: "#dce3e9" }}>Next</button>
+            <button disabled={page <= 1} onClick={() => setPage(page - 1)} className="px-3 py-1.5 rounded-lg border bg-surface-container-lowest disabled:opacity-40" style={{ borderColor: "var(--outline-variant)" }}>Previous</button>
+            <button disabled={page >= pages} onClick={() => setPage(page + 1)} className="px-3 py-1.5 rounded-lg border bg-surface-container-lowest disabled:opacity-40" style={{ borderColor: "var(--outline-variant)" }}>Next</button>
           </div>
         </div>
       )}

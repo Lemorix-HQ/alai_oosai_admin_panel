@@ -12,9 +12,9 @@ interface EventsTableProps {
 }
 
 const typeConfig: Record<string, { bg: string; color: string }> = {
-  event: { bg: "#ccfbf1", color: "#0f766e" },
-  poster: { bg: "#dbeafe", color: "#1d4ed8" },
-  promotion: { bg: "#ede9fe", color: "#7e22ce" },
+  event: { bg: "var(--cyan-container)", color: "var(--primary)" },
+  poster: { bg: "var(--primary-container)", color: "var(--on-primary-container)" },
+  promotion: { bg: "var(--purple-container)", color: "var(--on-purple-container)" },
 };
 
 export default function EventsTable({ initialEvents }: EventsTableProps) {
@@ -67,23 +67,22 @@ export default function EventsTable({ initialEvents }: EventsTableProps) {
     <>
       {/* Filter Card */}
       <div
-        className="bg-white rounded-xl p-4 shadow-sm border mb-6"
-        style={{ borderColor: "#e2e8f0" }}
+        className="bg-surface-container-lowest rounded-xl p-4 shadow-sm mb-6"
       >
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <SearchInput
             placeholder="Search events..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            style={{ borderColor: "#e2e8f0" }}
+            style={{ borderColor: "var(--outline-variant)" }}
           />
           <div className="flex items-center gap-2">
-            <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+            <label className="text-xs font-bold text-outline uppercase tracking-wider">
               Type
             </label>
             <select
               className="flex-1 py-2 border rounded-lg text-sm outline-none"
-              style={{ borderColor: "#e2e8f0" }}
+              style={{ borderColor: "var(--outline-variant)" }}
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
             >
@@ -94,12 +93,12 @@ export default function EventsTable({ initialEvents }: EventsTableProps) {
             </select>
           </div>
           <div className="flex items-center gap-2">
-            <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+            <label className="text-xs font-bold text-outline uppercase tracking-wider">
               Status
             </label>
             <select
               className="flex-1 py-2 border rounded-lg text-sm outline-none"
-              style={{ borderColor: "#e2e8f0" }}
+              style={{ borderColor: "var(--outline-variant)" }}
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
             >
@@ -111,7 +110,7 @@ export default function EventsTable({ initialEvents }: EventsTableProps) {
           <div className="flex items-center justify-end">
             <button
               className="font-bold text-sm hover:underline"
-              style={{ color: "#0D5C63" }}
+              style={{ color: "var(--primary)" }}
               onClick={handleClearAll}
             >
               Clear All
@@ -121,34 +120,34 @@ export default function EventsTable({ initialEvents }: EventsTableProps) {
       </div>
 
       {/* Table Card */}
-      <div className="bg-white rounded-xl shadow-sm border overflow-hidden" style={{ borderColor: "#e2e8f0" }}>
+      <div className="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden">
         {isLoading ? (
-          <div className="p-12 text-center text-slate-400 font-medium">Loading events...</div>
+          <div className="p-12 text-center text-outline font-medium">Loading events...</div>
         ) : events.length === 0 ? (
-          <div className="p-12 text-center text-slate-400 font-medium">No events found.</div>
+          <div className="p-12 text-center text-outline font-medium">No events found.</div>
         ) : (
           <table className="w-full text-left border-collapse">
             <thead>
               <tr
                 className="border-b"
-                style={{ backgroundColor: "rgba(248,250,252,0.5)", borderColor: "#e2e8f0" }}
+                style={{ backgroundColor: "color-mix(in srgb, var(--surface-container-low) 50%, transparent)", borderColor: "var(--outline-variant)" }}
               >
-                <th className="px-6 py-4 text-xs font-black text-slate-500 uppercase tracking-wider">Title</th>
-                <th className="px-6 py-4 text-xs font-black text-slate-500 uppercase tracking-wider">Type</th>
-                <th className="px-6 py-4 text-xs font-black text-slate-500 uppercase tracking-wider">Date & Time</th>
-                <th className="px-6 py-4 text-xs font-black text-slate-500 uppercase tracking-wider">Location</th>
-                <th className="px-6 py-4 text-xs font-black text-slate-500 uppercase tracking-wider">Status</th>
-                <th className="px-6 py-4 text-xs font-black text-slate-500 uppercase tracking-wider text-right">Actions</th>
+                <th className="px-6 py-4 text-xs font-black text-on-surface-variant uppercase tracking-wider">Title</th>
+                <th className="px-6 py-4 text-xs font-black text-on-surface-variant uppercase tracking-wider">Type</th>
+                <th className="px-6 py-4 text-xs font-black text-on-surface-variant uppercase tracking-wider">Date & Time</th>
+                <th className="px-6 py-4 text-xs font-black text-on-surface-variant uppercase tracking-wider">Location</th>
+                <th className="px-6 py-4 text-xs font-black text-on-surface-variant uppercase tracking-wider">Status</th>
+                <th className="px-6 py-4 text-xs font-black text-on-surface-variant uppercase tracking-wider text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y" style={{ borderColor: "#f1f5f9" }}>
+            <tbody className="divide-y" style={{ borderColor: "var(--outline-variant)" }}>
               {events.map((event) => {
-                const tc = typeConfig[event.type] || { bg: "#f1f5f9", color: "#596065" };
+                const tc = typeConfig[event.type] || { bg: "var(--surface-container)", color: "var(--on-surface-variant)" };
                 const status = getStatus(event.time);
                 return (
-                  <tr key={event.id} className="hover:bg-slate-50/50 transition-colors">
+                  <tr key={event.id} className="hover:bg-surface-container-low/50 transition-colors">
                     <td className="px-6 py-4">
-                      <span className="font-bold text-slate-700">{event.title}</span>
+                      <span className="font-bold text-on-surface">{event.title}</span>
                     </td>
                     <td className="px-6 py-4">
                       <span
@@ -159,8 +158,8 @@ export default function EventsTable({ initialEvents }: EventsTableProps) {
                       </span>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="text-sm text-slate-600">{formatDate(event.time)}</div>
-                      <div className="text-[11px] text-slate-400">
+                      <div className="text-sm text-on-surface-variant">{formatDate(event.time)}</div>
+                      <div className="text-[11px] text-outline">
                         {new Date(event.time).toLocaleTimeString("en-IN", {
                           hour: "2-digit",
                           minute: "2-digit",
@@ -168,20 +167,20 @@ export default function EventsTable({ initialEvents }: EventsTableProps) {
                       </div>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="flex items-center gap-1 text-sm text-slate-600">
+                      <div className="flex items-center gap-1 text-sm text-on-surface-variant">
                         <span className="material-symbols-outlined text-xs">location_on</span>
                         {event.place}
                       </div>
                     </td>
                     <td className="px-6 py-4">
                       {status === "Upcoming" ? (
-                        <span className="flex items-center gap-1.5 text-amber-600 font-bold text-xs">
-                          <span className="h-2 w-2 rounded-full bg-amber-500"></span>
+                        <span className="flex items-center gap-1.5 text-on-warning-container font-bold text-xs">
+                          <span className="h-2 w-2 rounded-full bg-warning"></span>
                           Upcoming
                         </span>
                       ) : (
-                        <span className="flex items-center gap-1.5 text-slate-400 font-bold text-xs">
-                          <span className="h-2 w-2 rounded-full bg-slate-300"></span>
+                        <span className="flex items-center gap-1.5 text-outline font-bold text-xs">
+                          <span className="h-2 w-2 rounded-full bg-outline-variant"></span>
                           Past
                         </span>
                       )}
@@ -190,20 +189,20 @@ export default function EventsTable({ initialEvents }: EventsTableProps) {
                       <div className="flex justify-end gap-2">
                         <Link
                           href={`/events/${event.id}`}
-                          className="p-2 text-slate-400 hover:text-[#0D5C63] transition-colors"
+                          className="p-2 text-outline hover:text-primary transition-colors"
                           title="View"
                         >
                           <span className="material-symbols-outlined text-[20px]">visibility</span>
                         </Link>
                         <Link
                           href={`/events/${event.id}/edit`}
-                          className="p-2 text-slate-400 hover:text-[#0D5C63] transition-colors"
+                          className="p-2 text-outline hover:text-primary transition-colors"
                           title="Edit"
                         >
                           <span className="material-symbols-outlined text-[20px]">edit</span>
                         </Link>
                         <button
-                          className="p-2 text-slate-400 hover:text-red-600 transition-colors"
+                          className="p-2 text-outline hover:text-error transition-colors"
                           title="Delete"
                           onClick={() => {
                             setDeleteId(event.id);
@@ -224,31 +223,31 @@ export default function EventsTable({ initialEvents }: EventsTableProps) {
         {/* Pagination Footer */}
         <div
           className="px-6 py-4 border-t flex items-center justify-between text-sm"
-          style={{ backgroundColor: "rgba(248,250,252,0.5)", borderColor: "#e2e8f0" }}
+          style={{ backgroundColor: "color-mix(in srgb, var(--surface-container-low) 50%, transparent)", borderColor: "var(--outline-variant)" }}
         >
-          <span className="text-slate-500 font-medium">
+          <span className="text-on-surface-variant font-medium">
             Showing{" "}
-            <span className="font-bold" style={{ color: "#0D5C63" }}>
+            <span className="font-bold" style={{ color: "var(--primary)" }}>
               {events.length}
             </span>{" "}
             results
           </span>
           <div className="flex items-center gap-4">
-            <button className="flex items-center gap-1 text-slate-400 cursor-not-allowed font-bold">
+            <button className="flex items-center gap-1 text-outline cursor-not-allowed font-bold">
               <span className="material-symbols-outlined">chevron_left</span>
               Prev
             </button>
             <div className="flex items-center gap-2">
               <button
-                className="h-8 w-8 rounded text-white font-bold text-xs"
-                style={{ backgroundColor: "#0D5C63" }}
+                className="h-8 w-8 rounded text-on-primary font-bold text-xs"
+                style={{ backgroundColor: "var(--primary)" }}
               >
                 1
               </button>
             </div>
             <button
               className="flex items-center gap-1 font-bold"
-              style={{ color: "#0D5C63" }}
+              style={{ color: "var(--primary)" }}
             >
               Next
               <span className="material-symbols-outlined">chevron_right</span>
@@ -259,26 +258,26 @@ export default function EventsTable({ initialEvents }: EventsTableProps) {
 
       {/* Delete Confirmation Modal */}
       {deleteId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim backdrop-blur-sm">
+          <div className="bg-surface-container-lowest rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
             <div className="p-6">
               <div
                 className="w-12 h-12 rounded-full flex items-center justify-center mb-4"
-                style={{ backgroundColor: "#fa746f" }}
+                style={{ backgroundColor: "var(--error)" }}
               >
                 <span
                   className="material-symbols-outlined"
-                  style={{ fontSize: "28px", color: "#6e0a12" }}
+                  style={{ fontSize: "28px", color: "var(--on-error-container)" }}
                 >
                   warning
                 </span>
               </div>
-              <h3 className="text-xl font-extrabold mb-2" style={{ color: "#2c3338" }}>
+              <h3 className="text-xl font-extrabold mb-2" style={{ color: "var(--on-surface)" }}>
                 Delete Event?
               </h3>
-              <p style={{ color: "#596065" }} className="leading-relaxed">
+              <p style={{ color: "var(--on-surface-variant)" }} className="leading-relaxed">
                 Are you sure you want to delete{" "}
-                <span className="font-bold" style={{ color: "#2c3338" }}>
+                <span className="font-bold" style={{ color: "var(--on-surface)" }}>
                   {deleteTitle}
                 </span>
                 ? This action is permanent and cannot be undone.
@@ -286,11 +285,11 @@ export default function EventsTable({ initialEvents }: EventsTableProps) {
             </div>
             <div
               className="px-6 py-4 flex flex-col sm:flex-row-reverse gap-3"
-              style={{ backgroundColor: "#f0f4f8" }}
+              style={{ backgroundColor: "var(--surface-container-low)" }}
             >
               <button
-                className="w-full sm:w-auto px-6 py-2.5 font-bold rounded-lg shadow-md transition-colors text-white disabled:opacity-60"
-                style={{ backgroundColor: "#a83836" }}
+                className="w-full sm:w-auto px-6 py-2.5 font-bold rounded-lg shadow-md transition-colors text-on-primary disabled:opacity-60"
+                style={{ backgroundColor: "var(--error)" }}
                 disabled={deleteEvent.isPending}
                 onClick={handleDelete}
               >
@@ -298,7 +297,7 @@ export default function EventsTable({ initialEvents }: EventsTableProps) {
               </button>
               <button
                 className="w-full sm:w-auto px-6 py-2.5 font-bold border rounded-lg transition-colors"
-                style={{ color: "#596065", borderColor: "#abb3b9" }}
+                style={{ color: "var(--on-surface-variant)", borderColor: "var(--outline-variant)" }}
                 onClick={() => {
                   setDeleteId(null);
                   setDeleteTitle("");

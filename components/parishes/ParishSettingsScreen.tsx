@@ -208,7 +208,7 @@ function SettingsForm({ parish }: { parish: Parish }) {
       </FormCard>
 
       {saved && (
-        <div className="px-4 py-3 rounded-lg text-sm font-medium" style={{ backgroundColor: "#d1fae5", color: "#065f46" }}>
+        <div className="px-4 py-3 rounded-lg text-sm font-medium" style={{ backgroundColor: "var(--success-container)", color: "var(--on-success-container)" }}>
           Settings saved.
         </div>
       )}
@@ -234,9 +234,9 @@ export default function ParishSettingsScreen({
   return (
     <PageShell title="Parish settings" subtitle={parish?.name} breadcrumb={breadcrumb}>
       {isLoading ? (
-        <p className="text-sm text-slate-500">Loading…</p>
+        <p className="text-sm text-on-surface-variant">Loading…</p>
       ) : !parish ? (
-        <p className="text-sm text-slate-500">Parish not found.</p>
+        <p className="text-sm text-on-surface-variant">Parish not found.</p>
       ) : (
         <SettingsForm key={parish._id} parish={parish} />
       )}

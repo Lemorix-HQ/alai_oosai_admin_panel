@@ -29,9 +29,9 @@ function startOf(date: string, time: string): number {
 }
 
 const STATUS: Record<BookingStatus, { ta: string; en: string; bg: string; fg: string }> = {
-  confirmed: { ta: "உறுதி", en: "Confirmed", bg: "#e6f4f1", fg: "#0D5C63" },
-  offered: { ta: "நிறைவேறியது", en: "Offered", bg: "#eef2f6", fg: "#475569" },
-  cancelled: { ta: "ரத்து", en: "Cancelled", bg: "#fee2e2", fg: "#991b1b" },
+  confirmed: { ta: "உறுதி", en: "Confirmed", bg: "var(--primary-tint)", fg: "var(--primary)" },
+  offered: { ta: "நிறைவேறியது", en: "Offered", bg: "var(--surface-container-low)", fg: "var(--on-surface-variant)" },
+  cancelled: { ta: "ரத்து", en: "Cancelled", bg: "var(--error-container)", fg: "var(--on-error-container)" },
 };
 
 function Badge({ bg, fg, children }: { bg: string; fg: string; children: React.ReactNode }) {
@@ -126,21 +126,21 @@ export default function MassDrawer({
 
         {mass && (
           <>
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-on-surface-variant">
               {mass.booked_names}{mass.max_names != null ? ` / ${mass.max_names}` : ""} பெயர்கள் / names
-              {(mass.held_names ?? 0) > 0 && <span style={{ color: "#b45309" }}> (+{mass.held_names} நிலுவையில் / pending)</span>}
+              {(mass.held_names ?? 0) > 0 && <span style={{ color: "var(--on-warning-container)" }}> (+{mass.held_names} நிலுவையில் / pending)</span>}
             </p>
             {!mass.accepts_intentions && (
-              <p className="text-sm rounded-lg px-3 py-2" style={{ backgroundColor: "#fef3c7", color: "#92400e" }}>
+              <p className="text-sm rounded-lg px-3 py-2" style={{ backgroundColor: "var(--warning-container)", color: "var(--on-warning-container)" }}>
                 <Bi ta={mass.closed_reason_ta ?? "இந்தத் திருப்பலியில் கருத்து ஏற்கப்படாது"} en={mass.closed_reason_en ?? "This Mass does not take intentions"} />
               </p>
             )}
             <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={() => onOffice(mass)} disabled={!mass.accepts_intentions} className="px-3 py-2 rounded-lg text-xs font-bold disabled:opacity-50" style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}>
+              <button type="button" onClick={() => onOffice(mass)} disabled={!mass.accepts_intentions} className="px-3 py-2 rounded-lg text-xs font-bold disabled:opacity-50" style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}>
                 <Bi ta="+ அலுவலகப் பதிவு" en="Office booking" />
               </button>
               {(mass.slot_id || mass.exception_id) && (
-                <button type="button" onClick={overrideDay} disabled={createRule.isPending} className="px-3 py-2 rounded-lg border text-xs font-bold disabled:opacity-50" style={{ borderColor: "#dce3e9", color: "#0D5C63" }}>
+                <button type="button" onClick={overrideDay} disabled={createRule.isPending} className="px-3 py-2 rounded-lg border text-xs font-bold disabled:opacity-50" style={{ borderColor: "var(--outline-variant)", color: "var(--primary)" }}>
                   {mass.accepts_intentions ? <Bi ta="இந்த நாளில் கருத்து நிறுத்து" en="Close intentions this day" /> : <Bi ta="இந்த நாளில் கருத்து திற" en="Open intentions this day" />}
                 </button>
               )}
@@ -153,13 +153,13 @@ export default function MassDrawer({
                   cancelLabel="வேண்டாம் / Keep"
                   onConfirm={cancelBookings}
                   trigger={
-                    <button type="button" className="px-3 py-2 rounded-lg border text-xs font-bold" style={{ borderColor: "#fca5a5", color: "#991b1b" }}>
+                    <button type="button" className="px-3 py-2 rounded-lg border text-xs font-bold" style={{ borderColor: "color-mix(in srgb, var(--error) 45%, transparent)", color: "var(--on-error-container)" }}>
                       <Bi ta="அனைத்தையும் ரத்து செய்" en="Cancel all bookings" />
                     </button>
                   }
                 />
               )}
-              <Link href={`/mass-intentions/reading-sheet?${massQuery}`} className="px-3 py-2 rounded-lg border text-xs font-bold" style={{ borderColor: "#dce3e9", color: "#0D5C63" }}>
+              <Link href={`/mass-intentions/reading-sheet?${massQuery}`} className="px-3 py-2 rounded-lg border text-xs font-bold" style={{ borderColor: "var(--outline-variant)", color: "var(--primary)" }}>
                 <Bi ta="வாசிப்புத் தாள்" en="Reading sheet" />
               </Link>
               <ConfirmDialog
@@ -175,7 +175,7 @@ export default function MassDrawer({
                     disabled={notStarted}
                     title={notStarted ? "திருப்பலி தொடங்கும் முன் குறிக்க முடியாது / Cannot mark before the Mass starts" : undefined}
                     className="px-3 py-2 rounded-lg border text-xs font-bold disabled:opacity-50"
-                    style={{ borderColor: "#dce3e9", color: "#0D5C63" }}
+                    style={{ borderColor: "var(--outline-variant)", color: "var(--primary)" }}
                   >
                     <Bi ta="நிறைவேற்றப்பட்டது" en="Mark offered" />
                   </button>
@@ -183,17 +183,17 @@ export default function MassDrawer({
               />
             </div>
             <FormError message={error} />
-            {notice && <p role="status" className="text-sm px-3 py-2 rounded-lg" style={{ backgroundColor: "#e6f4f1", color: "#0D5C63" }}>{notice}</p>}
+            {notice && <p role="status" className="text-sm px-3 py-2 rounded-lg" style={{ backgroundColor: "var(--primary-tint)", color: "var(--primary)" }}>{notice}</p>}
 
             {isLoading ? (
-              <p className="text-sm text-slate-500">ஏற்றுகிறது… / Loading…</p>
+              <p className="text-sm text-on-surface-variant">ஏற்றுகிறது… / Loading…</p>
             ) : res && !res.success ? (
               <FormError message={res.message || "ஏற்ற இயலவில்லை / Could not load"} />
             ) : list.length === 0 ? (
-              <p className="text-sm text-slate-500">பதிவுகள் இல்லை / No bookings</p>
+              <p className="text-sm text-on-surface-variant">பதிவுகள் இல்லை / No bookings</p>
             ) : (
               <>
-                {total > list.length && <p className="text-xs text-slate-500">முதல் {list.length} / மொத்தம் {total} காட்டப்படுகிறது / Showing first {list.length} of {total}</p>}
+                {total > list.length && <p className="text-xs text-on-surface-variant">முதல் {list.length} / மொத்தம் {total} காட்டப்படுகிறது / Showing first {list.length} of {total}</p>}
                 <ul className="space-y-3">
                   {list.map((b) => <BookingRow key={b.id} b={b} />)}
                 </ul>
@@ -252,35 +252,35 @@ function BookingRow({ b }: { b: IntentionBooking }) {
   }
 
   return (
-    <li className="rounded-lg border p-3 space-y-2" style={{ borderColor: "#e2e8f0" }}>
+    <li className="rounded-lg border p-3 space-y-2" style={{ borderColor: "var(--outline-variant)" }}>
       <div className="flex flex-wrap items-center gap-1.5">
-        <Badge bg={b.source === "office" ? "#fef3c7" : "#e0f2fe"} fg={b.source === "office" ? "#92400e" : "#075985"}>
+        <Badge bg={b.source === "office" ? "var(--warning-container)" : "var(--secondary-container)"} fg={b.source === "office" ? "var(--on-warning-container)" : "var(--on-secondary-container)"}>
           {b.source === "office" ? "அலுவலகம் / Office" : "செயலி / App"}
         </Badge>
         <Badge bg={st.bg} fg={st.fg}>{st.ta} / {st.en}</Badge>
-        {b.refund_due && <Badge bg="#fee2e2" fg="#991b1b">பணம் திருப்பித் தர வேண்டும் / Refund due</Badge>}
-        {b.expired && <Badge bg="#f1f5f9" fg="#64748b">காலாவதி / Expired</Badge>}
+        {b.refund_due && <Badge bg="var(--error-container)" fg="var(--on-error-container)">பணம் திருப்பித் தர வேண்டும் / Refund due</Badge>}
+        {b.expired && <Badge bg="var(--surface-container)" fg="var(--on-surface-variant)">காலாவதி / Expired</Badge>}
         <span className="ml-auto text-sm font-semibold">{formatPaise(b.amount)}</span>
       </div>
       <p className="text-sm">
         {b.names.map((n) => n.name_ta + (n.name_en ? ` (${n.name_en})` : "")).join(", ")}
       </p>
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-on-surface-variant">
         {b.reason?.name_ta ?? "—"}{b.reason?.name_en ? ` / ${b.reason.name_en}` : ""}
         {b.template?.name_ta ? ` · ${b.template.name_ta}` : ""}
         {b.payment.receipt_number ? ` · ரசீது / Receipt ${b.payment.receipt_number}` : ""}
         {b.requested_by_name_ta ? ` · ${b.requested_by_name_ta}` : ""}
         {b.requested_by_phone ? ` · ${b.requested_by_phone}` : ""}
       </p>
-      {b.cancel_reason && <p className="text-xs" style={{ color: "#991b1b" }}>ரத்து காரணம் / Cancelled: {b.cancel_reason}</p>}
+      {b.cancel_reason && <p className="text-xs" style={{ color: "var(--on-error-container)" }}>ரத்து காரணம் / Cancelled: {b.cancel_reason}</p>}
       {b.refund_due && (
-        <button type="button" disabled={clearRefund.isPending} onClick={() => clearRefund.mutate(b.id)} className="px-3 py-1.5 rounded-lg border text-xs font-semibold disabled:opacity-50" style={{ borderColor: "#dce3e9", color: "#0D5C63" }}>
+        <button type="button" disabled={clearRefund.isPending} onClick={() => clearRefund.mutate(b.id)} className="px-3 py-1.5 rounded-lg border text-xs font-semibold disabled:opacity-50" style={{ borderColor: "var(--outline-variant)", color: "var(--primary)" }}>
           <Bi ta="திருப்பிக் கொடுத்தாயிற்று" en="Mark refunded" />
         </button>
       )}
 
       {b.status === "confirmed" && !cancelling && !editingNames && !started && (
-        <button type="button" onClick={beginEdit} className="mr-2 px-3 py-1.5 rounded-lg border text-xs font-semibold" style={{ borderColor: "#dce3e9", color: "#0D5C63" }}>
+        <button type="button" onClick={beginEdit} className="mr-2 px-3 py-1.5 rounded-lg border text-xs font-semibold" style={{ borderColor: "var(--outline-variant)", color: "var(--primary)" }}>
           <Bi ta="பெயர்களைத் திருத்து" en="Edit names" />
         </button>
       )}
@@ -291,32 +291,32 @@ function BookingRow({ b }: { b: IntentionBooking }) {
           ))}
           <FormError message={error} />
           <div className="flex gap-2">
-            <button type="button" onClick={() => { setEditingNames(false); setError(null); }} className="px-3 py-1.5 rounded-lg border text-xs font-medium" style={{ borderColor: "#dce3e9" }}>
+            <button type="button" onClick={() => { setEditingNames(false); setError(null); }} className="px-3 py-1.5 rounded-lg border text-xs font-medium" style={{ borderColor: "var(--outline-variant)" }}>
               <Bi ta="வேண்டாம்" en="Cancel" />
             </button>
-            <button type="button" onClick={saveNames} disabled={update.isPending} className="px-3 py-1.5 rounded-lg text-xs font-bold disabled:opacity-50" style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}>
+            <button type="button" onClick={saveNames} disabled={update.isPending} className="px-3 py-1.5 rounded-lg text-xs font-bold disabled:opacity-50" style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}>
               {update.isPending ? "…" : <Bi ta="சேமி" en="Save" />}
             </button>
           </div>
         </div>
       )}
       {b.status === "confirmed" && !cancelling && !editingNames && (
-        <button type="button" onClick={() => setCancelling(true)} className="px-3 py-1.5 rounded-lg border text-xs font-semibold" style={{ borderColor: "#fca5a5", color: "#991b1b" }}>
+        <button type="button" onClick={() => setCancelling(true)} className="px-3 py-1.5 rounded-lg border text-xs font-semibold" style={{ borderColor: "color-mix(in srgb, var(--error) 45%, transparent)", color: "var(--on-error-container)" }}>
           <Bi ta="ரத்து செய்" en="Cancel booking" />
         </button>
       )}
       {cancelling && (
         <div className="space-y-2">
-          <label htmlFor={`cancel-${b.id}`} className="text-xs font-bold" style={{ color: "#596065" }}>
+          <label htmlFor={`cancel-${b.id}`} className="text-xs font-bold" style={{ color: "var(--on-surface-variant)" }}>
             <Bi ta="ரத்து செய்யும் காரணம் *" en="Reason for cancelling" />
           </label>
           <TextArea id={`cancel-${b.id}`} rows={2} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} />
           <FormError message={error} />
           <div className="flex gap-2">
-            <button type="button" onClick={() => { setCancelling(false); setError(null); }} className="px-3 py-1.5 rounded-lg border text-xs font-medium" style={{ borderColor: "#dce3e9" }}>
+            <button type="button" onClick={() => { setCancelling(false); setError(null); }} className="px-3 py-1.5 rounded-lg border text-xs font-medium" style={{ borderColor: "var(--outline-variant)" }}>
               <Bi ta="வேண்டாம்" en="Keep" />
             </button>
-            <button type="button" onClick={cancel} disabled={update.isPending} className="px-3 py-1.5 rounded-lg text-xs font-bold text-white disabled:opacity-50" style={{ backgroundColor: "#dc2626" }}>
+            <button type="button" onClick={cancel} disabled={update.isPending} className="px-3 py-1.5 rounded-lg text-xs font-bold disabled:opacity-50" style={{ backgroundColor: "var(--error)", color: "var(--on-error)" }}>
               {update.isPending ? "…" : <Bi ta="ரத்து செய்" en="Cancel booking" />}
             </button>
           </div>

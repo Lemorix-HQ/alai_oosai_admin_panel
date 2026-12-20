@@ -48,7 +48,7 @@ export default function CellLink({
         if (e.key === "Enter" || e.key === " ") go(e);
       }}
       className={`cursor-pointer font-medium hover:underline ${className}`}
-      style={{ color: "#0D5C63" }}
+      style={{ color: "var(--primary)" }}
     >
       {children}
     </span>

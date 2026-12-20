@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import ParishDropdown from "./ParishDropdown";
 import Avatar from "@/components/ui/Avatar";
+import ThemeToggle from "@/components/ui/ThemeToggle";
 import { useSession } from "@/src/session/SessionProvider";
 import type { Parish } from "@/src/types";
 
@@ -86,19 +87,19 @@ export default function Header({
 
   return (
     <header
-      className="flex items-center justify-between gap-3 px-4 sm:px-6 z-30 fixed top-0 right-0 left-0 lg:left-64 h-16 bg-white border-b shadow-sm text-sm tracking-wide"
-      style={{ borderColor: "#e2e8f0" }}
+      className="flex items-center justify-between gap-3 px-4 sm:px-6 z-30 fixed top-0 right-0 left-0 lg:left-64 h-16 bg-surface-container-lowest border-b shadow-sm text-sm tracking-wide"
+      style={{ borderColor: "var(--outline-variant)" }}
     >
       <div className="flex items-center gap-3 min-w-0">
         <button
           onClick={onMenuClick}
           className="lg:hidden shrink-0"
           aria-label="Open menu"
-          style={{ color: "#0D5C63" }}
+          style={{ color: "var(--primary)" }}
         >
           <span className="material-symbols-outlined">menu</span>
         </button>
-        <h2 className="text-lg sm:text-xl font-bold truncate" style={{ color: "#0D5C63" }}>
+        <h2 className="text-lg sm:text-xl font-bold truncate" style={{ color: "var(--primary)" }}>
           {title}
         </h2>
       </div>
@@ -108,14 +109,15 @@ export default function Header({
           <ParishDropdown parishes={parishes} currentParishId={currentParishId} />
         ) : (
           parishName && (
-            <span className="hidden sm:inline text-sm font-medium" style={{ color: "#596065" }}>
+            <span className="hidden sm:inline text-sm font-medium" style={{ color: "var(--on-surface-variant)" }}>
               {parishName}
             </span>
           )
         )}
+        <ThemeToggle />
         <div className="flex items-center gap-2">
           <Avatar name={name} photo={user?.photo} size={36} />
-          <span className="hidden md:inline font-medium" style={{ color: "#1f2937" }}>
+          <span className="hidden md:inline font-medium" style={{ color: "var(--on-surface)" }}>
             {name}
           </span>
         </div>

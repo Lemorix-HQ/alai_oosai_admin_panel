@@ -37,18 +37,18 @@ export default function RequestFiles({ requestId, files, canManage }: { requestI
   return (
     <div className="space-y-3">
       {files.length === 0 ? (
-        <p className="text-sm text-slate-500">கோப்புகள் இல்லை / No files</p>
+        <p className="text-sm text-on-surface-variant">கோப்புகள் இல்லை / No files</p>
       ) : (
-        <ul className="divide-y text-sm" style={{ borderColor: "#eef2f6" }}>
+        <ul className="divide-y text-sm" style={{ borderColor: "var(--outline-variant)" }}>
           {files.map((f) => (
             <li key={f.id} className="py-2 flex items-center justify-between gap-3">
               <div className="min-w-0">
                 {canManage ? (
-                  <a href={`/api/office/requests/${requestId}/files/${f.id}`} className="font-medium underline break-all" style={{ color: "#0D5C63" }}>{f.original_name}</a>
+                  <a href={`/api/office/requests/${requestId}/files/${f.id}`} className="font-medium underline break-all" style={{ color: "var(--primary)" }}>{f.original_name}</a>
                 ) : (
                   <span className="font-medium break-all">{f.original_name}</span>
                 )}
-                <div className="text-[11px] text-slate-500">{f.label ? `${f.label} · ` : ""}{kb(f.size)} · {formatDateTime(f.at)}</div>
+                <div className="text-[11px] text-on-surface-variant">{f.label ? `${f.label} · ` : ""}{kb(f.size)} · {formatDateTime(f.at)}</div>
               </div>
             </li>
           ))}
@@ -58,7 +58,7 @@ export default function RequestFiles({ requestId, files, canManage }: { requestI
         <form onSubmit={send} className="flex flex-col sm:flex-row gap-2 sm:items-end">
           <input ref={input} type="file" className="text-sm" />
           <TextInput placeholder="குறிப்புப் பெயர் / Label (optional)" value={label} onChange={(e) => setLabel(e.target.value)} className="sm:max-w-xs" />
-          <button type="submit" disabled={upload.isPending} className="px-4 py-2.5 rounded-lg text-sm font-bold disabled:opacity-50" style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}>
+          <button type="submit" disabled={upload.isPending} className="px-4 py-2.5 rounded-lg text-sm font-bold disabled:opacity-50" style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}>
             {upload.isPending ? "…" : <Bi ta="பதிவேற்று" en="Upload" />}
           </button>
         </form>

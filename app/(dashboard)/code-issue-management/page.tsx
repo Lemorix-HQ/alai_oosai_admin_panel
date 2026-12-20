@@ -40,7 +40,7 @@ const linkButton = "text-xs font-bold disabled:opacity-50";
  */
 export default function CodeIssueManagementPage() {
   return (
-    <Suspense fallback={<p className="text-sm text-slate-500">Loading…</p>}>
+    <Suspense fallback={<p className="text-sm text-on-surface-variant">Loading…</p>}>
       <CodeIssueManagement />
     </Suspense>
   );
@@ -93,15 +93,15 @@ function CodeIssueManagement() {
             {r.family_code ?? "—"}
           </CellLink>
         ) : (
-          <span className="font-bold" style={{ color: "#0D5C63" }}>{r.family_code ?? "—"}</span>
+          <span className="font-bold" style={{ color: "var(--primary)" }}>{r.family_code ?? "—"}</span>
         ),
     },
     {
       key: "phone",
       header: "Contact number",
       render: (r) => (
-        <span className="text-sm" style={{ color: "#0D5C63" }}>
-          {r.phone ?? (r.state === "waiting" ? "—" : <span className="text-slate-400">With the handler</span>)}
+        <span className="text-sm" style={{ color: "var(--primary)" }}>
+          {r.phone ?? (r.state === "waiting" ? "—" : <span className="text-outline">With the handler</span>)}
         </span>
       ),
     },
@@ -109,7 +109,7 @@ function CodeIssueManagement() {
       key: "requested_at",
       header: "Requested",
       secondary: true,
-      render: (r) => <span className="text-sm text-slate-500">{formatDateOr(r.requested_at)}</span>,
+      render: (r) => <span className="text-sm text-on-surface-variant">{formatDateOr(r.requested_at)}</span>,
     },
     {
       key: "state",
@@ -121,12 +121,12 @@ function CodeIssueManagement() {
       header: "Handled by",
       render: (r) =>
         r.taken_by_name ? (
-          <span className="text-sm" style={{ color: "#0D5C63" }}>
+          <span className="text-sm" style={{ color: "var(--primary)" }}>
             <span className="font-bold">{r.is_mine ? "You" : r.taken_by_name}</span>
-            {r.taken_at && <span className="text-slate-500"> · {formatDateTime(r.taken_at)}</span>}
+            {r.taken_at && <span className="text-on-surface-variant"> · {formatDateTime(r.taken_at)}</span>}
           </span>
         ) : (
-          <span className="text-sm text-slate-400">—</span>
+          <span className="text-sm text-outline">—</span>
         ),
     },
     {
@@ -139,7 +139,7 @@ function CodeIssueManagement() {
             <button
               type="button"
               className={linkButton}
-              style={{ color: "#0D5C63" }}
+              style={{ color: "var(--primary)" }}
               disabled={!r.family_id || take.isPending}
               onClick={() => run(take, r._id)}
             >
@@ -150,7 +150,7 @@ function CodeIssueManagement() {
             <button
               type="button"
               className={linkButton}
-              style={{ color: "#0D5C63" }}
+              style={{ color: "var(--primary)" }}
               disabled={!r.family_id}
               onClick={() => setRevealing(r)}
             >
@@ -162,7 +162,7 @@ function CodeIssueManagement() {
               <button
                 type="button"
                 className={linkButton}
-                style={{ color: "#0D5C63" }}
+                style={{ color: "var(--primary)" }}
                 disabled={deliver.isPending}
                 onClick={() => markDelivered(r._id)}
               >
@@ -171,7 +171,7 @@ function CodeIssueManagement() {
               <button
                 type="button"
                 className={linkButton}
-                style={{ color: "#596065" }}
+                style={{ color: "var(--on-surface-variant)" }}
                 disabled={!r.family_id}
                 onClick={() => setRevealing(r)}
               >
@@ -181,7 +181,7 @@ function CodeIssueManagement() {
           )}
           {r.can_release && (
             <ConfirmDialog
-              trigger={<button className={linkButton} style={{ color: "#596065" }}>Release</button>}
+              trigger={<button className={linkButton} style={{ color: "var(--on-surface-variant)" }}>Release</button>}
               title={`Release the request for ${r.family_code ?? "this family"}?`}
               message={
                 r.state === "code_issued"
@@ -196,7 +196,7 @@ function CodeIssueManagement() {
           )}
           {r.can_dismiss && r.state !== "code_issued" && (
             <ConfirmDialog
-              trigger={<button className={linkButton} style={{ color: "#dc2626" }}>Dismiss</button>}
+              trigger={<button className={linkButton} style={{ color: "var(--error)" }}>Dismiss</button>}
               title={`Dismiss this request for ${r.family_code ?? "this family"}?`}
               message="The household will have to request a code again if they still need one."
               confirmLabel="Dismiss"
@@ -243,7 +243,7 @@ function CodeIssueManagement() {
       {error && (
         <div
           className="mb-4 px-4 py-3 rounded-lg text-sm font-medium"
-          style={{ backgroundColor: "#fee2e2", color: "#991b1b" }}
+          style={{ backgroundColor: "var(--error-container)", color: "var(--on-error-container)" }}
         >
           {error}
         </div>
@@ -278,7 +278,7 @@ function CodeIssueManagement() {
       )}
 
       {isLoading ? (
-        <p className="text-sm text-slate-500">Loading…</p>
+        <p className="text-sm text-on-surface-variant">Loading…</p>
       ) : (
         <ResourceTable
           rows={rows}
@@ -314,8 +314,8 @@ function IssuePanel({
   const issue = useIssueAccessCode(familyId);
 
   return (
-    <div className="mb-4 rounded-lg border p-4 flex flex-wrap items-center justify-between gap-3" style={{ borderColor: "#e2e8f0" }}>
-      <p className="text-sm text-slate-600">
+    <div className="mb-4 rounded-lg border p-4 flex flex-wrap items-center justify-between gap-3" style={{ borderColor: "var(--outline-variant)" }}>
+      <p className="text-sm text-on-surface-variant">
         Issue a code for <strong>{familyCode || "this family"}</strong>? If one is already out, it
         stops working immediately.
       </p>
@@ -332,7 +332,7 @@ function IssuePanel({
             onIssued(res.data.code);
           }}
           className="px-3 py-2 rounded-lg text-xs font-bold disabled:opacity-60"
-          style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}
+          style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}
         >
           {issue.isPending ? "Issuing…" : "Confirm issue"}
         </button>
@@ -340,7 +340,7 @@ function IssuePanel({
           type="button"
           onClick={onCancel}
           className="px-3 py-2 rounded-lg border text-xs font-bold"
-          style={{ borderColor: "#e2e8f0", color: "#596065" }}
+          style={{ borderColor: "var(--outline-variant)", color: "var(--on-surface-variant)" }}
         >
           Cancel
         </button>

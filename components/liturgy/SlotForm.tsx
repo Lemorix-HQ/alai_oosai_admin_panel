@@ -112,7 +112,7 @@ function Inner({ slot, defaultWeekday, onClose }: { slot: MassSlot | null; defau
           <>
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={accepts} onChange={(e) => setAccepts(e.target.checked)} />
-              <span>கருத்துகள் ஏற்கும் <span className="text-[11px] text-slate-500">/ Accepts intentions</span></span>
+              <span>கருத்துகள் ஏற்கும் <span className="text-[11px] text-on-surface-variant">/ Accepts intentions</span></span>
             </label>
             <BField ta="அதிகபட்ச பெயர்கள்" en="Max names (blank = no limit)" error={errors.max}>
               <TextInput value={maxNames} onChange={(e) => setMaxNames(e.target.value)} inputMode="numeric" />

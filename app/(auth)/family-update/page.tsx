@@ -134,7 +134,7 @@ function Identify({ onOpened }: { onOpened: (data: OpenedSitting) => void }) {
   if (!parishCode || resolutionFailed) {
     return (
       <AuthCard title="இணைப்பு தவறு" subtitle="This link is missing its parish">
-        <p className="text-sm" style={{ color: "#596065" }}>
+        <p className="text-sm" style={{ color: "var(--on-surface-variant)" }}>
           அன்பிய தலைவரிடம் சரியான இணைப்பைக் கேளுங்கள், அல்லது QR குறியீட்டை மீண்டும் ஸ்கேன்
           செய்யுங்கள் — ask your Anbiyam head for the right link, or scan the QR code again.
         </p>
@@ -145,7 +145,7 @@ function Identify({ onOpened }: { onOpened: (data: OpenedSitting) => void }) {
   if (!parish) {
     return (
       <AuthCard title="குடும்ப விவரம்" subtitle="Your family details">
-        <p className="text-sm" style={{ color: "#596065" }}>பார்க்கிறது… (checking)</p>
+        <p className="text-sm" style={{ color: "var(--on-surface-variant)" }}>பார்க்கிறது… (checking)</p>
       </AuthCard>
     );
   }
@@ -245,18 +245,27 @@ function IdentifyForm({
       <form onSubmit={submit} className="touch-form space-y-4">
         {/* Read-only: the parish comes from the link or QR code that opened
             this page, never a dropdown the household can get wrong. */}
-        <div className="flex items-center gap-3 rounded-lg border p-3" style={{ borderColor: "#dce3e9" }}>
+        <div
+          className="flex flex-col items-center gap-1 rounded-lg border p-4 text-center"
+          style={{ borderColor: "var(--outline-variant)" }}
+        >
           {parish.logo && (
             // eslint-disable-next-line @next/next/no-img-element -- a parish logo URL, not a local/optimizable asset
-            <img src={parish.logo} alt="" className="h-10 w-10 rounded object-contain" />
+            <img src={parish.logo} alt="" className="mb-1 h-[72px] w-[72px] rounded object-contain" />
           )}
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wider" style={{ color: "#0D5C63" }}>
-              பங்கு (Parish)
+          {/* The town is the name parishioners know the church by, so it leads. */}
+          {parish.town && (
+            <p className="text-2xl font-extrabold leading-tight" style={{ color: "var(--primary)" }}>
+              {parish.town}
             </p>
-            <p className="font-bold" style={{ color: "#0D5C63" }}>{parish.name_ta || parish.name}</p>
-            {parish.name_ta && <p className="text-xs text-slate-500">{parish.name}</p>}
-          </div>
+          )}
+          <p className="font-bold text-on-surface">{parish.name_ta || parish.name}</p>
+          {parish.name_ta && <p className="text-xs text-on-surface-variant">{parish.name}</p>}
+          {(parish.patron_saint || parish.diocese) && (
+            <p className="text-xs text-on-surface-variant">
+              {[parish.patron_saint, parish.diocese].filter(Boolean).join(" · ")}
+            </p>
+          )}
         </div>
 
         <Field
@@ -304,17 +313,17 @@ function IdentifyForm({
             disabled={requesting}
             onClick={requestCode}
             className="w-full py-2.5 rounded-lg border font-bold disabled:opacity-60"
-            style={{ borderColor: "#0D5C63", color: "#0D5C63" }}
+            style={{ borderColor: "var(--primary)", color: "var(--primary)" }}
           >
             {requesting ? "கோருகிறது… (requesting)" : "குறியீடு கேளுங்கள் (Request a code)"}
           </button>
           {requestMessage && (
-            <p className="text-sm rounded-lg px-3 py-2" style={{ backgroundColor: "#d1fae5", color: "#065f46" }}>
+            <p className="text-sm rounded-lg px-3 py-2" style={{ backgroundColor: "var(--success-container)", color: "var(--on-success-container)" }}>
               {requestMessage}
             </p>
           )}
           {requestError && (
-            <p className="text-sm rounded-lg px-3 py-2" style={{ backgroundColor: "#fee2e2", color: "#991b1b" }}>
+            <p className="text-sm rounded-lg px-3 py-2" style={{ backgroundColor: "var(--error-container)", color: "var(--on-error-container)" }}>
               {requestError}
             </p>
           )}
@@ -344,7 +353,7 @@ function IdentifyForm({
         {error && (
           <p
             className="text-sm rounded-lg px-3 py-2"
-            style={{ backgroundColor: "#fee2e2", color: "#991b1b" }}
+            style={{ backgroundColor: "var(--error-container)", color: "var(--on-error-container)" }}
           >
             {error}
           </p>
@@ -354,7 +363,7 @@ function IdentifyForm({
           type="submit"
           disabled={busy}
           className="w-full py-3 rounded-lg font-bold disabled:opacity-60"
-          style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}
+          style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}
         >
           {busy ? "பார்க்கிறது… (checking)" : "தொடரவும் (Continue)"}
         </button>
@@ -374,32 +383,32 @@ function StaffContacts({ contacts }: { contacts: ParishStaffContacts | null }) {
   if (!administrator && assistants.length === 0 && faculty.length === 0) return null;
 
   const row = (c: { name: string; phone: string | null }, i: number) => (
-    <p key={i} className="text-sm" style={{ color: "#0D5C63" }}>
+    <p key={i} className="text-sm" style={{ color: "var(--primary)" }}>
       {c.name}
-      {c.phone && <span style={{ color: "#596065" }}> — {c.phone}</span>}
+      {c.phone && <span style={{ color: "var(--on-surface-variant)" }}> — {c.phone}</span>}
     </p>
   );
 
   return (
-    <div className="rounded-lg border p-3 space-y-3" style={{ borderColor: "#dce3e9" }}>
-      <p className="text-xs font-bold uppercase tracking-wider" style={{ color: "#0D5C63" }}>
+    <div className="rounded-lg border p-3 space-y-3" style={{ borderColor: "var(--outline-variant)" }}>
+      <p className="text-xs font-bold uppercase tracking-wider" style={{ color: "var(--primary)" }}>
         பங்குத் தொடர்பு (Contact the parish)
       </p>
       {administrator && (
         <div>
-          <p className="text-xs text-slate-500">பங்குத் தந்தை (Parish priest)</p>
+          <p className="text-xs text-on-surface-variant">பங்குத் தந்தை (Parish priest)</p>
           {row(administrator, 0)}
         </div>
       )}
       {assistants.length > 0 && (
         <div>
-          <p className="text-xs text-slate-500">உதவி பங்குத் தந்தையர் (Assistant priests)</p>
+          <p className="text-xs text-on-surface-variant">உதவி பங்குத் தந்தையர் (Assistant priests)</p>
           {assistants.map(row)}
         </div>
       )}
       {faculty.length > 0 && (
         <div>
-          <p className="text-xs text-slate-500">உதவியாளர்கள் (Faculty)</p>
+          <p className="text-xs text-on-surface-variant">உதவியாளர்கள் (Faculty)</p>
           {faculty.map(row)}
         </div>
       )}
@@ -521,16 +530,16 @@ function EditHousehold({
   }
 
   return (
-    <div className="touch-form min-h-screen" style={{ backgroundColor: "#f7f9fc" }}>
+    <div className="touch-form min-h-screen" style={{ backgroundColor: "var(--surface)" }}>
       <div className="max-w-2xl mx-auto px-3 sm:px-4 py-6 sm:py-8 space-y-4">
         <header className="space-y-1">
-          <h1 className="text-2xl font-bold" style={{ color: "#0D5C63" }}>
+          <h1 className="text-2xl font-bold" style={{ color: "var(--primary)" }}>
             {snapshot.family.family_code}
           </h1>
-          <p className="text-sm" style={{ color: "#596065" }}>
+          <p className="text-sm" style={{ color: "var(--on-surface-variant)" }}>
             உங்கள் குடும்ப விவரத்தைச் சரிபார்த்துத் திருத்துங்கள்.
           </p>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-on-surface-variant">
             Check and correct your family&apos;s details. Nothing changes on the parish record
             until a parish worker confirms it with you and the priest approves.
           </p>
@@ -563,16 +572,16 @@ function EditHousehold({
                 const st = people[m.id];
                 if (!st) return null;
                 return (
-                  <div key={m.id} className="rounded-lg border" style={{ borderColor: "#dce3e9" }}>
+                  <div key={m.id} className="rounded-lg border" style={{ borderColor: "var(--outline-variant)" }}>
                     {/* Stacked on a phone, side by side once there is room. Both
                         button labels are bilingual and long; on one 360px row
                         they push the person's name off the screen. */}
                     <div className="p-3 space-y-2 sm:space-y-0 sm:flex sm:items-center sm:justify-between sm:gap-3">
                       <div className="min-w-0">
-                        <p className="font-bold truncate" style={{ color: "#0D5C63" }}>
+                        <p className="font-bold truncate" style={{ color: "var(--primary)" }}>
                           {m.name_ta || m.name}
                         </p>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-on-surface-variant">
                           {RELATIONSHIP_TA[m.relationship_to_head] ?? m.relationship_to_head}
                           {m.marital_status ? ` · ${MARITAL_TA[m.marital_status] ?? m.marital_status}` : ""}
                         </p>
@@ -582,7 +591,7 @@ function EditHousehold({
                           type="button"
                           onClick={() => setPerson(m.id, { open: !st.open })}
                           className="flex-1 sm:flex-none px-3 py-2 rounded-lg border text-xs font-bold"
-                          style={{ borderColor: "#e2e8f0", color: "#0D5C63" }}
+                          style={{ borderColor: "var(--outline-variant)", color: "var(--primary)" }}
                         >
                           {st.open ? "மூடு (close)" : "திருத்து (edit)"}
                         </button>
@@ -590,7 +599,7 @@ function EditHousehold({
                     </div>
 
                     {st.open && (
-                      <div className="px-3 pb-3 border-t pt-3" style={{ borderColor: "#e2e8f0" }}>
+                      <div className="px-3 pb-3 border-t pt-3" style={{ borderColor: "var(--outline-variant)" }}>
                         <HouseholdMemberFields
                           v={st.draft}
                           setV={(draft) => setPerson(m.id, { draft })}
@@ -607,16 +616,16 @@ function EditHousehold({
 
           <Card title="விடுபட்டவர்களைச் சேர்க்க (Add anyone missing)">
             {additions.map((d, i) => (
-              <div key={i} className="rounded-lg border p-3 space-y-3" style={{ borderColor: "#dce3e9" }}>
+              <div key={i} className="rounded-lg border p-3 space-y-3" style={{ borderColor: "var(--outline-variant)" }}>
                 <div className="flex items-center justify-between">
-                  <p className="text-sm font-bold" style={{ color: "#0D5C63" }}>
+                  <p className="text-sm font-bold" style={{ color: "var(--primary)" }}>
                     புதிய உறுப்பினர் {i + 1} (New member {i + 1})
                   </p>
                   <button
                     type="button"
                     onClick={() => setAdditions((a) => a.filter((_, j) => j !== i))}
                     className="text-xs font-bold"
-                    style={{ color: "#dc2626" }}
+                    style={{ color: "var(--error)" }}
                   >
                     நீக்கு (remove)
                   </button>
@@ -633,7 +642,7 @@ function EditHousehold({
               type="button"
               onClick={() => setAdditions((a) => [...a, emptyDraft()])}
               className="px-3 py-2 rounded-lg border text-sm font-bold"
-              style={{ borderColor: "#e2e8f0", color: "#0D5C63" }}
+              style={{ borderColor: "var(--outline-variant)", color: "var(--primary)" }}
             >
               + ஒருவரைச் சேர்க்க (add a person)
             </button>
@@ -663,7 +672,7 @@ function EditHousehold({
           {error && (
             <p
               className="text-sm rounded-lg px-4 py-3"
-              style={{ backgroundColor: "#fee2e2", color: "#991b1b" }}
+              style={{ backgroundColor: "var(--error-container)", color: "var(--on-error-container)" }}
             >
               {error}
             </p>
@@ -673,7 +682,7 @@ function EditHousehold({
             type="submit"
             disabled={busy}
             className="w-full py-3 rounded-lg font-bold disabled:opacity-60"
-            style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}
+            style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}
           >
             {busy ? "அனுப்புகிறது… (sending)" : "பங்குக்கு அனுப்பு (Send to the parish)"}
           </button>
@@ -685,8 +694,8 @@ function EditHousehold({
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="bg-white rounded-xl p-4 sm:p-5 space-y-3 shadow-sm">
-      <h2 className="text-sm font-bold uppercase tracking-wider" style={{ color: "#0D5C63" }}>
+    <section className="bg-surface-container-lowest rounded-xl p-4 sm:p-5 space-y-3 shadow-sm">
+      <h2 className="text-sm font-bold uppercase tracking-wider" style={{ color: "var(--primary)" }}>
         {title}
       </h2>
       {children}
@@ -699,9 +708,9 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
 function Done({ result }: { result: SubmittedSitting | null }) {
   return (
     <AuthCard title="நன்றி" subtitle="Thank you — your details have been sent">
-      <div className="touch-form space-y-4 text-sm" style={{ color: "#596065" }}>
+      <div className="touch-form space-y-4 text-sm" style={{ color: "var(--on-surface-variant)" }}>
         {result && (
-          <p className="rounded-lg px-4 py-3" style={{ backgroundColor: "#d1fae5", color: "#065f46" }}>
+          <p className="rounded-lg px-4 py-3" style={{ backgroundColor: "var(--success-container)", color: "var(--on-success-container)" }}>
             {result.change_count} மாற்றம் அனுப்பப்பட்டது — {result.change_count} change
             {result.change_count === 1 ? "" : "s"} sent for {result.family_code}.
           </p>
@@ -710,11 +719,11 @@ function Done({ result }: { result: SubmittedSitting | null }) {
           பங்கு ஊழியர் ஒருவர் உங்கள் வீட்டிற்கு வந்து இவற்றைச் சரிபார்ப்பார், பின்னர் பங்குத்
           தந்தை ஒப்புதல் அளிப்பார்.
         </p>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-on-surface-variant">
           {result?.what_happens_next ??
             "A parish worker will check these details with you at your door, and the priest approves them."}
         </p>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-on-surface-variant">
           இந்தப் படிவம் மூடப்பட்டது. மீண்டும் திருத்த வேண்டுமானால், அன்பிய தலைவரிடம் புதிய
           குறியீடு கேளுங்கள் — this form is now closed. Ask your Anbiyam head for a new code if you
           need to make further changes.

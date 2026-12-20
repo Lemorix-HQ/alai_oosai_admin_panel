@@ -89,7 +89,7 @@ function UsersTable() {
         ]}
       />
       {isLoading ? (
-        <p className="text-sm text-slate-500">Loading users…</p>
+        <p className="text-sm text-on-surface-variant">Loading users…</p>
       ) : (
         <ResourceTable
           rows={users}
@@ -108,7 +108,7 @@ export default function SystemUsersPage() {
       title="All users"
       subtitle="Every account on the platform, across parishes. Permissions come from roles, not from the account type."
     >
-      <Suspense fallback={<p className="text-sm text-slate-500">Loading…</p>}>
+      <Suspense fallback={<p className="text-sm text-on-surface-variant">Loading…</p>}>
         <UsersTable />
       </Suspense>
     </PageShell>

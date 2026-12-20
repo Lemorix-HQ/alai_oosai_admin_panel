@@ -44,7 +44,7 @@ export default function SetPasswordForm({ token, mode }: { token: string; mode: 
     <div className="space-y-2">
       <label
         className="block text-xs font-bold uppercase tracking-wider"
-        style={{ color: "#596065" }}
+        style={{ color: "var(--on-surface-variant)" }}
         htmlFor={name}
       >
         {label}
@@ -55,13 +55,13 @@ export default function SetPasswordForm({ token, mode }: { token: string; mode: 
         type="password"
         autoComplete={autoComplete}
         className="w-full px-4 py-3 border rounded-lg text-sm focus:outline-none focus:ring-2"
-        style={{ borderColor: "#abb3b9" }}
+        style={{ borderColor: "var(--outline-variant)" }}
         value={formik.values[name]}
         onChange={formik.handleChange}
         onBlur={formik.handleBlur}
       />
       {formik.touched[name] && formik.errors[name] && (
-        <p className="text-xs text-red-600">{formik.errors[name]}</p>
+        <p className="text-xs text-error">{formik.errors[name]}</p>
       )}
     </div>
   );
@@ -70,19 +70,19 @@ export default function SetPasswordForm({ token, mode }: { token: string; mode: 
     <form className="space-y-5" onSubmit={formik.handleSubmit}>
       {field("password", "New password", "new-password")}
       {field("confirm_password", "Confirm password", "new-password")}
-      <p className="text-xs" style={{ color: "#596065" }}>
+      <p className="text-xs" style={{ color: "var(--on-surface-variant)" }}>
         At least 8 characters, with one letter and one number.
       </p>
       {apiError && (
-        <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+        <p className="text-sm text-on-error-container bg-error-container border border-error/30 rounded-lg px-3 py-2">
           {apiError}
         </p>
       )}
       <button
         type="submit"
         disabled={formik.isSubmitting}
-        className="w-full py-3 rounded-lg text-white font-semibold text-sm disabled:opacity-60 cursor-pointer"
-        style={{ backgroundColor: "#0d5c63" }}
+        className="w-full py-3 rounded-lg text-on-primary font-semibold text-sm disabled:opacity-60 cursor-pointer"
+        style={{ backgroundColor: "var(--primary)" }}
       >
         {formik.isSubmitting ? "Saving…" : mode === "invite" ? "Set password and continue" : "Change password"}
       </button>

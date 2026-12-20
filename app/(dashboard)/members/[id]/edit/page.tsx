@@ -89,14 +89,14 @@ export default function EditMemberPage({ params }: { params: Promise<{ id: strin
   if (isLoading) {
     return (
       <PageShell title="Edit member">
-        <p className="text-sm text-slate-500">Loading…</p>
+        <p className="text-sm text-on-surface-variant">Loading…</p>
       </PageShell>
     );
   }
   if (!member) {
     return (
       <PageShell title="Edit member">
-        <p className="text-sm text-slate-500">Member not found.</p>
+        <p className="text-sm text-on-surface-variant">Member not found.</p>
       </PageShell>
     );
   }

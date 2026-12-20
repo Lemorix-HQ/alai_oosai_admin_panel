@@ -38,16 +38,16 @@ export default function CalendarMonth({
   while (cells.length % 7) cells.push(null);
 
   return (
-    <div className="bg-white rounded-xl border overflow-x-auto" style={{ borderColor: "#e2e8f0" }}>
+    <div className="bg-surface-container-lowest rounded-xl overflow-x-auto shadow-sm">
       <div className="min-w-[48rem]">
-        <div className="grid grid-cols-7 border-b" style={{ borderColor: "#e2e8f0", backgroundColor: "#f8fafc" }}>
+        <div className="grid grid-cols-7 border-b" style={{ borderColor: "var(--outline-variant)", backgroundColor: "var(--surface-container-low)" }}>
           {WEEKDAYS_TA.map((d, i) => (
-            <div key={d} className="px-2 py-2 text-xs font-bold" style={{ color: "#0D5C63" }}><Bi ta={d} en={WEEKDAYS_EN[i]} /></div>
+            <div key={d} className="px-2 py-2 text-xs font-bold" style={{ color: "var(--primary)" }}><Bi ta={d} en={WEEKDAYS_EN[i]} /></div>
           ))}
         </div>
-        <div className="grid grid-cols-7 border-l" style={{ borderColor: "#e2e8f0" }}>
+        <div className="grid grid-cols-7 border-l" style={{ borderColor: "var(--outline-variant)" }}>
           {cells.map((d, i) => {
-            if (d === null) return <div key={`b${i}`} className="min-h-[7rem] border-b border-r" style={{ borderColor: "#e2e8f0", backgroundColor: "#f8fafc" }} />;
+            if (d === null) return <div key={`b${i}`} className="min-h-[7rem] border-b border-r" style={{ borderColor: "var(--outline-variant)", backgroundColor: "var(--surface-container-low)" }} />;
             const date = isoDay(year, month, d);
             const c = byDate.get(date);
             const isToday = date === today;
@@ -60,10 +60,10 @@ export default function CalendarMonth({
                 tabIndex={0}
                 onClick={() => onOpenDay(date)}
                 onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpenDay(date); } }}
-                className="min-h-[7rem] border-b border-r p-1.5 space-y-1 cursor-pointer hover:bg-slate-50"
-                style={{ borderColor: "#e2e8f0", backgroundColor: isToday ? "#fffbeb" : undefined }}
+                className="min-h-[7rem] border-b border-r p-1.5 space-y-1 cursor-pointer hover:bg-surface-container-low"
+                style={{ borderColor: "var(--outline-variant)", backgroundColor: isToday ? "var(--primary-tint)" : undefined }}
               >
-                <span className={`text-xs font-bold ${isToday ? "px-1.5 rounded-full" : ""}`} style={isToday ? { backgroundColor: "#F59E0B", color: "#0D5C63" } : { color: "#596065" }}>{d}</span>
+                <span className={`text-xs font-bold ${isToday ? "px-1.5 rounded-full" : ""}`} style={isToday ? { backgroundColor: "var(--primary)", color: "var(--on-primary)" } : { color: "var(--on-surface-variant)" }}>{d}</span>
                 {entries.slice(0, MAX_CHIPS).map((e) => {
                   const cat = categoryOf(e.category);
                   return (
@@ -72,16 +72,16 @@ export default function CalendarMonth({
                     </div>
                   );
                 })}
-                {extra > 0 && <div className="text-[11px] text-slate-500">+{extra} மேலும் / more</div>}
+                {extra > 0 && <div className="text-[11px] text-on-surface-variant">+{extra} மேலும் / more</div>}
                 {c && c.masses.length > 0 && (
-                  <div className="text-[11px] text-slate-600">
+                  <div className="text-[11px] text-on-surface-variant">
                     <span className="material-symbols-outlined align-middle" style={{ fontSize: 12 }}>church</span>{" "}
                     {c.masses.length} திருப்பலி / Mass
                     {c.masses.some(hasBookings) && <> · {c.masses.reduce((n, m) => n + (hasBookings(m) ? m.booked_names : 0), 0)} பெயர்கள் / names</>}
                   </div>
                 )}
                 {c && c.gatherings.length > 0 && (
-                  <div className="text-[11px]" style={{ color: "#0D5C63" }}>
+                  <div className="text-[11px]" style={{ color: "var(--primary)" }}>
                     <span className="material-symbols-outlined align-middle" style={{ fontSize: 12 }}>groups</span>{" "}
                     {c.gatherings.length} அன்பியம் / Anbiyam
                   </div>

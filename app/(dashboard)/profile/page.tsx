@@ -15,32 +15,32 @@ export default async function ProfilePage() {
     : null;
 
   return (
-    <main className="p-6 min-h-[calc(100vh-64px)]" style={{ backgroundColor: "#F5F7FA" }}>
+    <main className="p-6 min-h-[calc(100vh-64px)]" style={{ backgroundColor: "var(--surface-container-low)" }}>
       <div className="max-w-5xl mx-auto space-y-6">
         {/* Page Header */}
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-extrabold tracking-tight" style={{ color: "#2c3338" }}>
+          <h1 className="text-2xl font-extrabold tracking-tight" style={{ color: "var(--on-surface)" }}>
             My Profile
           </h1>
         </div>
 
         {/* Profile Card */}
-        <section className="bg-white rounded-lg shadow-sm p-8 flex flex-col md:flex-row gap-12">
+        <section className="bg-surface-container-lowest rounded-lg shadow-sm p-8 flex flex-col md:flex-row gap-12">
           {/* Left Side: Avatar & Identity */}
           <div
             className="w-full md:w-1/3 flex flex-col items-center text-center space-y-4 border-r pr-0 md:pr-12"
-            style={{ borderColor: "#f1f5f9" }}
+            style={{ borderColor: "var(--outline-variant)" }}
           >
             <Avatar name={profile?.name ?? "Admin"} photo={profile?.photo} size={96} />
             <div>
-              <h3 className="text-xl font-bold" style={{ color: "#2c3338" }}>
+              <h3 className="text-xl font-bold" style={{ color: "var(--on-surface)" }}>
                 {profile?.name ?? "Admin"}
               </h3>
-              <p className="font-medium" style={{ color: "#596065" }}>
+              <p className="font-medium" style={{ color: "var(--on-surface-variant)" }}>
                 @{profile?.phone ?? ""}
               </p>
               {profile?.email && (
-                <p className="text-sm break-all" style={{ color: "#596065" }}>
+                <p className="text-sm break-all" style={{ color: "var(--on-surface-variant)" }}>
                   {profile.email}
                 </p>
               )}
@@ -48,14 +48,14 @@ export default async function ProfilePage() {
             <div className="flex flex-wrap justify-center gap-2 mt-2">
               <span
                 className="px-3 py-1 rounded-full text-xs font-bold"
-                style={{ backgroundColor: "#abeef6", color: "#0a5b62" }}
+                style={{ backgroundColor: "var(--primary-container)", color: "var(--on-primary-container)" }}
               >
                 {displayRole(profile)}
               </span>
               {parishName && (
                 <span
                   className="px-3 py-1 rounded-full text-xs font-bold"
-                  style={{ backgroundColor: "#ffddb8", color: "#744800" }}
+                  style={{ backgroundColor: "var(--warning-container)", color: "var(--on-warning-container)" }}
                 >
                   {parishName}
                 </span>
@@ -78,37 +78,37 @@ export default async function ProfilePage() {
         </section>
 
         {/* Account Info */}
-        <section className="bg-white rounded-lg shadow-sm p-8">
-          <h3 className="text-lg font-bold mb-6" style={{ color: "#2c3338" }}>
+        <section className="bg-surface-container-lowest rounded-lg shadow-sm p-8">
+          <h3 className="text-lg font-bold mb-6" style={{ color: "var(--on-surface)" }}>
             Account Info
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             <div className="flex flex-col">
-              <span className="text-[10px] font-extrabold uppercase tracking-widest mb-1" style={{ color: "#596065" }}>
+              <span className="text-[10px] font-extrabold uppercase tracking-widest mb-1" style={{ color: "var(--on-surface-variant)" }}>
                 Phone
               </span>
-              <span className="font-semibold text-sm" style={{ color: "#2c3338" }}>
+              <span className="font-semibold text-sm" style={{ color: "var(--on-surface)" }}>
                 {profile?.phone ?? "—"}
               </span>
             </div>
             <div className="flex flex-col">
-              <span className="text-[10px] font-extrabold uppercase tracking-widest mb-1" style={{ color: "#596065" }}>
+              <span className="text-[10px] font-extrabold uppercase tracking-widest mb-1" style={{ color: "var(--on-surface-variant)" }}>
                 Email
               </span>
-              <span className="font-semibold text-sm break-all" style={{ color: "#2c3338" }}>
+              <span className="font-semibold text-sm break-all" style={{ color: "var(--on-surface)" }}>
                 {profile?.email ?? "—"}
               </span>
             </div>
             <div className="flex flex-col">
-              <span className="text-[10px] font-extrabold uppercase tracking-widest mb-1" style={{ color: "#596065" }}>
+              <span className="text-[10px] font-extrabold uppercase tracking-widest mb-1" style={{ color: "var(--on-surface-variant)" }}>
                 Role
               </span>
-              <span className="font-semibold text-sm" style={{ color: "#2c3338" }}>
+              <span className="font-semibold text-sm" style={{ color: "var(--on-surface)" }}>
                 {displayRole(profile)}
               </span>
             </div>
             <div className="flex flex-col">
-              <span className="text-[10px] font-extrabold uppercase tracking-widest mb-1" style={{ color: "#596065" }}>
+              <span className="text-[10px] font-extrabold uppercase tracking-widest mb-1" style={{ color: "var(--on-surface-variant)" }}>
                 Status
               </span>
               <div className="mt-1">
@@ -118,7 +118,7 @@ export default async function ProfilePage() {
                     tone={userStatusTone(profile.status)}
                   />
                 ) : (
-                  <span className="font-semibold text-sm" style={{ color: "#2c3338" }}>
+                  <span className="font-semibold text-sm" style={{ color: "var(--on-surface)" }}>
                     —
                   </span>
                 )}

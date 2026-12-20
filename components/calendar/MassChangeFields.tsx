@@ -83,10 +83,10 @@ export default function MassChangeFields({
   const hint = category === "feast" || category === "sodality";
 
   return (
-    <div className="rounded-lg border p-3 space-y-3" style={{ borderColor: "#e2e8f0" }}>
+    <div className="rounded-lg border p-3 space-y-3" style={{ borderColor: "var(--outline-variant)" }}>
       <label className="flex items-center gap-2 text-sm font-semibold">
         <input type="checkbox" checked={values.on} onChange={(e) => set({ on: e.target.checked, accepts: e.target.checked ? !hint : values.accepts })} />
-        <span>இந்த நாளில் திருப்பலி மாறுகிறது <span className="text-[11px] font-normal text-slate-500">/ A Mass changes on this day</span></span>
+        <span>இந்த நாளில் திருப்பலி மாறுகிறது <span className="text-[11px] font-normal text-on-surface-variant">/ A Mass changes on this day</span></span>
       </label>
       {values.on && (
         <div className="space-y-3">
@@ -113,7 +113,7 @@ export default function MassChangeFields({
           </BField>
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={values.accepts} onChange={(e) => set({ accepts: e.target.checked })} />
-            <span>இந்தத் திருப்பலியில் கருத்து ஏற்கப்படும் <span className="text-[11px] text-slate-500">/ This Mass takes intentions</span></span>
+            <span>இந்தத் திருப்பலியில் கருத்து ஏற்கப்படும் <span className="text-[11px] text-on-surface-variant">/ This Mass takes intentions</span></span>
           </label>
           {values.ordinal.trim() !== "" && (
             <BField ta="மாற்றப்படும் திருப்பலியில் ஏற்கனவே உள்ள கருத்துகள்" en="Intentions already booked on the Mass it replaces">

@@ -65,7 +65,7 @@ export default function ProfileForm({ userId, initialName, phone, email, roleLab
       {successMsg && (
         <div
           className="p-3 rounded-lg text-sm font-medium"
-          style={{ backgroundColor: "rgba(22,163,74,0.1)", color: "#16a34a" }}
+          style={{ backgroundColor: "color-mix(in srgb, var(--success) 10%, transparent)", color: "var(--success)" }}
         >
           {successMsg}
         </div>
@@ -73,7 +73,7 @@ export default function ProfileForm({ userId, initialName, phone, email, roleLab
       {apiError && (
         <div
           className="p-3 rounded-lg text-sm font-medium"
-          style={{ backgroundColor: "rgba(168,56,54,0.1)", color: "#a83836" }}
+          style={{ backgroundColor: "color-mix(in srgb, var(--error) 10%, transparent)", color: "var(--error)" }}
         >
           {apiError}
         </div>
@@ -97,15 +97,15 @@ export default function ProfileForm({ userId, initialName, phone, email, roleLab
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="space-y-2">
-          <label className="text-xs font-bold uppercase tracking-wider" style={{ color: "#596065" }}>
+          <label className="text-xs font-bold uppercase tracking-wider" style={{ color: "var(--on-surface-variant)" }}>
             Display Name
           {" "}<LangBadge lang={tamilMode ? "tamil" : "english"} /></label>
           <TamilInput
             tamilMode={tamilMode}
             className="w-full px-4 py-3 rounded-lg border font-medium outline-none transition-all"
             style={{
-              borderColor: formik.touched.name && formik.errors.name ? "#a83836" : "#abb3b9",
-              color: "#2c3338",
+              borderColor: formik.touched.name && formik.errors.name ? "var(--error)" : "var(--outline-variant)",
+              color: "var(--on-surface)",
             }}
             name="name"
             type="text"
@@ -114,95 +114,95 @@ export default function ProfileForm({ userId, initialName, phone, email, roleLab
             onBlur={formik.handleBlur}
           />
           {formik.touched.name && formik.errors.name && (
-            <p className="text-xs" style={{ color: "#a83836" }}>{formik.errors.name}</p>
+            <p className="text-xs" style={{ color: "var(--error)" }}>{formik.errors.name}</p>
           )}
         </div>
         <div className="space-y-2">
-          <label className="text-xs font-bold uppercase tracking-wider" style={{ color: "#596065" }}>
+          <label className="text-xs font-bold uppercase tracking-wider" style={{ color: "var(--on-surface-variant)" }}>
             Phone Number
           </label>
           <div className="relative">
             <input
               className="w-full px-4 py-3 rounded-lg border cursor-not-allowed font-medium pl-10 outline-none"
               style={{
-                borderColor: "#dce3e9",
-                backgroundColor: "#f0f4f8",
-                color: "#596065",
+                borderColor: "var(--outline-variant)",
+                backgroundColor: "var(--surface-container-low)",
+                color: "var(--on-surface-variant)",
               }}
               readOnly
               type="text"
               value={phone}
             />
-            <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">
+            <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-sm">
               lock
             </span>
           </div>
         </div>
         <div className="space-y-2">
-          <label className="text-xs font-bold uppercase tracking-wider" style={{ color: "#596065" }}>
+          <label className="text-xs font-bold uppercase tracking-wider" style={{ color: "var(--on-surface-variant)" }}>
             Email
           </label>
           <div className="relative">
             <input
               className="w-full px-4 py-3 rounded-lg border cursor-not-allowed font-medium pl-10 outline-none"
               style={{
-                borderColor: "#dce3e9",
-                backgroundColor: "#f0f4f8",
-                color: "#596065",
+                borderColor: "var(--outline-variant)",
+                backgroundColor: "var(--surface-container-low)",
+                color: "var(--on-surface-variant)",
               }}
               readOnly
               type="text"
               value={email ?? "Not set"}
             />
-            <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">
+            <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-sm">
               lock
             </span>
           </div>
           {!email && (
-            <p className="text-xs" style={{ color: "#596065" }}>
+            <p className="text-xs" style={{ color: "var(--on-surface-variant)" }}>
               This account signs in by phone. Ask a super admin to add an address.
             </p>
           )}
         </div>
         <div className="space-y-2">
-          <label className="text-xs font-bold uppercase tracking-wider" style={{ color: "#596065" }}>
+          <label className="text-xs font-bold uppercase tracking-wider" style={{ color: "var(--on-surface-variant)" }}>
             Role
           </label>
           <div className="relative">
             <input
               className="w-full px-4 py-3 rounded-lg border cursor-not-allowed font-medium pl-10 outline-none"
               style={{
-                borderColor: "#dce3e9",
-                backgroundColor: "#f0f4f8",
-                color: "#596065",
+                borderColor: "var(--outline-variant)",
+                backgroundColor: "var(--surface-container-low)",
+                color: "var(--on-surface-variant)",
               }}
               readOnly
               type="text"
               value={roleLabel}
             />
-            <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">
+            <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-sm">
               lock
             </span>
           </div>
         </div>
         {parishName && (
           <div className="space-y-2">
-            <label className="text-xs font-bold uppercase tracking-wider" style={{ color: "#596065" }}>
+            <label className="text-xs font-bold uppercase tracking-wider" style={{ color: "var(--on-surface-variant)" }}>
               Parish
             </label>
             <div className="relative">
               <input
                 className="w-full px-4 py-3 rounded-lg border cursor-not-allowed font-medium pl-10 outline-none"
                 style={{
-                  borderColor: "#dce3e9",
-                  backgroundColor: "#f0f4f8",
-                  color: "#596065",
+                  borderColor: "var(--outline-variant)",
+                  backgroundColor: "var(--surface-container-low)",
+                  color: "var(--on-surface-variant)",
                 }}
                 readOnly
                 type="text"
                 value={parishName}
               />
-              <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">
+              <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-sm">
                 location_on
               </span>
             </div>
@@ -212,7 +212,7 @@ export default function ProfileForm({ userId, initialName, phone, email, roleLab
       <div className="pt-4 flex justify-end">
         <button
           className="font-bold px-8 py-3 rounded-lg shadow-md hover:brightness-95 transition-all flex items-center space-x-2 disabled:opacity-60"
-          style={{ backgroundColor: "#F59E0B", color: "#134e4a" }}
+          style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}
           type="submit"
           disabled={formik.isSubmitting}
         >

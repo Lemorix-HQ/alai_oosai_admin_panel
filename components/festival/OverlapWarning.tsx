@@ -19,17 +19,17 @@ export default function OverlapWarning({
       <div className="space-y-4">
         <ul className="space-y-2">
           {rows.map((r) => (
-            <li key={r.entry_id} className="rounded-lg border px-3 py-2 text-sm" style={{ borderColor: "#fde68a", backgroundColor: "#fffbeb" }}>
+            <li key={r.entry_id} className="rounded-lg border px-3 py-2 text-sm" style={{ borderColor: "color-mix(in srgb, var(--warning) 45%, transparent)", backgroundColor: "var(--warning-container)" }}>
               <div className="font-semibold">{r.title_ta}</div>
-              <div className="text-xs text-slate-600">{formatDate(r.date)}{r.end_date ? ` – ${formatDate(r.end_date)}` : ""}</div>
+              <div className="text-xs text-on-surface-variant">{formatDate(r.date)}{r.end_date ? ` – ${formatDate(r.end_date)}` : ""}</div>
             </li>
           ))}
         </ul>
         <div className="flex gap-2 justify-end">
-          <button type="button" onClick={onCancel} className="px-4 py-2.5 rounded-lg border bg-white text-sm font-medium" style={{ borderColor: "#dce3e9" }}>
+          <button type="button" onClick={onCancel} className="px-4 py-2.5 rounded-lg border bg-surface-container-lowest text-sm font-medium" style={{ borderColor: "var(--outline-variant)" }}>
             <Bi ta="வேண்டாம்" en="Go back" />
           </button>
-          <button type="button" disabled={busy} onClick={onAccept} className="px-5 py-2.5 rounded-lg text-sm font-bold disabled:opacity-50" style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}>
+          <button type="button" disabled={busy} onClick={onAccept} className="px-5 py-2.5 rounded-lg text-sm font-bold disabled:opacity-50" style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}>
             {busy ? "…" : <Bi ta="மாற்றி தொடரவும்" en="Replace and continue" />}
           </button>
         </div>

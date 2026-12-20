@@ -11,7 +11,7 @@ export default function BannsSheet({ doc }: { doc: BannsDoc }) {
   const mother = w("banns.mother", "தாய்");
   const parents = w("banns.parents", "பெற்றோர்");
   return (
-    <article className="sheet sheet-wrap bg-white rounded-xl border p-8 max-w-3xl mx-auto" style={{ borderColor: "#e2e8f0" }}>
+    <article className="force-light sheet sheet-wrap bg-surface-container-lowest rounded-xl p-8 max-w-3xl mx-auto shadow-sm">
       <div className="flex justify-between mb-5">
         <p className="text-lg font-bold underline">{w("banns.title", "திருமண அறிக்கைகள்")}</p>
         <p className="font-bold">{dotDate(doc.sunday)}</p>

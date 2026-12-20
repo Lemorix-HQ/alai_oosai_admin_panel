@@ -64,14 +64,14 @@ export default function MoveOutPage({
   if (isLoading) {
     return (
       <PageShell title="Moved to another parish">
-        <p className="text-sm text-slate-500">Loading…</p>
+        <p className="text-sm text-on-surface-variant">Loading…</p>
       </PageShell>
     );
   }
   if (!family || !person) {
     return (
       <PageShell title="Moved to another parish" breadcrumb={[{ href: "/families", label: "Families" }]}>
-        <p className="text-sm text-slate-500">That member is not on this family&apos;s card.</p>
+        <p className="text-sm text-on-surface-variant">That member is not on this family&apos;s card.</p>
       </PageShell>
     );
   }
@@ -126,7 +126,7 @@ export default function MoveOutPage({
         </FormCard>
 
         {confirming && (
-          <div className="rounded-lg px-4 py-3 text-sm" style={{ backgroundColor: "#fef3c7", color: "#92400e" }}>
+          <div className="rounded-lg px-4 py-3 text-sm" style={{ backgroundColor: "var(--warning-container)", color: "var(--on-warning-container)" }}>
             Mark <span className="font-bold">{name}</span> as moved to{" "}
             <span className="font-bold">{parish.trim()}</span>
             {effectiveOn && ` on ${formatDate(effectiveOn)}`}? Press the button again to confirm.

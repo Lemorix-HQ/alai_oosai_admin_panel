@@ -65,21 +65,21 @@ export default function MergeFamilyPage({ params }: { params: Promise<{ id: stri
   if (isLoading) {
     return (
       <PageShell title="Merge">
-        <p className="text-sm text-slate-500">Loading…</p>
+        <p className="text-sm text-on-surface-variant">Loading…</p>
       </PageShell>
     );
   }
   if (!family) {
     return (
       <PageShell title="Merge">
-        <p className="text-sm text-slate-500">Family not found.</p>
+        <p className="text-sm text-on-surface-variant">Family not found.</p>
       </PageShell>
     );
   }
   if (family.status !== "active") {
     return (
       <PageShell title="Merge" breadcrumb={[{ href: "/families", label: "Families" }]}>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-on-surface-variant">
           {family.family_code} is already {family.status.replace("_", " ")} and cannot be merged again.
         </p>
       </PageShell>
@@ -98,11 +98,11 @@ export default function MergeFamilyPage({ params }: { params: Promise<{ id: stri
     >
       <form onSubmit={submit} className="space-y-4 max-w-2xl">
         <FormCard title="This family">
-          <div className="rounded-lg p-4" style={{ backgroundColor: "#f8fafc" }}>
-            <p className="font-mono text-xl font-black" style={{ color: "#0D5C63" }}>
+          <div className="rounded-lg p-4" style={{ backgroundColor: "var(--surface-container-low)" }}>
+            <p className="font-mono text-xl font-black" style={{ color: "var(--primary)" }}>
               {cardNumber(family.family_code, family.card_year)}
             </p>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-on-surface-variant">
               {living.length} living member{living.length === 1 ? "" : "s"}
               {" · position "}
               {family.serial_in_anbiyam} is released
@@ -123,12 +123,12 @@ export default function MergeFamilyPage({ params }: { params: Promise<{ id: stri
           </Field>
 
           {target ? (
-            <div className="rounded-lg p-4 flex items-center justify-between gap-3" style={{ backgroundColor: "#f0fdfc" }}>
+            <div className="rounded-lg p-4 flex items-center justify-between gap-3" style={{ backgroundColor: "var(--primary-tint)" }}>
               <div>
-                <p className="text-2xl font-black font-mono" style={{ color: "#0D5C63" }}>
+                <p className="text-2xl font-black font-mono" style={{ color: "var(--primary)" }}>
                   {target.family_code}
                 </p>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-on-surface-variant">
                   {typeof target.anbiyam_id === "string" ? "" : `${target.anbiyam_id.code} · `}
                   {typeof target.head_member_id === "string" || !target.head_member_id
                     ? "No head recorded"
@@ -138,7 +138,7 @@ export default function MergeFamilyPage({ params }: { params: Promise<{ id: stri
               <button
                 type="button"
                 className="text-xs font-bold"
-                style={{ color: "#dc2626" }}
+                style={{ color: "var(--error)" }}
                 onClick={() => setTarget(null)}
               >
                 Change
@@ -147,12 +147,12 @@ export default function MergeFamilyPage({ params }: { params: Promise<{ id: stri
           ) : (
             <>
               {query.length >= 2 && isFetching && (
-                <p className="text-xs text-slate-400">Searching…</p>
+                <p className="text-xs text-outline">Searching…</p>
               )}
               {query.length >= 2 && !isFetching && candidates.length === 0 && (
-                <p className="text-xs text-slate-500">No active family matches that.</p>
+                <p className="text-xs text-on-surface-variant">No active family matches that.</p>
               )}
-              <ul className="divide-y" style={{ borderColor: "#e2e8f0" }}>
+              <ul className="divide-y" style={{ borderColor: "var(--outline-variant)" }}>
                 {candidates.map((f) => (
                   <li key={f._id}>
                     <button
@@ -160,10 +160,10 @@ export default function MergeFamilyPage({ params }: { params: Promise<{ id: stri
                       className="w-full text-left py-2.5 flex items-baseline gap-3"
                       onClick={() => setTarget(f)}
                     >
-                      <span className="font-mono text-sm font-bold" style={{ color: "#0D5C63" }}>
+                      <span className="font-mono text-sm font-bold" style={{ color: "var(--primary)" }}>
                         {f.family_code}
                       </span>
-                      <span className="text-xs text-slate-500">
+                      <span className="text-xs text-on-surface-variant">
                         {typeof f.head_member_id === "string" || !f.head_member_id
                           ? "No head recorded"
                           : f.head_member_id.name_ta || f.head_member_id.name}
@@ -190,7 +190,7 @@ export default function MergeFamilyPage({ params }: { params: Promise<{ id: stri
             <span>
               Move the {living.length} living member{living.length === 1 ? "" : "s"} onto{" "}
               <span className="font-mono font-bold">{target?.family_code ?? "that card"}</span>
-              <span className="block text-xs text-slate-500">
+              <span className="block text-xs text-on-surface-variant">
                 They stay listed here as having come from {family.family_code}. Their relationship
                 to the head is carried over as it is now, so check it on the destination card —
                 a husband here is somebody&apos;s father there. The destination keeps its own head
@@ -214,7 +214,7 @@ export default function MergeFamilyPage({ params }: { params: Promise<{ id: stri
           )}
 
           {moveMembers && living.length === 0 && (
-            <p className="mt-3 text-xs text-slate-500">
+            <p className="mt-3 text-xs text-on-surface-variant">
               Nobody living is recorded on this card, so nothing will move.
             </p>
           )}
@@ -227,7 +227,7 @@ export default function MergeFamilyPage({ params }: { params: Promise<{ id: stri
           <Field label={`Type ${family.family_code} to confirm`} required>
             <TextInput value={typed} onChange={(e) => setTyped(e.target.value)} />
           </Field>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-on-surface-variant">
             The record is kept and its history stays readable, but {family.family_code} becomes free
             for the next household in this Anbiyam.
           </p>

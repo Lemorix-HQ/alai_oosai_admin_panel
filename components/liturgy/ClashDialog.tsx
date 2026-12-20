@@ -59,12 +59,12 @@ export default function ClashDialog({
           {clashes.map((c) => {
             const r = rows[keyOf(c)];
             return (
-              <li key={keyOf(c)} className="rounded-lg border p-3 space-y-2" style={{ borderColor: "#e2e8f0" }}>
+              <li key={keyOf(c)} className="rounded-lg border p-3 space-y-2" style={{ borderColor: "var(--outline-variant)" }}>
                 <p className="text-sm font-semibold">
                   {formatDate(c.date)} · {c.mass.time} · <Bi ta={c.mass.name_ta} en={c.mass.name_en} />
                 </p>
                 {(c.booked ?? 0) > 0 && (
-                  <p className="text-xs font-semibold" style={{ color: "#b45309" }}>
+                  <p className="text-xs font-semibold" style={{ color: "var(--on-warning-container)" }}>
                     {c.booked} கருத்துகள் பதிவாகியுள்ளன / {c.booked} intention(s) booked on it
                   </p>
                 )}
@@ -76,7 +76,7 @@ export default function ClashDialog({
                 {r.action === "cancel" && c.mass.slot_id && (
                   <label className="flex items-center gap-2 text-xs">
                     <input type="checkbox" checked={r.repeats} onChange={(e) => set(c, { repeats: e.target.checked })} />
-                    <span>இதே முறையில் மீண்டும் ரத்து செய் <span className="text-slate-500">/ Cancel it every time this repeats</span></span>
+                    <span>இதே முறையில் மீண்டும் ரத்து செய் <span className="text-on-surface-variant">/ Cancel it every time this repeats</span></span>
                   </label>
                 )}
                 {r.action === "move" && (
@@ -88,10 +88,10 @@ export default function ClashDialog({
         </ul>
         <FormError message={error} />
         <div className="flex gap-2 justify-end">
-          <button type="button" onClick={onCancel} className="px-4 py-2.5 rounded-lg border bg-white text-sm font-medium" style={{ borderColor: "#dce3e9" }}>
+          <button type="button" onClick={onCancel} className="px-4 py-2.5 rounded-lg border bg-surface-container-lowest text-sm font-medium" style={{ borderColor: "var(--outline-variant)" }}>
             <Bi ta="பின்செல்" en="Back" />
           </button>
-          <button type="button" disabled={busy} onClick={submit} className="px-5 py-2.5 rounded-lg text-sm font-bold disabled:opacity-50" style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}>
+          <button type="button" disabled={busy} onClick={submit} className="px-5 py-2.5 rounded-lg text-sm font-bold disabled:opacity-50" style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}>
             {busy ? "…" : <Bi ta="தொடர்" en="Continue" />}
           </button>
         </div>

@@ -53,27 +53,27 @@ export function AddMemberCard({ sodalityId }: { sodalityId: string }) {
         </Field>
 
         {picked ? (
-          <div className="rounded-lg p-4 flex items-center justify-between gap-3" style={{ backgroundColor: "#f0fdfc" }}>
+          <div className="rounded-lg p-4 flex items-center justify-between gap-3" style={{ backgroundColor: "var(--primary-tint)" }}>
             <div>
-              <p className="text-sm font-bold" style={{ color: "#0D5C63" }}>
+              <p className="text-sm font-bold" style={{ color: "var(--primary)" }}>
                 {picked.name_ta || picked.name}
               </p>
-              <p className="text-xs text-slate-500">{picked.family_code ?? "—"}</p>
+              <p className="text-xs text-on-surface-variant">{picked.family_code ?? "—"}</p>
             </div>
-            <button type="button" className="text-xs font-bold" style={{ color: "#dc2626" }} onClick={() => setPicked(null)}>
+            <button type="button" className="text-xs font-bold" style={{ color: "var(--error)" }} onClick={() => setPicked(null)}>
               Change
             </button>
           </div>
         ) : (
           <>
-            {query.length >= 2 && isFetching && <p className="text-xs text-slate-400">Searching…</p>}
+            {query.length >= 2 && isFetching && <p className="text-xs text-outline">Searching…</p>}
             {query.length >= 2 && !isFetching && candidates.length === 0 && (
-              <p className="text-xs text-slate-500">No member matches that.</p>
+              <p className="text-xs text-on-surface-variant">No member matches that.</p>
             )}
             {query.length > 0 && query.length < 2 && (
-              <p className="text-xs text-slate-400">Keep typing — at least two letters.</p>
+              <p className="text-xs text-outline">Keep typing — at least two letters.</p>
             )}
-            <ul className="divide-y" style={{ borderColor: "#e2e8f0" }}>
+            <ul className="divide-y" style={{ borderColor: "var(--outline-variant)" }}>
               {candidates.map((c) => (
                 <li key={c._id}>
                   <button
@@ -81,10 +81,10 @@ export function AddMemberCard({ sodalityId }: { sodalityId: string }) {
                     className="w-full text-left py-2 flex items-baseline gap-3"
                     onClick={() => setPicked(c)}
                   >
-                    <span className="text-sm font-semibold" style={{ color: "#0D5C63" }}>
+                    <span className="text-sm font-semibold" style={{ color: "var(--primary)" }}>
                       {c.name_ta || c.name}
                     </span>
-                    <span className="text-xs text-slate-500">{c.family_code ?? "—"}</span>
+                    <span className="text-xs text-on-surface-variant">{c.family_code ?? "—"}</span>
                   </button>
                 </li>
               ))}

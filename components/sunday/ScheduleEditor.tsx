@@ -20,7 +20,7 @@ export default function ScheduleEditor({ days, locked }: { days: ScheduleDayView
   return (
     <div className="space-y-4">
       {locked && (
-        <p className="no-print text-sm px-3 py-2 rounded-lg" style={{ backgroundColor: "#f1f5f9" }}>
+        <p className="no-print text-sm px-3 py-2 rounded-lg" style={{ backgroundColor: "var(--surface-container)" }}>
           இறுதி செய்யப்பட்டது — மாற்ற மீண்டும் திறக்கவும். / Finalised — reopen to edit.
         </p>
       )}
@@ -53,12 +53,12 @@ function DayBlock({ day, locked: packLocked }: { day: ScheduleDayView; locked: b
   }
 
   return (
-    <section className="bg-white rounded-xl border" style={{ borderColor: "#e2e8f0" }}>
-      <header className="flex flex-wrap items-center gap-3 px-4 py-3 border-b" style={{ borderColor: "#e2e8f0" }}>
-        <h3 className="font-bold w-40" style={{ color: "#0D5C63" }}>{dashDate(day.date)} {day.weekday_ta}</h3>
+    <section className="bg-surface-container-lowest rounded-xl shadow-sm">
+      <header className="flex flex-wrap items-center gap-3 px-4 py-3 border-b" style={{ borderColor: "var(--outline-variant)" }}>
+        <h3 className="font-bold w-40" style={{ color: "var(--primary)" }}>{dashDate(day.date)} {day.weekday_ta}</h3>
         <input
           className="flex-1 min-w-[14rem] border rounded-md px-2 py-1 text-sm"
-          style={{ borderColor: "#cbd5e1" }}
+          style={{ borderColor: "var(--outline-variant)" }}
           value={title}
           disabled={locked}
           placeholder={day.title_computed ?? "நாளின் தலைப்பு / Day title"}
@@ -68,14 +68,14 @@ function DayBlock({ day, locked: packLocked }: { day: ScheduleDayView; locked: b
         />
       </header>
       {lockedBy && !packLocked && (
-        <p className="no-print text-xs px-4 py-2" style={{ backgroundColor: "#f1f5f9", color: "#475569" }}>
+        <p className="no-print text-xs px-4 py-2" style={{ backgroundColor: "var(--surface-container)", color: "var(--on-surface-variant)" }}>
           🔒 {lockedBy} இறுதி அட்டவணையில் உள்ளது — மாற்ற அதை மீண்டும் திறக்கவும் / On the finalised {lockedBy} schedule — reopen it to change
         </p>
       )}
       <FormError message={error} />
-      <ul className="divide-y" style={{ borderColor: "#f1f5f9" }}>
+      <ul className="divide-y" style={{ borderColor: "var(--outline-variant)" }}>
         {day.rows.map((r) => <Row key={`${r.key}:${r.text_ta}`} day={day} row={r} locked={locked} onEdit={editRow} onPatch={patch} />)}
-        {day.rows.length === 0 && <li className="px-4 py-3 text-sm text-slate-500">நிகழ்வு இல்லை / Nothing on this day</li>}
+        {day.rows.length === 0 && <li className="px-4 py-3 text-sm text-on-surface-variant">நிகழ்வு இல்லை / Nothing on this day</li>}
       </ul>
       {!locked && <AddRow day={day} onPatch={patch} />}
     </section>
@@ -147,7 +147,7 @@ function Row({
         <span className="w-24 text-sm font-semibold pt-1">{printTime(row.time)}</span>
         <input
           className="flex-1 min-w-[12rem] border rounded-md px-2 py-1 text-sm"
-          style={{ borderColor: "#cbd5e1" }}
+          style={{ borderColor: "var(--outline-variant)" }}
           value={text}
           disabled={locked}
           onChange={(e) => setText(e.target.value)}
@@ -163,11 +163,11 @@ function Row({
               </button>
             )}
             {isMass && row.source === "slot" ? (
-              <button type="button" className="underline text-red-700" disabled={cancel.isPending} onClick={cancelThisWeek}>
+              <button type="button" className="underline text-on-error-container" disabled={cancel.isPending} onClick={cancelThisWeek}>
                 <Bi ta="இந்த வாரம் ரத்து" en="Cancel this week" />
               </button>
             ) : (
-              <button type="button" className="underline text-red-700" onClick={removeRow}>
+              <button type="button" className="underline text-on-error-container" onClick={removeRow}>
                 <Bi ta="நீக்கு" en="Remove" />
               </button>
             )}
@@ -176,14 +176,14 @@ function Row({
       </div>
       {moving && !locked && (
         <div className="flex flex-wrap items-center gap-2 mt-2 ml-24">
-          <input className="w-20 border rounded-md px-2 py-1 text-sm" style={{ borderColor: "#cbd5e1" }} value={newTime} onChange={(e) => setNewTime(e.target.value)} placeholder="07:00" aria-label="புதிய நேரம் / New time" />
-          <select className="border rounded-md px-2 py-1 text-sm" style={{ borderColor: "#cbd5e1" }} value={newChurch} onChange={(e) => setNewChurch(e.target.value)} aria-label="ஆலயம் / Church">
+          <input className="w-20 border rounded-md px-2 py-1 text-sm" style={{ borderColor: "var(--outline-variant)" }} value={newTime} onChange={(e) => setNewTime(e.target.value)} placeholder="07:00" aria-label="புதிய நேரம் / New time" />
+          <select className="border rounded-md px-2 py-1 text-sm" style={{ borderColor: "var(--outline-variant)" }} value={newChurch} onChange={(e) => setNewChurch(e.target.value)} aria-label="ஆலயம் / Church">
             {churches.map((c) => <option key={c.id ?? "parish"} value={c.id ?? ""}>{c.name_ta}</option>)}
           </select>
-          <button type="button" disabled={move.isPending} onClick={submitMove} className="px-3 py-1 rounded-md text-xs font-bold" style={{ backgroundColor: "#0D5C63", color: "#fff" }}>
+          <button type="button" disabled={move.isPending} onClick={submitMove} className="px-3 py-1 rounded-md text-xs font-bold" style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}>
             <Bi ta="மாற்று" en="Move" />
           </button>
-          <span className="text-[11px] text-slate-500">பதிவான கருத்துகளும் மாற்றப்படும் / Booked intentions move too</span>
+          <span className="text-[11px] text-on-surface-variant">பதிவான கருத்துகளும் மாற்றப்படும் / Booked intentions move too</span>
         </div>
       )}
       <FormError message={error} />
@@ -215,18 +215,18 @@ function AddRow({ day, onPatch }: { day: ScheduleDayView; onPatch: (p: { add_row
   }
 
   return (
-    <div className="no-print flex flex-wrap items-center gap-2 px-4 py-3 border-t" style={{ borderColor: "#f1f5f9" }}>
-      <select className="border rounded-md px-2 py-1 text-sm" style={{ borderColor: "#cbd5e1" }} value={type} onChange={(e) => setType(e.target.value as typeof type)} aria-label="வகை / Type">
+    <div className="no-print flex flex-wrap items-center gap-2 px-4 py-3 border-t" style={{ borderColor: "var(--outline-variant)" }}>
+      <select className="border rounded-md px-2 py-1 text-sm" style={{ borderColor: "var(--outline-variant)" }} value={type} onChange={(e) => setType(e.target.value as typeof type)} aria-label="வகை / Type">
         <option value="note">குறிப்பு / Note</option>
         <option value="mass">கூடுதல் திருப்பலி / Extra Mass</option>
         <option value="service">வழிபாடு / Service</option>
       </select>
-      <input className="w-20 border rounded-md px-2 py-1 text-sm" style={{ borderColor: "#cbd5e1" }} value={time} onChange={(e) => setTime(e.target.value)} placeholder="18:30" aria-label="நேரம் / Time" />
-      <input className="flex-1 min-w-[12rem] border rounded-md px-2 py-1 text-sm" style={{ borderColor: "#cbd5e1" }} value={text} onChange={(e) => setText(e.target.value)} placeholder="செபமாலை, நற்கருணை ஆசீர்" aria-label="உரை / Text" />
-      <select className="border rounded-md px-2 py-1 text-sm" style={{ borderColor: "#cbd5e1" }} value={church} onChange={(e) => setChurch(e.target.value)} aria-label="ஆலயம் / Church">
+      <input className="w-20 border rounded-md px-2 py-1 text-sm" style={{ borderColor: "var(--outline-variant)" }} value={time} onChange={(e) => setTime(e.target.value)} placeholder="18:30" aria-label="நேரம் / Time" />
+      <input className="flex-1 min-w-[12rem] border rounded-md px-2 py-1 text-sm" style={{ borderColor: "var(--outline-variant)" }} value={text} onChange={(e) => setText(e.target.value)} placeholder="செபமாலை, நற்கருணை ஆசீர்" aria-label="உரை / Text" />
+      <select className="border rounded-md px-2 py-1 text-sm" style={{ borderColor: "var(--outline-variant)" }} value={church} onChange={(e) => setChurch(e.target.value)} aria-label="ஆலயம் / Church">
         {churches.map((c) => <option key={c.id ?? "parish"} value={c.id ?? ""}>{c.name_ta}</option>)}
       </select>
-      <button type="button" disabled={add.isPending} onClick={submit} className="px-3 py-1 rounded-md text-xs font-bold" style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}>
+      <button type="button" disabled={add.isPending} onClick={submit} className="px-3 py-1 rounded-md text-xs font-bold" style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}>
         <Bi ta="+ சேர்" en="Add" />
       </button>
       <FormError message={error} />

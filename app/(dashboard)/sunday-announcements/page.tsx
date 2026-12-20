@@ -73,29 +73,29 @@ function SundayDocuments() {
   return (
     <PageShell title="ஞாயிறு ஆவணங்கள் / Sunday documents">
       <div className="space-y-4 max-w-5xl">
-        <div className="bg-white rounded-xl border p-4 flex flex-wrap items-end gap-3" style={{ borderColor: "#e2e8f0" }}>
+        <div className="bg-surface-container-lowest rounded-xl p-4 flex flex-wrap items-end gap-3 shadow-sm">
           <label className="block">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500"><Bi ta="ஞாயிறு" en="Sunday" /></span>
-            <DateInput value={shown} onValueChange={(v) => { setTyped(v); if (isSunday(v)) { setTyped(null); go({ sunday: v }); } }} className="mt-1 block px-3 py-2 rounded-lg border text-sm" style={{ borderColor: "#dce3e9" }} />
+            <span className="text-xs font-bold uppercase tracking-wider text-on-surface-variant"><Bi ta="ஞாயிறு" en="Sunday" /></span>
+            <DateInput value={shown} onValueChange={(v) => { setTyped(v); if (isSunday(v)) { setTyped(null); go({ sunday: v }); } }} className="mt-1 block px-3 py-2 rounded-lg border text-sm" style={{ borderColor: "var(--outline-variant)" }} />
           </label>
-          <p className="text-xs text-slate-500">ஞாயிறு முதல் அடுத்த ஞாயிறு வரை / Covers this Sunday through the next Sunday</p>
+          <p className="text-xs text-on-surface-variant">ஞாயிறு முதல் அடுத்த ஞாயிறு வரை / Covers this Sunday through the next Sunday</p>
           <div className="flex-1" />
           {valid && (
-            <Link href={`/sunday-announcements/print/all?sunday=${sunday}`} className="px-4 py-2 rounded-lg text-sm font-bold border" style={{ borderColor: "#0D5C63", color: "#0D5C63" }}>
+            <Link href={`/sunday-announcements/print/all?sunday=${sunday}`} className="px-4 py-2 rounded-lg text-sm font-bold border" style={{ borderColor: "var(--primary)", color: "var(--primary)" }}>
               <Bi ta="அனைத்தையும் அச்சிடு" en="Print all" />
             </Link>
           )}
         </div>
         {shown && !isSunday(shown) && <FormError message="இது ஞாயிற்றுக்கிழமை அல்ல / That date is not a Sunday" />}
 
-        <nav className="flex flex-wrap gap-1 border-b" style={{ borderColor: "#e2e8f0" }}>
+        <nav className="flex flex-wrap gap-1 border-b" style={{ borderColor: "var(--outline-variant)" }}>
           {TABS.map((t) => (
             <button
               key={t.key}
               type="button"
               onClick={() => go({ tab: t.key })}
               className="px-4 py-2 text-sm font-semibold rounded-t-lg"
-              style={tab === t.key ? { backgroundColor: "#0D5C63", color: "#fff" } : { color: "#0D5C63" }}
+              style={tab === t.key ? { backgroundColor: "var(--primary)", color: "var(--on-primary)" } : { color: "var(--primary)" }}
             >
               <Bi ta={t.ta} en={t.en} />
               {docs?.[t.key]?.status === "final" && <span className="ml-1">✓</span>}
@@ -103,11 +103,11 @@ function SundayDocuments() {
           ))}
         </nav>
 
-        {published && <p role="status" className="text-sm px-3 py-2 rounded-lg" style={{ backgroundColor: "#dcfce7", color: "#166534" }}>{published}</p>}
+        {published && <p role="status" className="text-sm px-3 py-2 rounded-lg" style={{ backgroundColor: "var(--success-container)", color: "var(--on-success-container)" }}>{published}</p>}
         {valid && tab === "schedule" && (
           <>
             <DocStatus sunday={sunday} doc="schedule" state={docs?.schedule} printHref={printHref("schedule")} onPublish={() => doPublish("schedule")} publishing={publish.isPending} />
-            {schedule.isLoading && <p className="text-sm text-slate-500">ஏற்றுகிறது… / Loading…</p>}
+            {schedule.isLoading && <p className="text-sm text-on-surface-variant">ஏற்றுகிறது… / Loading…</p>}
             {schedule.data && !schedule.data.success && <FormError message={schedule.data.message} />}
             {schedule.data?.success && schedule.data.data && (
               <ScheduleEditor days={schedule.data.data.days} locked={docs?.schedule?.status === "final"} />
@@ -127,7 +127,7 @@ function SundayDocuments() {
         {valid && tab === "banns" && (
           <>
             <DocStatus sunday={sunday} doc="banns" state={docs?.banns} printHref={printHref("banns")} />
-            <p className="no-print text-xs text-slate-500 mb-2">
+            <p className="no-print text-xs text-on-surface-variant mb-2">
               திருமண அறிவிப்புகளைப் பங்கு நாட்காட்டியில் சேர்க்கவும் / Add or edit banns on the parish calendar; this lists the readings from this Sunday to Saturday.
             </p>
             {banns.data && !banns.data.success && <FormError message={banns.data.message} />}
@@ -153,7 +153,7 @@ export default function SundayDocumentsPage() {
   if (!can(P.calendar.manage)) {
     return (
       <PageShell title="ஞாயிறு ஆவணங்கள் / Sunday documents">
-        <div className="bg-white rounded-xl border" style={{ borderColor: "#e2e8f0" }}>
+        <div className="bg-surface-container-lowest rounded-xl shadow-sm">
           <EmptyState icon="lock" title="அனுமதி இல்லை / You do not have permission" description="இந்தப் பக்கத்தைப் பார்க்க அனுமதி இல்லை. / You are not allowed to view this page." />
         </div>
       </PageShell>

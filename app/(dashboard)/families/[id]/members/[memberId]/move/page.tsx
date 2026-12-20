@@ -167,14 +167,14 @@ export default function MoveMemberPage({
   if (isLoading) {
     return (
       <PageShell title="Move">
-        <p className="text-sm text-slate-500">Loading…</p>
+        <p className="text-sm text-on-surface-variant">Loading…</p>
       </PageShell>
     );
   }
   if (!family || !first) {
     return (
       <PageShell title="Move" breadcrumb={[{ href: "/families", label: "Families" }]}>
-        <p className="text-sm text-slate-500">That member is not on this family&apos;s card.</p>
+        <p className="text-sm text-on-surface-variant">That member is not on this family&apos;s card.</p>
       </PageShell>
     );
   }
@@ -195,10 +195,10 @@ export default function MoveMemberPage({
             {list.map((x, i) => (
               <li key={x.member._id} className="grid gap-2 sm:grid-cols-[1fr_12rem_9rem_auto] sm:items-center">
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold" style={{ color: "#0D5C63" }}>
+                  <p className="text-sm font-semibold" style={{ color: "var(--primary)" }}>
                     {x.member.name_ta || x.member.name}
                   </p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-on-surface-variant">
                     {codeOf(x.member) || family.family_code} ·{" "}
                     {RELATIONSHIP_LABEL[x.member.relationship_to_head] ?? x.member.relationship_to_head}
                   </p>
@@ -224,7 +224,7 @@ export default function MoveMemberPage({
                   ))}
                 </Select>
                 {i > 0 ? (
-                  <button type="button" className="text-xs font-bold" style={{ color: "#dc2626" }} onClick={() => remove(i)}>
+                  <button type="button" className="text-xs font-bold" style={{ color: "var(--error)" }} onClick={() => remove(i)}>
                     Remove
                   </button>
                 ) : (
@@ -237,12 +237,12 @@ export default function MoveMemberPage({
           <Field label="Add another member" hint="Search the parish by name. A family's head cannot be moved.">
             <TextInput value={personSearch} placeholder="Name" onChange={(e) => setPersonSearch(e.target.value)} />
           </Field>
-          <ul className="divide-y" style={{ borderColor: "#e2e8f0" }}>
+          <ul className="divide-y" style={{ borderColor: "var(--outline-variant)" }}>
             {pickable(personQuery, personResults?.data?.rows as Member[] | undefined).map((m) => (
               <li key={m._id}>
                 <button type="button" className="w-full text-left py-2 flex items-baseline gap-3" onClick={() => add(m)}>
-                  <span className="text-sm font-semibold" style={{ color: "#0D5C63" }}>{m.name_ta || m.name}</span>
-                  <span className="text-xs text-slate-500">
+                  <span className="text-sm font-semibold" style={{ color: "var(--primary)" }}>{m.name_ta || m.name}</span>
+                  <span className="text-xs text-on-surface-variant">
                     {codeOf(m)} · {RELATIONSHIP_LABEL[m.relationship_to_head] ?? m.relationship_to_head}
                   </span>
                 </button>
@@ -265,16 +265,16 @@ export default function MoveMemberPage({
 
           {mode === "existing" ? (
             target ? (
-              <div className="rounded-lg p-4 flex items-center justify-between gap-3" style={{ backgroundColor: "#f0fdfc" }}>
+              <div className="rounded-lg p-4 flex items-center justify-between gap-3" style={{ backgroundColor: "var(--primary-tint)" }}>
                 <div>
-                  <p className="text-2xl font-black font-mono" style={{ color: "#0D5C63" }}>{target.family_code}</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-2xl font-black font-mono" style={{ color: "var(--primary)" }}>{target.family_code}</p>
+                  <p className="text-xs text-on-surface-variant">
                     {typeof target.head_member_id === "string" || !target.head_member_id
                       ? "No head recorded"
                       : target.head_member_id.name_ta || target.head_member_id.name}
                   </p>
                 </div>
-                <button type="button" className="text-xs font-bold" style={{ color: "#dc2626" }} onClick={() => setTarget(null)}>
+                <button type="button" className="text-xs font-bold" style={{ color: "var(--error)" }} onClick={() => setTarget(null)}>
                   Change
                 </button>
               </div>
@@ -283,16 +283,16 @@ export default function MoveMemberPage({
                 <Field label="Find the family" hint="Search by family code or phone.">
                   <TextInput value={familySearch} placeholder="SEB-23" onChange={(e) => setFamilySearch(e.target.value)} />
                 </Field>
-                {familyQuery.length >= 2 && findingFamilies && <p className="text-xs text-slate-400">Searching…</p>}
+                {familyQuery.length >= 2 && findingFamilies && <p className="text-xs text-outline">Searching…</p>}
                 {familyQuery.length >= 2 && !findingFamilies && familyCandidates.length === 0 && (
-                  <p className="text-xs text-slate-500">No active family matches that.</p>
+                  <p className="text-xs text-on-surface-variant">No active family matches that.</p>
                 )}
-                <ul className="divide-y" style={{ borderColor: "#e2e8f0" }}>
+                <ul className="divide-y" style={{ borderColor: "var(--outline-variant)" }}>
                   {familyCandidates.map((f) => (
                     <li key={f._id}>
                       <button type="button" className="w-full text-left py-2.5 flex items-baseline gap-3" onClick={() => setTarget(f)}>
-                        <span className="font-mono text-sm font-bold" style={{ color: "#0D5C63" }}>{f.family_code}</span>
-                        <span className="text-xs text-slate-500">
+                        <span className="font-mono text-sm font-bold" style={{ color: "var(--primary)" }}>{f.family_code}</span>
+                        <span className="text-xs text-on-surface-variant">
                           {typeof f.head_member_id === "string" || !f.head_member_id
                             ? "No head recorded"
                             : f.head_member_id.name_ta || f.head_member_id.name}
@@ -327,12 +327,12 @@ export default function MoveMemberPage({
 
               {headKind === "member" ? (
                 headMember ? (
-                  <div className="rounded-lg p-3 flex items-center justify-between gap-3" style={{ backgroundColor: "#f0fdfc" }}>
+                  <div className="rounded-lg p-3 flex items-center justify-between gap-3" style={{ backgroundColor: "var(--primary-tint)" }}>
                     <p className="text-sm">
-                      <span className="font-semibold" style={{ color: "#0D5C63" }}>{headMember.name_ta || headMember.name}</span>
-                      <span className="text-xs text-slate-500"> · {codeOf(headMember)} · moves as head</span>
+                      <span className="font-semibold" style={{ color: "var(--primary)" }}>{headMember.name_ta || headMember.name}</span>
+                      <span className="text-xs text-on-surface-variant"> · {codeOf(headMember)} · moves as head</span>
                     </p>
-                    <button type="button" className="text-xs font-bold" style={{ color: "#dc2626" }} onClick={() => setHeadMember(null)}>
+                    <button type="button" className="text-xs font-bold" style={{ color: "var(--error)" }} onClick={() => setHeadMember(null)}>
                       Change
                     </button>
                   </div>
@@ -341,7 +341,7 @@ export default function MoveMemberPage({
                     <Field label="Find the head" hint="He leaves his family's card and heads the new one.">
                       <TextInput value={headSearch} placeholder="Name" onChange={(e) => setHeadSearch(e.target.value)} />
                     </Field>
-                    <ul className="divide-y" style={{ borderColor: "#e2e8f0" }}>
+                    <ul className="divide-y" style={{ borderColor: "var(--outline-variant)" }}>
                       {pickable(headQuery, headResults?.data?.rows as Member[] | undefined).map((m) => (
                         <li key={m._id}>
                           <button
@@ -352,8 +352,8 @@ export default function MoveMemberPage({
                               setHeadSearch("");
                             }}
                           >
-                            <span className="text-sm font-semibold" style={{ color: "#0D5C63" }}>{m.name_ta || m.name}</span>
-                            <span className="text-xs text-slate-500">{codeOf(m)}</span>
+                            <span className="text-sm font-semibold" style={{ color: "var(--primary)" }}>{m.name_ta || m.name}</span>
+                            <span className="text-xs text-on-surface-variant">{codeOf(m)}</span>
                           </button>
                         </li>
                       ))}
@@ -361,8 +361,8 @@ export default function MoveMemberPage({
                   </>
                 )
               ) : (
-                <div className="rounded-lg border p-4" style={{ borderColor: "#e2e8f0" }}>
-                  <p className="text-xs text-slate-500 mb-3">
+                <div className="rounded-lg border p-4" style={{ borderColor: "var(--outline-variant)" }}>
+                  <p className="text-xs text-on-surface-variant mb-3">
                     A new member record is created for him, as head of the new family.
                   </p>
                   <MemberFields v={headPerson} setV={setHeadPerson} compact />

@@ -82,14 +82,14 @@ export default function BannsFields({
   const set = (side: "groom" | "bride", k: keyof PartnerValues) => (e: { target: { value: string } }) =>
     onChange({ ...values, [side]: { ...values[side], [k]: e.target.value } });
   return (
-    <div className="space-y-4 rounded-lg border p-3" style={{ borderColor: "#dce3e9" }}>
-      <p className="text-xs font-bold" style={{ color: "#0D5C63" }}>திருமண அறிவிப்பு விவரம் / Banns details (தேதி = திருமண நாள் / date = wedding day)</p>
+    <div className="space-y-4 rounded-lg border p-3" style={{ borderColor: "var(--outline-variant)" }}>
+      <p className="text-xs font-bold" style={{ color: "var(--primary)" }}>திருமண அறிவிப்பு விவரம் / Banns details (தேதி = திருமண நாள் / date = wedding day)</p>
       {FIELDS.map((f) => {
         const p = values[f.side];
         const err = (k: string) => errors[`${f.side}.${k}`];
         return (
-          <fieldset key={f.side} className="space-y-3 border-t pt-3" style={{ borderColor: "#eef2f5" }}>
-            <legend className="text-xs font-bold" style={{ color: "#0D5C63" }}>{f.ta} / {f.en}</legend>
+          <fieldset key={f.side} className="space-y-3 border-t pt-3" style={{ borderColor: "var(--outline-variant)" }}>
+            <legend className="text-xs font-bold" style={{ color: "var(--primary)" }}>{f.ta} / {f.en}</legend>
             <BField ta={`${f.ta} பெயர்`} en={`${f.en} name`} required lang="tamil" error={err("name_ta")}>
               <TamilTextInput value={p.name_ta} onChange={set(f.side, "name_ta")} />
             </BField>
@@ -128,10 +128,10 @@ export default function BannsFields({
           </fieldset>
         );
       })}
-      <div className="text-xs space-y-2" style={{ color: "#596065" }}>
+      <div className="text-xs space-y-2" style={{ color: "var(--on-surface-variant)" }}>
         <p className="font-bold">அறிவிப்பு நாட்கள் (1–3) / Banns reading dates (1–3)</p>
         {!wedding ? (
-          <p className="text-slate-500">திருமண நாளைத் தேர்ந்தெடுக்கவும் / Choose the wedding date</p>
+          <p className="text-on-surface-variant">திருமண நாளைத் தேர்ந்தெடுக்கவும் / Choose the wedding date</p>
         ) : (
           <>
             {readingDates.map((d, i) => (
@@ -142,7 +142,7 @@ export default function BannsFields({
                   disabled={readingDates.length <= 1}
                   onClick={() => onReadingDates(readingDates.filter((_, k) => k !== i))}
                   className="px-2 py-1.5 rounded-lg border text-xs font-semibold disabled:opacity-40"
-                  style={{ borderColor: "#dce3e9" }}
+                  style={{ borderColor: "var(--outline-variant)" }}
                 >
                   நீக்கு / Remove
                 </button>
@@ -150,16 +150,16 @@ export default function BannsFields({
             ))}
             <div className="flex gap-2 flex-wrap">
               {readingDates.length < MAX_READINGS && (
-                <button type="button" onClick={() => onReadingDates([...readingDates, ""])} className="px-3 py-1.5 rounded-lg border text-xs font-semibold" style={{ borderColor: "#dce3e9" }}>
+                <button type="button" onClick={() => onReadingDates([...readingDates, ""])} className="px-3 py-1.5 rounded-lg border text-xs font-semibold" style={{ borderColor: "var(--outline-variant)" }}>
                   + நாள் சேர் / Add a date
                 </button>
               )}
-              <button type="button" onClick={() => onReadingDates(bannsSundays(wedding))} className="px-3 py-1.5 rounded-lg border text-xs font-semibold" style={{ borderColor: "#dce3e9" }}>
+              <button type="button" onClick={() => onReadingDates(bannsSundays(wedding))} className="px-3 py-1.5 rounded-lg border text-xs font-semibold" style={{ borderColor: "var(--outline-variant)" }}>
                 பரிந்துரை ஞாயிறுகள் / Use suggested Sundays
               </button>
             </div>
-            {errors.reading_dates && <p role="alert" className="text-[11px]" style={{ color: "#b91c1c" }}>{errors.reading_dates}</p>}
-            {readingDates.some((d) => d) && <p className="text-[11px] text-slate-500">{readingDates.filter(Boolean).map(formatDate).join(" · ")}</p>}
+            {errors.reading_dates && <p role="alert" className="text-[11px]" style={{ color: "var(--error)" }}>{errors.reading_dates}</p>}
+            {readingDates.some((d) => d) && <p className="text-[11px] text-on-surface-variant">{readingDates.filter(Boolean).map(formatDate).join(" · ")}</p>}
           </>
         )}
       </div>

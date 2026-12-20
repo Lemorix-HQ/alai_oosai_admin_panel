@@ -32,45 +32,45 @@ export default function AnnouncementsTable({ initialAnnouncements }: Announcemen
   return (
     <>
       {/* Data Table Card */}
-      <div className="bg-white rounded-2xl shadow-sm border overflow-hidden mb-6" style={{ borderColor: "#f1f5f9" }}>
+      <div className="bg-surface-container-lowest rounded-2xl shadow-sm overflow-hidden mb-6">
         {isLoading ? (
-          <div className="p-12 text-center text-slate-400 font-medium">Loading announcements...</div>
+          <div className="p-12 text-center text-outline font-medium">Loading announcements...</div>
         ) : announcements.length === 0 ? (
-          <div className="p-12 text-center text-slate-400 font-medium">No announcements found.</div>
+          <div className="p-12 text-center text-outline font-medium">No announcements found.</div>
         ) : (
           <table className="w-full text-left border-collapse">
             <thead>
               <tr
                 className="border-b"
-                style={{ backgroundColor: "rgba(240,244,248,0.5)", borderColor: "#f1f5f9" }}
+                style={{ backgroundColor: "color-mix(in srgb, var(--surface-container-low) 50%, transparent)", borderColor: "var(--outline-variant)" }}
               >
-                <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Title</th>
-                <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Published Date</th>
-                <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Media</th>
-                <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider text-right">Actions</th>
+                <th className="px-6 py-4 text-xs font-bold text-on-surface-variant uppercase tracking-wider">Title</th>
+                <th className="px-6 py-4 text-xs font-bold text-on-surface-variant uppercase tracking-wider">Published Date</th>
+                <th className="px-6 py-4 text-xs font-bold text-on-surface-variant uppercase tracking-wider">Media</th>
+                <th className="px-6 py-4 text-xs font-bold text-on-surface-variant uppercase tracking-wider text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y" style={{ borderColor: "#f8fafc" }}>
+            <tbody className="divide-y" style={{ borderColor: "var(--outline-variant)" }}>
               {paged.map((ann) => {
                 const mediaIcons = getMediaIcons(ann);
                 return (
-                  <tr key={ann.id} className="hover:bg-white transition-colors group">
+                  <tr key={ann.id} className="hover:bg-surface-container-lowest transition-colors group">
                     <td className="px-6 py-4">
-                      <p className="font-bold" style={{ color: "#2c3338" }}>
+                      <p className="font-bold" style={{ color: "var(--on-surface)" }}>
                         {ann.title}
                       </p>
-                      <p className="text-xs text-gray-400 truncate max-w-[300px]">
+                      <p className="text-xs text-outline truncate max-w-[300px]">
                         {ann.description}
                       </p>
                     </td>
-                    <td className="px-6 py-4 text-sm text-gray-600">{formatDate(ann.time)}</td>
+                    <td className="px-6 py-4 text-sm text-on-surface-variant">{formatDate(ann.time)}</td>
                     <td className="px-6 py-4">
                       <div className="flex gap-2">
                         {mediaIcons.length === 0 ? (
-                          <span className="text-xs text-gray-300 italic">No media</span>
+                          <span className="text-xs text-outline italic">No media</span>
                         ) : (
                           mediaIcons.map((m, i) => (
-                            <span key={i} className="material-symbols-outlined text-gray-400 text-lg" title={m.label}>
+                            <span key={i} className="material-symbols-outlined text-outline text-lg" title={m.label}>
                               {m.icon}
                             </span>
                           ))
@@ -80,7 +80,7 @@ export default function AnnouncementsTable({ initialAnnouncements }: Announcemen
                     <td className="px-6 py-4 text-right">
                       <Link
                         href={`/announcements/${ann.id}`}
-                        className="p-2 text-slate-400 hover:text-[#0D5C63] transition-colors inline-flex"
+                        className="p-2 text-outline hover:text-primary transition-colors inline-flex"
                         title="View"
                       >
                         <span className="material-symbols-outlined text-[20px]">visibility</span>
@@ -96,23 +96,23 @@ export default function AnnouncementsTable({ initialAnnouncements }: Announcemen
         {/* Pagination Footer */}
         <div
           className="px-6 py-4 border-t flex items-center justify-between text-sm"
-          style={{ backgroundColor: "rgba(248,250,252,0.5)", borderColor: "#f1f5f9" }}
+          style={{ backgroundColor: "color-mix(in srgb, var(--surface-container-low) 50%, transparent)", borderColor: "var(--outline-variant)" }}
         >
-          <span className="text-slate-500 font-medium">
+          <span className="text-on-surface-variant font-medium">
             Showing{" "}
-            <span className="font-bold" style={{ color: "#0D5C63" }}>
+            <span className="font-bold" style={{ color: "var(--primary)" }}>
               {announcements.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1}–{Math.min(safePage * PAGE_SIZE, announcements.length)}
             </span>{" "}
             of{" "}
-            <span className="font-bold" style={{ color: "#0D5C63" }}>
+            <span className="font-bold" style={{ color: "var(--primary)" }}>
               {announcements.length}
             </span>{" "}
             results
           </span>
           <div className="flex items-center gap-4">
             <button
-              className="flex items-center gap-1 font-bold disabled:text-slate-300 disabled:cursor-not-allowed"
-              style={{ color: safePage <= 1 ? undefined : "#0D5C63" }}
+              className="flex items-center gap-1 font-bold disabled:text-outline disabled:cursor-not-allowed"
+              style={{ color: safePage <= 1 ? undefined : "var(--primary)" }}
               disabled={safePage <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
             >
@@ -126,8 +126,8 @@ export default function AnnouncementsTable({ initialAnnouncements }: Announcemen
                   className="h-8 w-8 rounded font-bold text-xs transition-colors"
                   style={
                     p === safePage
-                      ? { backgroundColor: "#0D5C63", color: "#fff" }
-                      : { backgroundColor: "#f1f5f9", color: "#596065" }
+                      ? { backgroundColor: "var(--primary)", color: "var(--on-primary)" }
+                      : { backgroundColor: "var(--surface-container)", color: "var(--on-surface-variant)" }
                   }
                   onClick={() => setPage(p)}
                 >
@@ -136,8 +136,8 @@ export default function AnnouncementsTable({ initialAnnouncements }: Announcemen
               ))}
             </div>
             <button
-              className="flex items-center gap-1 font-bold disabled:text-slate-300 disabled:cursor-not-allowed"
-              style={{ color: safePage >= totalPages ? undefined : "#0D5C63" }}
+              className="flex items-center gap-1 font-bold disabled:text-outline disabled:cursor-not-allowed"
+              style={{ color: safePage >= totalPages ? undefined : "var(--primary)" }}
               disabled={safePage >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
             >

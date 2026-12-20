@@ -5,7 +5,7 @@ import { inspectTokenAction } from "@/src/actions/auth.actions";
 
 const Dead = ({ title, body }: { title: string; body: string }) => (
   <AuthCard title={title}>
-    <p className="text-sm text-center" style={{ color: "#596065" }}>
+    <p className="text-sm text-center" style={{ color: "var(--on-surface-variant)" }}>
       {body}{" "}
       <Link href="/forgot-password" className="underline">
         Request a new link

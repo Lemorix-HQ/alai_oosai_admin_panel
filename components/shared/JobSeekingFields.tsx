@@ -166,7 +166,7 @@ function SchoolBlock({
 }) {
   return (
     <div className="rounded-lg border p-3 mb-3">
-      <p className="text-xs font-bold mb-2 text-slate-500">{title}</p>
+      <p className="text-xs font-bold mb-2 text-on-surface-variant">{title}</p>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <Field label={t("school", audience)}>
           <LookupCombobox
@@ -222,7 +222,7 @@ export default function JobSeekingFields({
 
       {value.is_seeking_job && (
         <div className="mt-3">
-          <p className="text-xs text-slate-500 mb-3">
+          <p className="text-xs text-on-surface-variant mb-3">
             {t("hint", audience)}
           </p>
           <SchoolBlock
@@ -238,7 +238,7 @@ export default function JobSeekingFields({
             audience={audience}
           />
           <div className="rounded-lg border p-3">
-            <p className="text-xs font-bold mb-2 text-slate-500">{t("college", audience)}</p>
+            <p className="text-xs font-bold mb-2 text-on-surface-variant">{t("college", audience)}</p>
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
               <Field label={t("collegeName", audience)}>
                 <LookupCombobox

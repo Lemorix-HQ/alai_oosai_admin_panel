@@ -79,7 +79,7 @@ async function cropToFile(src: string, area: Area, rotation: number, source: Fil
   if (!ctx) throw new Error("This browser could not prepare the image.");
   // JPEG has no alpha: without this, a transparent source renders black.
   if (mime === "image/jpeg") {
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = "white"; // exported image backing: white regardless of theme
     ctx.fillRect(0, 0, edge, edge);
   }
   ctx.imageSmoothingQuality = "high";
@@ -160,20 +160,20 @@ export default function ImageCropDialog({
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/50"
+      className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-scrim"
       role="dialog"
       aria-modal="true"
       aria-label={title}
     >
-      <div className="bg-white rounded-xl shadow-xl w-full max-w-lg overflow-hidden">
+      <div className="bg-surface-container-lowest rounded-xl shadow-xl w-full max-w-lg overflow-hidden">
         <div className="px-5 pt-5">
-          <h3 className="text-lg font-bold" style={{ color: "#2c3338" }}>{title}</h3>
-          <p className="text-xs mt-0.5" style={{ color: "#596065" }}>
+          <h3 className="text-lg font-bold" style={{ color: "var(--on-surface)" }}>{title}</h3>
+          <p className="text-xs mt-0.5" style={{ color: "var(--on-surface-variant)" }}>
             Drag to reposition, pinch or use the slider to zoom. The circle is exactly what will show.
           </p>
         </div>
 
-        <div className="relative mt-4 h-72 sm:h-80 bg-slate-900">
+        <div className="relative mt-4 h-72 sm:h-80 bg-blue-900">
           <Cropper
             image={src}
             crop={crop}
@@ -192,7 +192,7 @@ export default function ImageCropDialog({
 
         <div className="px-5 py-4 space-y-3">
           <label className="block">
-            <span className="text-xs font-bold uppercase tracking-wider" style={{ color: "#596065" }}>
+            <span className="text-xs font-bold uppercase tracking-wider" style={{ color: "var(--on-surface-variant)" }}>
               Zoom
             </span>
             <input
@@ -203,7 +203,7 @@ export default function ImageCropDialog({
               value={zoom}
               onChange={(e) => setZoom(Number(e.target.value))}
               className="mt-1 w-full"
-              style={{ accentColor: "#0D5C63" }}
+              style={{ accentColor: "var(--primary)" }}
               aria-label="Zoom"
             />
           </label>
@@ -213,7 +213,7 @@ export default function ImageCropDialog({
               type="button"
               onClick={() => setRotation((r) => (r + 90) % 360)}
               className="px-3 py-2 rounded-lg border text-sm font-bold inline-flex items-center gap-1"
-              style={{ borderColor: "#abb3b9", color: "#0D5C63" }}
+              style={{ borderColor: "var(--outline-variant)", color: "var(--primary)" }}
             >
               <span className="material-symbols-outlined text-base">rotate_right</span>
               Rotate
@@ -226,7 +226,7 @@ export default function ImageCropDialog({
                 setRotation(0);
               }}
               className="px-3 py-2 rounded-lg text-sm font-medium"
-              style={{ color: "#596065" }}
+              style={{ color: "var(--on-surface-variant)" }}
             >
               Reset
             </button>
@@ -235,7 +235,7 @@ export default function ImageCropDialog({
           {error && (
             <div
               className="px-3 py-2 rounded-lg text-sm font-medium"
-              style={{ backgroundColor: "#fee2e2", color: "#991b1b" }}
+              style={{ backgroundColor: "var(--error-container)", color: "var(--on-error-container)" }}
             >
               {error}
             </div>
@@ -247,7 +247,7 @@ export default function ImageCropDialog({
               onClick={onCancel}
               disabled={busy}
               className="px-4 py-2 rounded-lg text-sm font-medium border disabled:opacity-50"
-              style={{ borderColor: "#dce3e9", color: "#596065" }}
+              style={{ borderColor: "var(--outline-variant)", color: "var(--on-surface-variant)" }}
             >
               Cancel
             </button>
@@ -256,7 +256,7 @@ export default function ImageCropDialog({
               onClick={confirm}
               disabled={busy || !area}
               className="px-5 py-2 rounded-lg text-sm font-bold disabled:opacity-50"
-              style={{ backgroundColor: "#F59E0B", color: "#0D5C63" }}
+              style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}
             >
               {busy ? "Preparing…" : "Crop and upload"}
             </button>

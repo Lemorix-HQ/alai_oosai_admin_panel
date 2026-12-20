@@ -133,8 +133,8 @@ export default function LookupCombobox({
 
       {open && (
         <ul
-          className="absolute z-20 mt-1 w-full max-h-56 overflow-y-auto rounded-lg border bg-white shadow-lg"
-          style={{ borderColor: "#dce3e9" }}
+          className="absolute z-20 mt-1 w-full max-h-56 overflow-y-auto rounded-lg border bg-surface-container-lowest shadow-lg"
+          style={{ borderColor: "var(--outline-variant)" }}
         >
           {rows.map((r) => (
             <li key={r._id}>
@@ -142,27 +142,27 @@ export default function LookupCombobox({
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => pick(r)}
-                className="w-full text-left px-3 py-2 text-sm hover:bg-slate-50"
+                className="w-full text-left px-3 py-2 text-sm hover:bg-surface-container-low"
               >
                 {r.name_ta || r.name}
-                {r.name_ta && r.name && <span className="text-slate-400"> · {r.name}</span>}
+                {r.name_ta && r.name && <span className="text-outline"> · {r.name}</span>}
               </button>
             </li>
           ))}
 
           {typed && !exact && (
-            <li className="border-t" style={{ borderColor: "#e2e8f0" }}>
+            <li className="border-t" style={{ borderColor: "var(--outline-variant)" }}>
               {createChoice && (
                 <div className="px-3 pt-2">
-                  <label className="text-[10px] uppercase tracking-wider font-bold text-slate-400">
+                  <label className="text-[10px] uppercase tracking-wider font-bold text-outline">
                     {createChoice.label}
                   </label>
                   <select
                     value={choice}
                     onMouseDown={(e) => e.stopPropagation()}
                     onChange={(e) => setChoice(e.target.value)}
-                    className="w-full mt-1 px-2 py-1.5 rounded border bg-white text-sm outline-none"
-                    style={{ borderColor: "#dce3e9" }}
+                    className="w-full mt-1 px-2 py-1.5 rounded border bg-surface-container-lowest text-sm outline-none"
+                    style={{ borderColor: "var(--outline-variant)" }}
                   >
                     {createChoice.options.map((o) => (
                       <option key={o.value} value={o.value}>
@@ -178,17 +178,17 @@ export default function LookupCombobox({
                 onClick={add}
                 disabled={create.isPending}
                 className="w-full text-left px-3 py-2 text-sm font-bold"
-                style={{ color: "#0D5C63" }}
+                style={{ color: "var(--primary)" }}
               >
                 {addLabel ? addLabel(typed) : `+ Add “${typed}”`}
               </button>
             </li>
           )}
 
-          {error && <li className="px-3 py-2 text-sm" style={{ color: "#991b1b" }}>{error}</li>}
+          {error && <li className="px-3 py-2 text-sm" style={{ color: "var(--on-error-container)" }}>{error}</li>}
 
           {rows.length === 0 && !typed && (
-            <li className="px-3 py-2 text-sm text-slate-400">
+            <li className="px-3 py-2 text-sm text-outline">
               {emptyText ?? "Nothing on the list yet — type a name to add the first."}
             </li>
           )}
@@ -203,7 +203,7 @@ export default function LookupCombobox({
             onChange(null);
             setTerm("");
           }}
-          className="mt-1 text-[11px] font-bold text-slate-500"
+          className="mt-1 text-[11px] font-bold text-on-surface-variant"
         >
           {clearLabel ?? "Clear"}
         </button>

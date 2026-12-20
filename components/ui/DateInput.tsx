@@ -160,7 +160,7 @@ export default function DateInput({
         disabled={disabled}
         onClick={openCalendar}
         aria-label="Choose from a calendar"
-        className="absolute right-1.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded text-slate-400 transition-colors hover:text-slate-600 disabled:cursor-not-allowed disabled:opacity-40"
+        className="absolute right-1.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded text-outline transition-colors hover:text-on-surface-variant disabled:cursor-not-allowed disabled:opacity-40"
       >
         <span className="material-symbols-outlined" style={{ fontSize: "19px" }} aria-hidden="true">
           calendar_today

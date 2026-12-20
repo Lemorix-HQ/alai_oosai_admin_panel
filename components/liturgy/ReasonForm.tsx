@@ -51,7 +51,7 @@ function Inner({ reason, onClose }: { reason: IntentionReason | null; onClose: (
         </BField>
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} />
-          <span>செயலில் <span className="text-[11px] text-slate-500">/ Active</span></span>
+          <span>செயலில் <span className="text-[11px] text-on-surface-variant">/ Active</span></span>
         </label>
         <FormError message={error} />
         <FormButtons busy={busy} onClose={onClose} />
