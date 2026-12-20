@@ -8,7 +8,7 @@ import EmptyState from "@/components/ui/EmptyState";
 import ResourceTable, { type Column } from "@/components/ui/ResourceTable";
 import StatusPill from "@/components/ui/StatusPill";
 import FamilyAttendanceDialog from "@/components/gatherings/FamilyAttendanceDialog";
-import { periodLabel } from "@/components/gatherings/period";
+import { currentPeriod, periodLabel, shiftPeriod } from "@/components/gatherings/period";
 import { anbiyamName } from "@/components/gatherings/schedule";
 import { GATHERING_STATUS, GATHERING_VERIFICATION } from "@/components/gatherings/status";
 import { PermissionGate } from "@/src/session/PermissionGate";
@@ -24,28 +24,37 @@ type HistoryRow = ApiRow & { _id: string };
 const select =
   "shrink-0 field-sizing-content max-w-full px-3 py-2.5 rounded-lg border bg-white text-sm outline-none";
 
+// The dashboard's ranges. No range in the URL means the API's own default, 24 months.
+const RANGES = [6, 12, 24] as const;
+const DEFAULT_RANGE = 24;
+
 function History() {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
   const { can } = useSession();
   const anbiyamId = params.get("anbiyam_id") || undefined;
+  const rangeRaw = Number(params.get("range"));
+  const range = (RANGES as readonly number[]).includes(rangeRaw) ? rangeRaw : DEFAULT_RANGE;
+  const to = currentPeriod();
+  const from = shiftPeriod(to, -(range - 1));
   const [open, setOpen] = useState<HistoryRow | null>(null);
 
   const { data: anbiyamRes } = useAnbiyams({ status: "active" });
   const anbiyams = (anbiyamRes?.data ?? []) as Anbiyam[];
-  const { data, isLoading } = useGatheringHistory(anbiyamId ? { anbiyam_id: anbiyamId } : undefined);
+  const { data, isLoading } = useGatheringHistory(anbiyamId ? { anbiyam_id: anbiyamId, from, to } : undefined);
   const rows: HistoryRow[] = (data?.success ? data.data ?? [] : []).map((r) => ({
     ...r,
     _id: `${r.anbiyam._id}-${r.period}`,
   }));
 
-  function pick(id: string) {
+  function set(key: string, value: string | undefined) {
     const next = new URLSearchParams(params.toString());
-    if (id) next.set("anbiyam_id", id);
-    else next.delete("anbiyam_id");
+    if (value) next.set(key, value);
+    else next.delete(key);
     router.replace(`${pathname}?${next.toString()}`, { scroll: false });
   }
+  const pick = (id: string) => set("anbiyam_id", id || undefined);
 
   const columns: Column<HistoryRow>[] = [
     { key: "month", header: "Month", render: (r) => <span className="font-semibold">{periodLabel(r.period)}</span> },
@@ -116,6 +125,22 @@ function History() {
             </option>
           ))}
         </select>
+        <select
+          aria-label="Range"
+          className={select}
+          style={{ borderColor: "#dce3e9" }}
+          value={String(range)}
+          onChange={(e) => set("range", Number(e.target.value) === DEFAULT_RANGE ? undefined : e.target.value)}
+        >
+          {RANGES.map((r) => (
+            <option key={r} value={r}>
+              Last {r} months
+            </option>
+          ))}
+        </select>
+        <span className="text-xs text-slate-500">
+          {periodLabel(from)} – {periodLabel(to)}
+        </span>
       </div>
 
       {data && !data.success && (
