@@ -1,13 +1,242 @@
 @import "tailwindcss";
 
+/* ===========================================================================
+   THEME TOKENS — the only place a colour or shadow value is written.
+
+   Lourdes blue, sampled from the app icon (light wave #6EC1F2, mid #4A9BE6,
+   deep #1E4C96). Light values live in :root, dark in .dark (class on <html>,
+   set before first paint by the script in app/layout.tsx).
+
+   Rules: AA contrast (4.5:1 text, 3:1 UI edges) — which is why solid fills use
+   --primary (#1F6FD1), not the icon's lighter mid blue (~2.9:1 on white);
+   status colours are green / yellow / red and never blue; dark mode lifts
+   surfaces instead of leaning on shadow. Spec:
+   docs/superpowers/specs/2026-12-20-panel-blue-theme-design.md (hub repo).
+   Components never write a hex: use these tokens (Tailwind: bg-primary,
+   text-on-surface, border-outline-variant, shadow-md …; inline: var(--x)).
+   `npm run lint:colors` enforces it.
+   =========================================================================== */
 :root {
-  --background: #f7f9fc;
-  --foreground: #2c3338;
+  color-scheme: light;
+
+  /* Blue ramp — constant in both themes; for charts and one-off tints. */
+  --blue-50: #f2f8fe;
+  --blue-100: #e4f0fc;
+  --blue-200: #c7e2fa;
+  --blue-300: #9accf5;
+  --blue-400: #6eb8f0;
+  --blue-500: #4a9be6;
+  --blue-600: #1f6fd1;
+  --blue-700: #1e5cb3;
+  --blue-800: #1e4c96;
+  --blue-900: #153a75;
+
+  --background: #f5f9fe;
+  --foreground: #12233a;
+
+  --primary: #1f6fd1;
+  --primary-dim: #1e5cb3;
+  --primary-container: #d6e9fb;
+  --on-primary: #ffffff;
+  --on-primary-container: #154a8f;
+  --secondary: #2a84c6;
+  --secondary-dim: #1f6fa8;
+  --secondary-container: #d3ecfa;
+  --on-secondary: #ffffff;
+  --on-secondary-container: #10527f;
+  --on-secondary-fixed: #0b3d5e;
+
+  --surface: #f5f9fe;
+  --surface-bright: #f5f9fe;
+  --surface-container-lowest: #ffffff;
+  --surface-container-low: #eef5fd;
+  --surface-container: #e4eefa;
+  --surface-container-high: #d9e7f7;
+  --surface-container-highest: #cddef2;
+  --surface-variant: #cddef2;
+  --on-surface: #12233a;
+  --on-surface-variant: #4a5e78;
+  --outline: #7a8da6;
+  --outline-variant: #bbcadd;
+
+  --success: #15803d;
+  --success-container: #dcfce7;
+  --on-success-container: #14532d;
+  --on-success: #ffffff;
+  --warning: #eab308;
+  --warning-container: #fef9c3;
+  --on-warning-container: #713f12;
+  --on-warning: #3a2a00;
+  --error: #dc2626;
+  --error-container: #fee2e2;
+  --on-error-container: #7f1d1d;
+  --on-error: #ffffff;
+
+  --scrim: rgb(12 24 41 / 0.45);
+  --focus-ring: color-mix(in srgb, var(--primary) 35%, transparent);
+  --login-gradient: linear-gradient(160deg, #ffffff 0%, #d6e9fb 55%, #9accf5 100%);
+
+  /* Elevation: 2–3 stacked soft shadows, tinted with the brand blue. */
+  --elev-1: 0 1px 2px rgb(21 58 117 / 0.06), 0 1px 3px rgb(21 58 117 / 0.05);
+  --elev-2: 0 1px 2px rgb(21 58 117 / 0.05), 0 4px 8px rgb(21 58 117 / 0.06),
+    0 8px 16px -2px rgb(21 58 117 / 0.06);
+  --elev-3: 0 2px 4px rgb(21 58 117 / 0.05), 0 8px 16px rgb(21 58 117 / 0.07),
+    0 20px 36px -6px rgb(21 58 117 / 0.12);
+  --elev-4: 0 4px 8px rgb(21 58 117 / 0.06), 0 16px 32px rgb(21 58 117 / 0.1),
+    0 40px 72px -12px rgb(21 58 117 / 0.18);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --background: #0c1829;
+  --foreground: #e6eef9;
+
+  --primary: #5aa5ec;
+  --primary-dim: #7dbbf3;
+  --primary-container: #1b3e69;
+  --on-primary: #06213f;
+  --on-primary-container: #cfe4fa;
+  --secondary: #6ec1f2;
+  --secondary-dim: #8fd0f6;
+  --secondary-container: #17435f;
+  --on-secondary: #062a40;
+  --on-secondary-container: #cdebfb;
+  --on-secondary-fixed: #cdebfb;
+
+  --surface: #0c1829;
+  --surface-bright: #1c3454;
+  --surface-container-lowest: #102039;
+  --surface-container-low: #13253f;
+  --surface-container: #172c49;
+  --surface-container-high: #1c3454;
+  --surface-container-highest: #233e62;
+  --surface-variant: #233e62;
+  --on-surface: #e6eef9;
+  --on-surface-variant: #9db2ce;
+  --outline: #5a7499;
+  --outline-variant: #2e4669;
+
+  --success: #4ade80;
+  --success-container: #12351f;
+  --on-success-container: #bbf7d0;
+  --on-success: #052e16;
+  --warning: #facc15;
+  --warning-container: #3a2f08;
+  --on-warning-container: #fef08a;
+  --on-warning: #3a2a00;
+  --error: #f87171;
+  --error-container: #3f1414;
+  --on-error-container: #fecaca;
+  --on-error: #450a0a;
+
+  --scrim: rgb(2 8 18 / 0.65);
+  --login-gradient: linear-gradient(160deg, #0c1829 0%, #153a75 100%);
+
+  /* On dark, depth is mostly the lighter surface; shadows are deeper and a
+     1px top highlight stands in for light catching the edge. */
+  --elev-1: 0 1px 2px rgb(0 0 0 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.04);
+  --elev-2: 0 2px 4px rgb(0 0 0 / 0.35), 0 6px 14px rgb(0 0 0 / 0.3),
+    inset 0 1px 0 rgb(255 255 255 / 0.05);
+  --elev-3: 0 4px 8px rgb(0 0 0 / 0.4), 0 16px 32px rgb(0 0 0 / 0.4),
+    inset 0 1px 0 rgb(255 255 255 / 0.06);
+  --elev-4: 0 8px 16px rgb(0 0 0 / 0.45), 0 32px 64px rgb(0 0 0 / 0.5),
+    inset 0 1px 0 rgb(255 255 255 / 0.07);
+}
+
+/* Printed certificates and letters stay on white paper in both themes. */
+.force-light {
+  color-scheme: light;
+  --background: #f5f9fe;
+  --foreground: #12233a;
+  --primary: #1f6fd1;
+  --primary-dim: #1e5cb3;
+  --primary-container: #d6e9fb;
+  --on-primary: #ffffff;
+  --on-primary-container: #154a8f;
+  --surface: #f5f9fe;
+  --surface-container-lowest: #ffffff;
+  --surface-container-low: #eef5fd;
+  --surface-container: #e4eefa;
+  --surface-container-high: #d9e7f7;
+  --surface-container-highest: #cddef2;
+  --on-surface: #12233a;
+  --on-surface-variant: #4a5e78;
+  --outline: #7a8da6;
+  --outline-variant: #bbcadd;
+  --success: #15803d;
+  --success-container: #dcfce7;
+  --on-success-container: #14532d;
+  --warning: #eab308;
+  --warning-container: #fef9c3;
+  --on-warning-container: #713f12;
+  --error: #dc2626;
+  --error-container: #fee2e2;
+  --on-error-container: #7f1d1d;
+  background: var(--surface-container-lowest);
+  color: var(--on-surface);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+
+  --color-blue-50: var(--blue-50);
+  --color-blue-100: var(--blue-100);
+  --color-blue-200: var(--blue-200);
+  --color-blue-300: var(--blue-300);
+  --color-blue-400: var(--blue-400);
+  --color-blue-500: var(--blue-500);
+  --color-blue-600: var(--blue-600);
+  --color-blue-700: var(--blue-700);
+  --color-blue-800: var(--blue-800);
+  --color-blue-900: var(--blue-900);
+
+  --color-primary: var(--primary);
+  --color-primary-dim: var(--primary-dim);
+  --color-primary-container: var(--primary-container);
+  --color-on-primary: var(--on-primary);
+  --color-on-primary-container: var(--on-primary-container);
+  --color-secondary: var(--secondary);
+  --color-secondary-dim: var(--secondary-dim);
+  --color-secondary-container: var(--secondary-container);
+  --color-on-secondary: var(--on-secondary);
+  --color-on-secondary-container: var(--on-secondary-container);
+  --color-on-secondary-fixed: var(--on-secondary-fixed);
+  --color-surface: var(--surface);
+  --color-surface-bright: var(--surface-bright);
+  --color-surface-container-lowest: var(--surface-container-lowest);
+  --color-surface-container-low: var(--surface-container-low);
+  --color-surface-container: var(--surface-container);
+  --color-surface-container-high: var(--surface-container-high);
+  --color-surface-container-highest: var(--surface-container-highest);
+  --color-surface-variant: var(--surface-variant);
+  --color-on-surface: var(--on-surface);
+  --color-on-surface-variant: var(--on-surface-variant);
+  --color-outline: var(--outline);
+  --color-outline-variant: var(--outline-variant);
+  --color-success: var(--success);
+  --color-success-container: var(--success-container);
+  --color-on-success-container: var(--on-success-container);
+  --color-on-success: var(--on-success);
+  --color-warning: var(--warning);
+  --color-warning-container: var(--warning-container);
+  --color-on-warning-container: var(--on-warning-container);
+  --color-on-warning: var(--on-warning);
+  --color-error: var(--error);
+  --color-error-container: var(--error-container);
+  --color-on-error-container: var(--on-error-container);
+  --color-on-error: var(--on-error);
+  --color-scrim: var(--scrim);
+
+  /* The existing shadow-* classes pick up the elevation scale. */
+  --shadow: var(--elev-1);
+  --shadow-xs: var(--elev-1);
+  --shadow-sm: var(--elev-1);
+  --shadow-md: var(--elev-2);
+  --shadow-lg: var(--elev-3);
+  --shadow-xl: var(--elev-4);
+  --shadow-2xl: var(--elev-4);
 }
 
 body {
@@ -25,44 +254,52 @@ body {
 
 /* Auth pages gradient background */
 .bg-login-gradient {
-  background: linear-gradient(to bottom, #0D5C63, #084047);
+  background: var(--login-gradient);
 }
 
 /* OTP input focus style */
 .otp-input:focus {
   outline: none;
-  border-color: #21686f;
-  box-shadow: 0 0 0 2px rgba(33, 104, 111, 0.1);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--focus-ring);
 }
 
-/* Custom color tokens as CSS custom properties */
-:root {
-  --primary: #21686f;
-  --primary-dim: #0d5c63;
-  --primary-container: #abeef6;
-  --on-primary: #e9fdff;
-  --on-primary-container: #0a5b62;
-  --secondary: #865400;
-  --secondary-dim: #764900;
-  --secondary-container: #ffddb8;
-  --on-secondary: #fff7f3;
-  --on-secondary-container: #744800;
-  --on-secondary-fixed: #5b3700;
-  --surface: #f7f9fc;
-  --surface-bright: #f7f9fc;
-  --surface-container: #e9eef3;
-  --surface-container-low: #f0f4f8;
-  --surface-container-lowest: #ffffff;
-  --surface-container-high: #e3e9ee;
-  --surface-container-highest: #dce3e9;
-  --surface-variant: #dce3e9;
-  --on-surface: #2c3338;
-  --on-surface-variant: #596065;
-  --outline: #747c81;
-  --outline-variant: #abb3b9;
-  --error: #a83836;
-  --error-container: #fa746f;
-  --on-error-container: #6e0a12;
+/* Hover lift — interactive cards and buttons rise a touch and step up one
+   elevation level. Short ease-out; no movement for reduced-motion users. */
+.lift,
+.lift-sm {
+  transition:
+    transform 180ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.lift:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--elev-3);
+}
+.lift-sm:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: var(--elev-2);
+}
+.lift:active,
+.lift-sm:active {
+  transform: translateY(0);
+  box-shadow: var(--elev-1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lift,
+  .lift-sm {
+    transition: box-shadow 180ms ease;
+  }
+  .lift:hover,
+  .lift-sm:hover:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* Keyboard focus: one visible ring everywhere. */
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 /* Actionable elements show a pointer cursor.
@@ -91,24 +328,24 @@ body {
    rides on `outline` and `box-shadow`, which no inline style can win over,
    and leaves the chip's own border alone.
 
-   Only the alpha is animated, from a fixed amber rather than from
+   Only the alpha is animated, from the warning colour rather than from
    `transparent` — fading to `transparent` interpolates through rgba(0,0,0,0)
    and dips grey on the way. Easing is ease-in-out so it breathes rather than
    flashes. */
 @keyframes anbiyam-blink {
   0%,
   100% {
-    outline-color: rgba(245, 158, 11, 0);
-    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
+    outline-color: color-mix(in srgb, var(--warning) 0%, transparent);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--warning) 0%, transparent);
   }
   50% {
-    outline-color: rgba(245, 158, 11, 1);
-    box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.22);
+    outline-color: color-mix(in srgb, var(--warning) 100%, transparent);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--warning) 22%, transparent);
   }
 }
 
 .anbiyam-highlight {
-  outline: 3px solid rgba(245, 158, 11, 0);
+  outline: 3px solid color-mix(in srgb, var(--warning) 0%, transparent);
   outline-offset: 3px;
   border-radius: 0.5rem;
   animation: anbiyam-blink 1.4s ease-in-out infinite;
@@ -119,8 +356,8 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .anbiyam-highlight {
     animation: none;
-    outline-color: rgba(245, 158, 11, 1);
-    box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.22);
+    outline-color: color-mix(in srgb, var(--warning) 100%, transparent);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--warning) 22%, transparent);
   }
 }
 
