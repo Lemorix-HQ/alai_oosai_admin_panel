@@ -111,8 +111,11 @@ function Dashboard() {
   const famPresent = monthly.reduce((t, m) => t + m.families_present, 0);
   const famTotal = monthly.reduce((t, m) => t + m.families_total, 0);
   const familyAverage = famTotal > 0 ? Math.round((famPresent / famTotal) * 1000) / 10 : null;
-  // The charts draw one percentage; the toggle picks which.
-  const chartMonthly = by === "family" ? monthly.map((m) => ({ ...m, percent: m.family_percent })) : monthly;
+  // The charts draw one percentage; the toggle picks which, and the counts beside it follow.
+  const chartMonthly =
+    by === "family"
+      ? monthly.map((m) => ({ ...m, percent: m.family_percent, present: m.families_present, eligible: m.families_total }))
+      : monthly;
   // The server orders by member %, so family mode re-sorts: best first, nothing-held last.
   const chartRanking =
     by === "family"
@@ -125,6 +128,8 @@ function Dashboard() {
           )
       : ranking;
   const held = monthly.reduce((t, m) => t + m.held, 0);
+  // A missed gathering is a 0%, not an empty month, so the chart shows whenever any month has a figure.
+  const anyFigure = monthly.some((m) => m.percent !== null || m.family_percent !== null);
   const rangeLabel = `${periodLabel(from)} – ${periodLabel(to)}`;
 
   const missedRows: MissedRow[] = missed.map((m) => ({ ...m, _id: `${m.anbiyam_id}-${m.period}` }));
@@ -271,10 +276,10 @@ function Dashboard() {
             <StatCard label="Missed" value={missed.length} hint="Due, but never held" icon="event_busy" />
           </div>
 
-          <Section title="Attendance by month" hint={`${by === "family" ? "Families present" : "Members present"} ÷ eligible, ${rangeLabel}. A gap is a month with no verified gathering. A family counts as present when any member came.`}>
+          <Section title="Attendance by month" hint={`${by === "family" ? "Families present" : "Members present"} ÷ everyone in the Anbiyams shown, ${rangeLabel}. A missed gathering counts its whole Anbiyam as absent; upcoming, cancelled and unverified ones count for nothing. A family counts as present when any member came.`}>
             <div className={card} style={cardStyle}>
-              {held === 0 ? (
-                <EmptyState icon="monitoring" title="No gatherings held yet" description="Attendance appears here once a gathering in this range is marked." />
+              {!anyFigure ? (
+                <EmptyState icon="monitoring" title="No attendance yet" description="Attendance appears here once a gathering in this range is marked, or is missed." />
               ) : (
                 <>
                   <AttendanceLine monthly={chartMonthly} />
@@ -299,7 +304,7 @@ function Dashboard() {
                             <tr key={m.period} className="border-t" style={{ borderColor: "#e2e8f0" }}>
                               <td className="py-1 pr-3">{periodLabel(m.period)}</td>
                               <td className="py-1 pr-3">{m.held}</td>
-                              <td className="py-1 pr-3">{m.held ? `${m.present} / ${m.eligible}` : "—"}</td>
+                              <td className="py-1 pr-3">{m.eligible ? `${m.present} / ${m.eligible}` : "—"}</td>
                               <td className="py-1 pr-3">{m.percent === null ? "—" : `${m.percent}%`}</td>
                               <td className="py-1 pr-3">{m.families_total ? `${m.families_present} / ${m.families_total}` : "—"}</td>
                               <td className="py-1">{m.family_percent === null ? "—" : `${m.family_percent}%`}</td>

@@ -34,8 +34,8 @@ function fit(text: string, maxChars: number) {
 /**
  * Every Anbiyam's attendance over the range, best first. One row per
  * Anbiyam: label above, bar below, so a long Tamil name never squeezes the
- * bar on a phone. An Anbiyam that held nothing says so rather than drawing a
- * zero it did not earn.
+ * bar on a phone. An Anbiyam with nothing held or missed says so; one that
+ * only missed shows the 0% it earned.
  */
 export default function RankingBars({ ranking }: { ranking: Row[] }) {
   const [ref, width] = useContainerWidth<HTMLDivElement>();
@@ -70,7 +70,9 @@ export default function RankingBars({ ranking }: { ranking: Row[] }) {
           const tip =
             r.percent === null
               ? `${r.code} ${anbiyamName(r)}: no gatherings held`
-              : `${r.code} ${anbiyamName(r)}: ${r.percent}% over ${r.held} gathering${r.held === 1 ? "" : "s"}`;
+              : r.held === 0
+                ? `${r.code} ${anbiyamName(r)}: ${r.percent}%, missed every gathering due`
+                : `${r.code} ${anbiyamName(r)}: ${r.percent}% over ${r.held} gathering${r.held === 1 ? "" : "s"} held`;
           return (
             <g key={r.anbiyam_id} className="group">
               <title>{tip}</title>
