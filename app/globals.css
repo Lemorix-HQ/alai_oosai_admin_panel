@@ -369,6 +369,36 @@ body {
   }
 }
 
+/* Disabled solid buttons.
+   A coloured fill faded with `opacity` drags its label toward the page colour
+   and the text becomes hard to read (white on a half-faded blue). Any disabled
+   button that carries a solid brand/status fill gets one neutral, legible
+   disabled look instead: muted surface, muted text, not-allowed cursor.
+   Unlayered with !important because the fills are inline styles. */
+button:disabled:is(
+    [style*="background-color: var(--primary)"],
+    [style*="background-color:var(--primary)"],
+    [style*="background-color: var(--error)"],
+    [style*="background-color:var(--error)"],
+    [style*="background-color: var(--success)"],
+    [style*="background-color:var(--success)"],
+    [style*="background-color: var(--warning)"],
+    [style*="background-color:var(--warning)"],
+    [style*="background-color: var(--on-error-container)"],
+    [style*="background-color:var(--on-error-container)"],
+    [style*="background-color: var(--on-success-container)"],
+    [style*="background-color:var(--on-success-container)"],
+    [style*="background-color: var(--on-warning-container)"],
+    [style*="background-color:var(--on-warning-container)"],
+    .bg-primary
+  ) {
+  background-color: var(--surface-container-high) !important;
+  color: var(--on-surface-variant) !important;
+  opacity: 1 !important;
+  box-shadow: none !important;
+  cursor: not-allowed;
+}
+
 /* Keyboard focus: one visible ring everywhere. In the base layer so a
    component's own `outline-none` utility still wins. */
 @layer base {

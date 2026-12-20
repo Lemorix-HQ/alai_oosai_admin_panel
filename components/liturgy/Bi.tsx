@@ -1,4 +1,4 @@
-/** A bilingual label: Tamil first, English beneath in smaller muted text. */
+/** A bilingual label: Tamil first, English beneath in smaller text. The English inherits the parent colour (dimmed by opacity), so it stays readable inside coloured buttons.. */
 export default function Bi({
   ta,
   en,
@@ -11,7 +11,7 @@ export default function Bi({
   return (
     <span className={`inline-flex flex-col leading-tight ${className}`}>
       <span>{ta}</span>
-      {en ? <span className="text-[11px] font-normal text-on-surface-variant">{en}</span> : null}
+      {en ? <span className="text-[11px] font-normal opacity-80">{en}</span> : null}
     </span>
   );
 }
