@@ -267,7 +267,7 @@ export default function NewReportPage() {
                   </span>
                   Upload Guidelines
                 </h4>
-                <ul className="space-y-4 text-sm" style={{ color: "color-mix(in srgb, var(--surface-container-lowest) 80%, transparent)" }}>
+                <ul className="space-y-4 text-sm" style={{ color: "color-mix(in srgb, var(--on-primary) 85%, transparent)" }}>
                   <li className="flex gap-3">
                     <span className="material-symbols-outlined text-sm mt-0.5" style={{ color: "var(--primary-container)" }}>
                       check_circle

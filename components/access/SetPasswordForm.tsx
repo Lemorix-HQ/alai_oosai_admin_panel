@@ -74,7 +74,7 @@ export default function SetPasswordForm({ token, mode }: { token: string; mode: 
         At least 8 characters, with one letter and one number.
       </p>
       {apiError && (
-        <p className="text-sm text-error bg-error-container border border-error/30 rounded-lg px-3 py-2">
+        <p className="text-sm text-on-error-container bg-error-container border border-error/30 rounded-lg px-3 py-2">
           {apiError}
         </p>
       )}

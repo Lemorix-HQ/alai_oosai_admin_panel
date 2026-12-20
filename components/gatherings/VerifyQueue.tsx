@@ -143,7 +143,7 @@ export default function VerifyQueue() {
             disabled={!reason.trim() || sendBack.isPending}
             onClick={returnIt}
             className="px-5 py-2.5 rounded-lg text-sm font-bold disabled:opacity-50"
-            style={{ backgroundColor: "var(--on-error-container)", color: "var(--on-primary)" }}
+            style={{ backgroundColor: "var(--error)", color: "var(--on-error)" }}
           >
             {sendBack.isPending ? "Sending…" : "Send back"}
           </button>

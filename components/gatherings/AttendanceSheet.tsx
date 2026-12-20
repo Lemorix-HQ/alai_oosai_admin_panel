@@ -340,7 +340,7 @@ export default function AttendanceSheet({
         <div
           role="status"
           className="fixed left-1/2 -translate-x-1/2 bottom-24 z-[70] px-4 py-2.5 rounded-lg text-sm font-semibold shadow-lg"
-          style={{ backgroundColor: "var(--on-success-container)", color: "var(--on-primary)" }}
+          style={{ backgroundColor: "var(--success)", color: "var(--on-success)" }}
         >
           {canVerify ? "Attendance saved" : "Attendance saved — sent for verification"}
         </div>

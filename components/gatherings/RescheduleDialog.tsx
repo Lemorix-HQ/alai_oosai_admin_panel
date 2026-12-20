@@ -113,7 +113,7 @@ export default function RescheduleDialog({
             style={
               move
                 ? { backgroundColor: "var(--primary)", color: "var(--on-primary)" }
-                : { backgroundColor: "var(--on-error-container)", color: "var(--on-primary)" }
+                : { backgroundColor: "var(--error)", color: "var(--on-error)" }
             }
           >
             {reschedule.isPending

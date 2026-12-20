@@ -382,7 +382,7 @@ export default function NewEventPage() {
                 )}
                 <button
                   className="px-6 py-2.5 rounded-lg font-bold hover:brightness-95 active:scale-95 transition-all shadow-sm mt-4"
-                  style={{ backgroundColor: "var(--on-warning-container)", color: "var(--on-warning-container)" }}
+                  style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}
                   type="button"
                 >
                   Browse File
@@ -411,7 +411,7 @@ export default function NewEventPage() {
             </Link>
             <button
               className="px-8 py-3 rounded-lg font-bold flex items-center gap-2 shadow-lg hover:brightness-95 active:scale-95 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
-              style={{ backgroundColor: "var(--on-warning-container)", color: "var(--on-warning-container)" }}
+              style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}
               type="submit"
               disabled={formik.isSubmitting}
               onClick={() => formik.handleSubmit()}
@@ -462,7 +462,7 @@ export default function NewEventPage() {
           </div>
           <div>
             <h5 className="font-bold mb-1">AI Assist</h5>
-            <p className="text-sm leading-relaxed" style={{ color: "color-mix(in srgb, var(--surface-container-lowest) 70%, transparent)" }}>
+            <p className="text-sm leading-relaxed" style={{ color: "color-mix(in srgb, var(--on-primary) 85%, transparent)" }}>
               Let our system generate a draft description based on your title.
             </p>
           </div>

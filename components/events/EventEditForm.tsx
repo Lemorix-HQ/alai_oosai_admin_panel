@@ -359,7 +359,7 @@ export default function EventEditForm({ event }: EventEditFormProps) {
                       style={{ backgroundColor: "var(--surface-container)", borderColor: "var(--outline-variant)" }}
                     >
                       <div className="flex items-center gap-4">
-                        <div className="w-32 h-24 rounded-lg overflow-hidden flex-shrink-0 shadow-sm border border-white bg-primary-container">
+                        <div className="w-32 h-24 rounded-lg overflow-hidden flex-shrink-0 shadow-sm border border-surface-container-lowest bg-primary-container">
                           <div className="w-full h-full flex items-center justify-center text-primary text-xs font-bold">
                             Current image
                           </div>

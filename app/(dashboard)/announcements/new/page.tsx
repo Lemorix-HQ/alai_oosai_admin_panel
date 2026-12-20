@@ -623,7 +623,7 @@ export default function NewAnnouncementPage() {
               </Link>
               <button
                 className="px-8 py-3 rounded-lg font-bold flex items-center gap-2 shadow-lg hover:brightness-95 active:scale-95 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
-                style={{ backgroundColor: "var(--on-warning-container)", color: "var(--on-primary)" }}
+                style={{ backgroundColor: "var(--warning)", color: "var(--on-warning)" }}
                 type="submit"
                 disabled={formik.isSubmitting}
               >

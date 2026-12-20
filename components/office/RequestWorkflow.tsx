@@ -114,7 +114,7 @@ export default function RequestWorkflow({ request }: { request: RequestStaffView
             </BField>
             <div className="flex gap-2 justify-end">
               <button type="button" onClick={() => { setRejecting(false); setError(null); }} className="px-4 py-2 rounded-lg border text-sm" style={{ borderColor: "var(--outline-variant)" }}><Bi ta="மூடு" en="Cancel" /></button>
-              <button type="button" disabled={update.isPending || !publicNote.trim()} onClick={submitReject} className={btn} style={{ backgroundColor: "var(--on-error-container)", color: "var(--on-primary)" }}><Bi ta="நிராகரி" en="Reject" /></button>
+              <button type="button" disabled={update.isPending || !publicNote.trim()} onClick={submitReject} className={btn} style={{ backgroundColor: "var(--error)", color: "var(--on-error)" }}><Bi ta="நிராகரி" en="Reject" /></button>
             </div>
           </div>
         )}

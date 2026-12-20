@@ -316,7 +316,7 @@ function BookingRow({ b }: { b: IntentionBooking }) {
             <button type="button" onClick={() => { setCancelling(false); setError(null); }} className="px-3 py-1.5 rounded-lg border text-xs font-medium" style={{ borderColor: "var(--outline-variant)" }}>
               <Bi ta="வேண்டாம்" en="Keep" />
             </button>
-            <button type="button" onClick={cancel} disabled={update.isPending} className="px-3 py-1.5 rounded-lg text-xs font-bold text-on-primary disabled:opacity-50" style={{ backgroundColor: "var(--error)" }}>
+            <button type="button" onClick={cancel} disabled={update.isPending} className="px-3 py-1.5 rounded-lg text-xs font-bold disabled:opacity-50" style={{ backgroundColor: "var(--error)", color: "var(--on-error)" }}>
               {update.isPending ? "…" : <Bi ta="ரத்து செய்" en="Cancel booking" />}
             </button>
           </div>

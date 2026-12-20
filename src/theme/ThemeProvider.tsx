@@ -20,8 +20,12 @@ function resolve(choice: ThemeChoice): "light" | "dark" {
 }
 
 function readChoice(): ThemeChoice {
-  const v = localStorage.getItem(STORAGE_KEY);
-  return v === "light" || v === "dark" ? v : "system";
+  try {
+    const v = localStorage.getItem(STORAGE_KEY);
+    return v === "light" || v === "dark" ? v : "system";
+  } catch {
+    return "system"; // storage blocked: follow the OS
+  }
 }
 
 // A tiny external store: the stored choice and the OS preference are both
@@ -75,8 +79,13 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }, [resolved]);
 
   const setChoice = useCallback((c: ThemeChoice) => {
-    if (c === "system") localStorage.removeItem(STORAGE_KEY);
-    else localStorage.setItem(STORAGE_KEY, c);
+    try {
+      if (c === "system") localStorage.removeItem(STORAGE_KEY);
+      else localStorage.setItem(STORAGE_KEY, c);
+    } catch {
+      /* storage blocked: the choice lasts for this page only */
+    }
+    document.documentElement.classList.toggle("dark", resolve(c) === "dark");
     window.dispatchEvent(new Event(CHANGED));
   }, []);
 
