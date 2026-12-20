@@ -15,7 +15,7 @@ export default async function AcceptInvitePage({
   if (!token) {
     return (
       <AuthCard title="This link is not valid">
-        <p className="text-sm text-center" style={{ color: "#596065" }}>
+        <p className="text-sm text-center" style={{ color: "var(--on-surface-variant)" }}>
           The invitation link is incomplete. Open it directly from the email, or ask
           your parish office to send a new one.
         </p>
@@ -28,7 +28,7 @@ export default async function AcceptInvitePage({
   if (!res.success || !res.data || res.data.purpose !== "invite") {
     return (
       <AuthCard title="This link is not valid">
-        <p className="text-sm text-center" style={{ color: "#596065" }}>
+        <p className="text-sm text-center" style={{ color: "var(--on-surface-variant)" }}>
           Ask your parish office to send a new invitation.
         </p>
       </AuthCard>
@@ -38,7 +38,7 @@ export default async function AcceptInvitePage({
   if (res.data.expired) {
     return (
       <AuthCard title="This invitation has expired">
-        <p className="text-sm text-center" style={{ color: "#596065" }}>
+        <p className="text-sm text-center" style={{ color: "var(--on-surface-variant)" }}>
           Invitations are valid for seven days. Ask your parish office to send a new one.
         </p>
       </AuthCard>
@@ -55,7 +55,7 @@ export default async function AcceptInvitePage({
       }
     >
       <SetPasswordForm token={token} mode="invite" />
-      <p className="text-xs text-center mt-6" style={{ color: "#596065" }}>
+      <p className="text-xs text-center mt-6" style={{ color: "var(--on-surface-variant)" }}>
         You will sign in with {res.data.email}.{" "}
         <Link href="/login" className="underline">
           Already set up?

@@ -502,7 +502,7 @@ export default function HouseholdMemberFields({
       </Field>
 
       {askPhone && (
-        <label className="flex items-start gap-2 text-sm" style={{ color: "#596065" }}>
+        <label className="flex items-start gap-2 text-sm" style={{ color: "var(--on-surface-variant)" }}>
           <input
             type="checkbox"
             className="mt-1"
@@ -513,7 +513,7 @@ export default function HouseholdMemberFields({
           />
           <span>
             இவருக்கு சொந்த எண் இல்லை, குடும்ப எண்ணையே பயன்படுத்துகிறார்
-            <span className="block text-xs text-slate-500">
+            <span className="block text-xs text-on-surface-variant">
               This person has no number of their own and uses the household&apos;s.
             </span>
           </span>
@@ -544,7 +544,7 @@ export default function HouseholdMemberFields({
         />
       ))}
 
-      <div className="border-t pt-3" style={{ borderColor: "#e2e8f0" }}>
+      <div className="border-t pt-3" style={{ borderColor: "var(--outline-variant)" }}>
         <JobSeekingFields
           value={v.job_seeking}
           onChange={(job_seeking) => set({ job_seeking })}
@@ -597,8 +597,8 @@ function ActivityBlock({
   const set = (patch: Partial<ActivityDraft>) => onChange({ ...a, ...patch });
 
   return (
-    <div className="border-t pt-3" style={{ borderColor: "#e2e8f0" }}>
-      <label className="flex items-center gap-2 font-bold" style={{ color: "#0D5C63" }}>
+    <div className="border-t pt-3" style={{ borderColor: "var(--outline-variant)" }}>
+      <label className="flex items-center gap-2 font-bold" style={{ color: "var(--primary)" }}>
         <input
           type="checkbox"
           checked={a.on}

@@ -37,8 +37,8 @@ export default function PermissionRow({
           disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
         }`}
         style={{
-          borderColor: checked ? "#0D5C63" : "#e2e8f0",
-          backgroundColor: checked ? "#f0fdfc" : "#ffffff",
+          borderColor: checked ? "var(--primary)" : "var(--outline-variant)",
+          backgroundColor: checked ? "var(--primary-tint)" : "var(--surface-container-lowest)",
         }}
       >
         <input
@@ -59,24 +59,24 @@ export default function PermissionRow({
                    transition-opacity duration-150
                    group-hover:opacity-100 group-hover:visible
                    group-focus-within:opacity-100 group-focus-within:visible"
-        style={{ borderColor: "#cbd5e1", backgroundColor: "#ffffff" }}
+        style={{ borderColor: "var(--outline-variant)", backgroundColor: "var(--surface-container-lowest)" }}
       >
-        <p className="text-xs font-bold leading-snug" style={{ color: "#0D5C63" }}>
+        <p className="text-xs font-bold leading-snug" style={{ color: "var(--primary)" }}>
           {help.title}
         </p>
-        <p className="mt-1 text-xs leading-snug" style={{ color: "#475569" }}>
+        <p className="mt-1 text-xs leading-snug" style={{ color: "var(--on-surface-variant)" }}>
           {help.description}
         </p>
         {help.note && (
           <p
             className="mt-1.5 rounded px-1.5 py-1 text-[11px] leading-snug"
-            style={{ backgroundColor: "#fef3c7", color: "#92400e" }}
+            style={{ backgroundColor: "var(--warning-container)", color: "var(--on-warning-container)" }}
           >
             {help.note}
           </p>
         )}
         {disabled && (
-          <p className="mt-1.5 text-[11px] leading-snug" style={{ color: "#92400e" }}>
+          <p className="mt-1.5 text-[11px] leading-snug" style={{ color: "var(--on-warning-container)" }}>
             You do not hold this yourself, so you cannot grant it.
           </p>
         )}

@@ -47,7 +47,7 @@ function LoginForm() {
   return (
     <form className="w-full space-y-5" onSubmit={formik.handleSubmit}>
       {justReset && (
-        <p className="text-sm text-green-700 bg-green-50 border border-green-200 rounded-lg px-3 py-2">
+        <p className="text-sm text-success bg-success-container border border-success/30 rounded-lg px-3 py-2">
           Password updated. Sign in with your new password.
         </p>
       )}
@@ -55,7 +55,7 @@ function LoginForm() {
       <div className="space-y-2">
         <label
           className="block text-xs font-bold uppercase tracking-wider"
-          style={{ color: "#596065" }}
+          style={{ color: "var(--on-surface-variant)" }}
           htmlFor="email"
         >
           Email
@@ -66,20 +66,20 @@ function LoginForm() {
           type="email"
           autoComplete="username"
           className="w-full px-4 py-3 border rounded-lg text-sm focus:outline-none focus:ring-2"
-          style={{ borderColor: "#abb3b9" }}
+          style={{ borderColor: "var(--outline-variant)" }}
           value={formik.values.email}
           onChange={formik.handleChange}
           onBlur={formik.handleBlur}
         />
         {formik.touched.email && formik.errors.email && (
-          <p className="text-xs text-red-600">{formik.errors.email}</p>
+          <p className="text-xs text-error">{formik.errors.email}</p>
         )}
       </div>
 
       <div className="space-y-2">
         <label
           className="block text-xs font-bold uppercase tracking-wider"
-          style={{ color: "#596065" }}
+          style={{ color: "var(--on-surface-variant)" }}
           htmlFor="password"
         >
           Password
@@ -90,18 +90,18 @@ function LoginForm() {
           type="password"
           autoComplete="current-password"
           className="w-full px-4 py-3 border rounded-lg text-sm focus:outline-none focus:ring-2"
-          style={{ borderColor: "#abb3b9" }}
+          style={{ borderColor: "var(--outline-variant)" }}
           value={formik.values.password}
           onChange={formik.handleChange}
           onBlur={formik.handleBlur}
         />
         {formik.touched.password && formik.errors.password && (
-          <p className="text-xs text-red-600">{formik.errors.password}</p>
+          <p className="text-xs text-error">{formik.errors.password}</p>
         )}
       </div>
 
       {apiError && (
-        <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+        <p className="text-sm text-error bg-error-container border border-error/30 rounded-lg px-3 py-2">
           {apiError}
         </p>
       )}
@@ -109,14 +109,14 @@ function LoginForm() {
       <button
         type="submit"
         disabled={formik.isSubmitting}
-        className="w-full py-3 rounded-lg text-white font-semibold text-sm disabled:opacity-60 cursor-pointer"
-        style={{ backgroundColor: "#0d5c63" }}
+        className="w-full py-3 rounded-lg text-on-primary font-semibold text-sm disabled:opacity-60 cursor-pointer"
+        style={{ backgroundColor: "var(--primary)" }}
       >
         {formik.isSubmitting ? "Signing in…" : "Sign in"}
       </button>
 
       <p className="text-center">
-        <Link href="/forgot-password" className="text-xs font-medium underline" style={{ color: "#0d5c63" }}>
+        <Link href="/forgot-password" className="text-xs font-medium underline" style={{ color: "var(--primary)" }}>
           Forgot password?
         </Link>
       </p>
@@ -127,18 +127,18 @@ function LoginForm() {
 export default function LoginPage() {
   return (
     <div className="bg-login-gradient min-h-screen flex items-center justify-center p-6">
-      <main className="w-full max-w-[400px] bg-white rounded-lg shadow-2xl p-10 flex flex-col items-center">
+      <main className="w-full max-w-[400px] bg-surface-container-lowest rounded-lg shadow-2xl p-10 flex flex-col items-center">
         <header className="flex flex-col items-center mb-8">
           <div
             className="w-14 h-14 rounded-full flex items-center justify-center mb-4 shadow-inner"
-            style={{ backgroundColor: "#0d5c63" }}
+            style={{ backgroundColor: "var(--primary)" }}
           >
-            <span className="text-white font-extrabold text-lg tracking-tighter">AO</span>
+            <span className="text-on-primary font-extrabold text-lg tracking-tighter">AO</span>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight" style={{ color: "#0d5c63" }}>
+          <h1 className="text-2xl font-bold tracking-tight" style={{ color: "var(--primary)" }}>
             Alai Oosai Admin
           </h1>
-          <p className="text-sm font-medium mt-1" style={{ color: "#596065" }}>
+          <p className="text-sm font-medium mt-1" style={{ color: "var(--on-surface-variant)" }}>
             Parish Admin Portal
           </p>
         </header>

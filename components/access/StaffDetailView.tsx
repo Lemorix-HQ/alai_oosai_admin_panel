@@ -36,9 +36,9 @@ function ScopeSummary({ a, mandalams, anbiyams }: {
   const fromRole = roleScopeOf(a);
   if (fromRole.length) {
     return (
-      <span className="text-xs text-slate-500">
+      <span className="text-xs text-on-surface-variant">
         Anbiyams: {codesOf(fromRole, anbiyams)}{" "}
-        <span className="text-slate-400">(from the role)</span>
+        <span className="text-outline">(from the role)</span>
       </span>
     );
   }
@@ -46,12 +46,12 @@ function ScopeSummary({ a, mandalams, anbiyams }: {
     const names = a.scope_mandalam_ids.map(
       (id) => mandalams.find((m) => m._id === id)?.name ?? id.slice(-6),
     );
-    return <span className="text-xs text-slate-500">Mandalams: {names.join(", ")}</span>;
+    return <span className="text-xs text-on-surface-variant">Mandalams: {names.join(", ")}</span>;
   }
   if (a.scope_anbiyam_ids?.length) {
-    return <span className="text-xs text-slate-500">Anbiyams: {codesOf(a.scope_anbiyam_ids, anbiyams)}</span>;
+    return <span className="text-xs text-on-surface-variant">Anbiyams: {codesOf(a.scope_anbiyam_ids, anbiyams)}</span>;
   }
-  return <span className="text-xs text-slate-500">Whole parish</span>;
+  return <span className="text-xs text-on-surface-variant">Whole parish</span>;
 }
 
 /**
@@ -81,21 +81,21 @@ function AccountStatus({
   const [email, setEmail] = useState(staff.email ?? "");
 
   const state = staff.password_set_at
-    ? { label: "Active", tone: "#166534", note: "They have set a password and can sign in." }
+    ? { label: "Active", tone: "var(--on-success-container)", note: "They have set a password and can sign in." }
     : staff.invited_at
       ? {
           label: "Invited",
-          tone: "#92400e",
+          tone: "var(--on-warning-container)",
           note: `Invitation sent ${formatDate(staff.invited_at)}. It expires seven days after that.`,
         }
-      : { label: "Never invited", tone: "#991b1b", note: "They cannot sign in until an invitation is sent." };
+      : { label: "Never invited", tone: "var(--on-error-container)", note: "They cannot sign in until an invitation is sent." };
 
   return (
-    <div className="rounded-lg border border-slate-200 p-4 space-y-3">
+    <div className="rounded-lg border border-outline-variant p-4 space-y-3">
       <span className="text-xs font-bold uppercase tracking-wider" style={{ color: state.tone }}>
         {state.label}
       </span>
-      <p className="text-xs text-slate-500">{state.note}</p>
+      <p className="text-xs text-on-surface-variant">{state.note}</p>
 
       {!staff.email && (
         <Field label="Email" hint="This account was created before email sign-in. Add an address to invite them.">
@@ -107,12 +107,12 @@ function AccountStatus({
         type="button"
         disabled={sending || (!staff.email && !email.trim())}
         onClick={() => onInvite(staff.email ? undefined : email.trim())}
-        className="text-sm font-semibold px-4 py-2 rounded-lg text-white disabled:opacity-60 cursor-pointer"
-        style={{ backgroundColor: "#0d5c63" }}
+        className="text-sm font-semibold px-4 py-2 rounded-lg text-on-primary disabled:opacity-60 cursor-pointer"
+        style={{ backgroundColor: "var(--primary)" }}
       >
         {sending ? "Sending…" : staff.invited_at ? "Resend invite" : "Send invite"}
       </button>
-      <p className="text-xs text-slate-400">
+      <p className="text-xs text-outline">
         Sending a new invitation stops the previous link working.
       </p>
       {result && (
@@ -120,7 +120,7 @@ function AccountStatus({
           className="text-xs"
           // Delivery, not HTTP status: the request succeeds even when the mail
           // server is down, and a green "could not be sent" reads as success.
-          style={{ color: result.success && result.data?.delivered ? "#166534" : "#991b1b" }}
+          style={{ color: result.success && result.data?.delivered ? "var(--on-success-container)" : "var(--on-error-container)" }}
         >
           {result.message}
         </p>
@@ -155,8 +155,8 @@ export default function StaffDetailView({ userId }: { userId: string }) {
   const mandalams = (mandalamRes?.data ?? []) as Mandalam[];
   const anbiyams = (anbiyamRes?.data ?? []) as Anbiyam[];
 
-  if (isLoading) return <p className="text-sm text-slate-500">Loading…</p>;
-  if (!user) return <p className="text-sm text-slate-500">User not found.</p>;
+  if (isLoading) return <p className="text-sm text-on-surface-variant">Loading…</p>;
+  if (!user) return <p className="text-sm text-on-surface-variant">User not found.</p>;
 
   const active = (user.assignments ?? []).filter((a) => a.status === "active");
   const past = (user.assignments ?? []).filter((a) => a.status !== "active");
@@ -190,19 +190,19 @@ export default function StaffDetailView({ userId }: { userId: string }) {
           <div className="flex items-center gap-3 mb-4">
             <Avatar name={user.name} photo={user.photo} size={56} />
             <div>
-              <p className="font-bold" style={{ color: "#2c3338" }}>{user.name}</p>
-              <p className="text-xs" style={{ color: "#596065" }}>
+              <p className="font-bold" style={{ color: "var(--on-surface)" }}>{user.name}</p>
+              <p className="text-xs" style={{ color: "var(--on-surface-variant)" }}>
                 {isSelf ? "Your own account — change your photo on My Profile." : "Set by this person on their own profile."}
               </p>
             </div>
           </div>
           <dl className="grid sm:grid-cols-2 gap-3 text-sm">
             <div>
-              <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Name</dt>
+              <dt className="text-[11px] font-bold uppercase tracking-wider text-outline">Name</dt>
               <dd className="font-semibold">{user.name}</dd>
             </div>
             <div>
-              <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Phone</dt>
+              <dt className="text-[11px] font-bold uppercase tracking-wider text-outline">Phone</dt>
               <dd>{user.phone ?? "—"}</dd>
             </div>
             <div>
@@ -210,15 +210,15 @@ export default function StaffDetailView({ userId }: { userId: string }) {
                   along — AccountStatus below reads it to decide whether to ask
                   for one — but nothing ever put it on the screen, so the page
                   could not answer "which address does this person use". */}
-              <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Email</dt>
+              <dt className="text-[11px] font-bold uppercase tracking-wider text-outline">Email</dt>
               <dd className="break-all">{user.email ?? "—"}</dd>
             </div>
             <div>
-              <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Account type</dt>
+              <dt className="text-[11px] font-bold uppercase tracking-wider text-outline">Account type</dt>
               <dd>{user.account_type.replace("_", " ")}</dd>
             </div>
             <div>
-              <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Status</dt>
+              <dt className="text-[11px] font-bold uppercase tracking-wider text-outline">Status</dt>
               <dd>
                 <StatusPill
                   label={user.status.replace("_", " ")}
@@ -230,7 +230,7 @@ export default function StaffDetailView({ userId }: { userId: string }) {
           {user.status === "deleted" && (
             <p
               className="mt-3 px-3 py-2.5 rounded-lg text-xs font-medium"
-              style={{ backgroundColor: "#fef2f2", color: "#991b1b" }}
+              style={{ backgroundColor: "var(--error-container)", color: "var(--on-error-container)" }}
             >
               Deleted{user.deleted_at ? ` on ${formatDate(user.deleted_at)}` : ""}. This account cannot sign in and holds no roles.
               It is kept so the records it made still show who made them.
@@ -248,24 +248,24 @@ export default function StaffDetailView({ userId }: { userId: string }) {
 
         <FormCard title={`Active roles (${active.length})`}>
           {active.length === 0 ? (
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-on-surface-variant">
               No roles. This account can sign in and see nothing.
             </p>
           ) : (
-            <ul className="divide-y" style={{ borderColor: "#e2e8f0" }}>
+            <ul className="divide-y" style={{ borderColor: "var(--outline-variant)" }}>
               {active.map((a) => (
                 <li key={a._id} className="py-3 flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="font-semibold text-sm" style={{ color: "#0D5C63" }}>
+                    <p className="font-semibold text-sm" style={{ color: "var(--primary)" }}>
                       {roleOf(a).name}
                     </p>
                     <ScopeSummary a={a} mandalams={mandalams} anbiyams={anbiyams} />
-                    {a.note && <p className="text-xs text-slate-500 mt-0.5">{a.note}</p>}
+                    {a.note && <p className="text-xs text-on-surface-variant mt-0.5">{a.note}</p>}
                   </div>
                   {!isSelf && (
                     <ConfirmDialog
                       trigger={
-                        <button className="text-xs font-bold shrink-0" style={{ color: "#dc2626" }}>
+                        <button className="text-xs font-bold shrink-0" style={{ color: "var(--error)" }}>
                           Revoke
                         </button>
                       }
@@ -289,8 +289,8 @@ export default function StaffDetailView({ userId }: { userId: string }) {
             <ul className="space-y-2 text-sm">
               {past.map((a) => (
                 <li key={a._id} className="flex items-center justify-between gap-3">
-                  <span className="text-slate-600">{roleOf(a).name}</span>
-                  <span className="text-xs text-slate-400">
+                  <span className="text-on-surface-variant">{roleOf(a).name}</span>
+                  <span className="text-xs text-outline">
                     {a.status}
                     {a.revoked_on ? ` · ${formatDate(a.revoked_on)}` : ""}
                   </span>
@@ -305,14 +305,14 @@ export default function StaffDetailView({ userId }: { userId: string }) {
           description="The union of every active role. This is what the API will actually allow."
         >
           {(user.effective_permissions ?? []).length === 0 ? (
-            <p className="text-sm text-slate-500">None.</p>
+            <p className="text-sm text-on-surface-variant">None.</p>
           ) : (
             <div className="flex flex-wrap gap-1.5">
               {user.effective_permissions.map((p) => (
                 <span
                   key={p}
                   className="px-2 py-1 rounded text-[11px] font-mono"
-                  style={{ backgroundColor: "#f1f5f9", color: "#475569" }}
+                  style={{ backgroundColor: "var(--surface-container)", color: "var(--on-surface-variant)" }}
                 >
                   {p}
                 </span>
@@ -325,10 +325,10 @@ export default function StaffDetailView({ userId }: { userId: string }) {
       <div className="lg:col-span-1">
         {isSelf ? (
           <FormCard title="Your own access">
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-on-surface-variant">
               This is your account, so the roles above are shown for reference only.
             </p>
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-on-surface-variant">
               Nobody changes their own access, however senior they are — granting
               yourself a role would leave no one but you in the trail. Ask a super
               admin to add or remove one.
@@ -352,7 +352,7 @@ export default function StaffDetailView({ userId }: { userId: string }) {
             </Field>
 
             {selectedRole && (
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-on-surface-variant">
                 {selectedRole.permissions.length} permissions
               </p>
             )}
@@ -364,7 +364,7 @@ export default function StaffDetailView({ userId }: { userId: string }) {
               <Field label="Scope" hint="Set on the role itself. Edit the role to change it.">
                 <p
                   className="px-3 py-2 rounded-lg border text-sm"
-                  style={{ borderColor: "#dce3e9", backgroundColor: "#f0fdfc", color: "#0D5C63" }}
+                  style={{ borderColor: "var(--outline-variant)", backgroundColor: "var(--primary-tint)", color: "var(--primary)" }}
                 >
                   {codesOf(selectedRole!.scope_anbiyam_ids, anbiyams)}
                 </p>
@@ -395,7 +395,7 @@ export default function StaffDetailView({ userId }: { userId: string }) {
                     setScopeIds(Array.from(e.target.selectedOptions, (o) => o.value))
                   }
                   className="w-full px-3 py-2 rounded-lg border text-sm outline-none"
-                  style={{ borderColor: "#dce3e9" }}
+                  style={{ borderColor: "var(--outline-variant)" }}
                 >
                   {(scopeType === "mandalam" ? mandalams : anbiyams).map((s) => (
                     <option key={s._id} value={s._id}>

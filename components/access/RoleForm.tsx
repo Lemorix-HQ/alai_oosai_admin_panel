@@ -201,7 +201,7 @@ export default function RoleForm({
         description="Hover or tap any permission to see what it does. Greyed rows are permissions you do not hold yourself, so you cannot grant them."
       >
         {isLoading ? (
-          <p className="text-sm text-slate-500">Loading the permission catalogue…</p>
+          <p className="text-sm text-on-surface-variant">Loading the permission catalogue…</p>
         ) : (
           <div className="space-y-4">
             {groups.map((group) => {
@@ -210,7 +210,7 @@ export default function RoleForm({
               return (
                 <div key={group.area}>
                   <div className="flex items-center justify-between mb-1.5">
-                    <h3 className="text-xs font-bold uppercase tracking-wider" style={{ color: "#596065" }}>
+                    <h3 className="text-xs font-bold uppercase tracking-wider" style={{ color: "var(--on-surface-variant)" }}>
                       {AREA_LABEL[group.area] ?? group.area}
                     </h3>
                     {all.length > 0 && (
@@ -218,7 +218,7 @@ export default function RoleForm({
                         type="button"
                         onClick={() => toggleArea(group.area, !allOn)}
                         className="text-[11px] font-bold"
-                        style={{ color: "#0D5C63" }}
+                        style={{ color: "var(--primary)" }}
                       >
                         {allOn ? "Clear" : "Select all"}
                       </button>
