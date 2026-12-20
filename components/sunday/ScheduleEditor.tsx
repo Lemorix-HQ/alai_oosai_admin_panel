@@ -200,6 +200,10 @@ function AddRow({ day, onPatch }: { day: ScheduleDayView; onPatch: (p: { add_row
   const [church, setChurch] = useState("");
   const [error, setError] = useState<string | null>(null);
 
+  const hint = type === "note"
+    ? "அச்சுத் தாளில் மட்டும் ஒரு வரி; அட்டவணையில் சேராது. / A line on the printed sheet only; not added to the Mass timetable."
+    : "உண்மையான திருப்பலி/வழிபாடு உருவாகும்; நேரம் தேவை. / Creates a real Mass/service in the timetable; time required.";
+
   async function submit() {
     setError(null);
     if (!text.trim()) { setError("உரை தேவை / Text required"); return; }
@@ -215,26 +219,22 @@ function AddRow({ day, onPatch }: { day: ScheduleDayView; onPatch: (p: { add_row
   }
 
   return (
-    <div className="no-print flex flex-wrap items-center gap-2 px-4 py-3 border-t" style={{ borderColor: "var(--outline-variant)" }}>
-      <select className="border rounded-md px-2 py-1 text-sm" style={{ borderColor: "var(--outline-variant)" }} value={type} onChange={(e) => setType(e.target.value as typeof type)} aria-label="வகை / Type">
-        <option value="note">அச்சுக் குறிப்பு மட்டும் / Printed note only</option>
-        <option value="mass">புதிய திருப்பலி (அட்டவணையில் சேரும்) / New Mass (adds to timetable)</option>
-        <option value="service">புதிய வழிபாடு (அட்டவணையில் சேரும்) / New service (adds to timetable)</option>
+    <div className="no-print flex flex-wrap md:flex-nowrap items-center gap-2 px-4 py-3 border-t" style={{ borderColor: "var(--outline-variant)" }}>
+      <select className="w-44 shrink-0 border rounded-md px-2 py-1 text-sm" style={{ borderColor: "var(--outline-variant)" }} value={type} onChange={(e) => setType(e.target.value as typeof type)} aria-label="வகை / Type" title={hint}>
+        <option value="note">அச்சுக் குறிப்பு / Printed note</option>
+        <option value="mass">புதிய திருப்பலி / New Mass</option>
+        <option value="service">புதிய வழிபாடு / New service</option>
       </select>
-      <input className="w-20 border rounded-md px-2 py-1 text-sm" style={{ borderColor: "var(--outline-variant)" }} value={time} onChange={(e) => setTime(e.target.value)} placeholder="18:30" aria-label="நேரம் / Time" />
+      <input className="w-20 shrink-0 border rounded-md px-2 py-1 text-sm" style={{ borderColor: "var(--outline-variant)" }} value={time} onChange={(e) => setTime(e.target.value)} placeholder="18:30" aria-label="நேரம் / Time" />
       <input className="flex-1 min-w-[12rem] border rounded-md px-2 py-1 text-sm" style={{ borderColor: "var(--outline-variant)" }} value={text} onChange={(e) => setText(e.target.value)} placeholder="செபமாலை, நற்கருணை ஆசீர்" aria-label="உரை / Text" />
-      <select className="border rounded-md px-2 py-1 text-sm" style={{ borderColor: "var(--outline-variant)" }} value={church} onChange={(e) => setChurch(e.target.value)} aria-label="ஆலயம் / Church">
+      <select className="w-40 shrink-0 border rounded-md px-2 py-1 text-sm" style={{ borderColor: "var(--outline-variant)" }} value={church} onChange={(e) => setChurch(e.target.value)} aria-label="ஆலயம் / Church">
         {churches.map((c) => <option key={c.id ?? "parish"} value={c.id ?? ""}>{c.name_ta}</option>)}
       </select>
-      <button type="button" disabled={add.isPending} onClick={submit} className="px-3 py-1 rounded-md text-xs font-bold" style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}>
+      <button type="button" disabled={add.isPending} onClick={submit} className="shrink-0 px-3 py-1 rounded-md text-xs font-bold" style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}>
         <Bi ta="+ சேர்" en="Add" />
       </button>
+      <span className="shrink-0 w-5 h-5 rounded-full border text-xs font-bold grid place-items-center cursor-help" style={{ borderColor: "var(--outline-variant)", color: "var(--on-surface-variant)" }} title={hint} aria-label={hint}>i</span>
       <FormError message={error} />
-      <p className="basis-full text-xs" style={{ color: "var(--on-surface-variant)" }}>
-        {type === "note"
-          ? <Bi ta="இந்த வார அச்சுத் தாளில் மட்டும் ஒரு வரி; நேரம் விருப்பம். திருப்பலி அட்டவணையில் சேராது." en="A line on this week's printed sheet only; time is optional. Not added to the Mass timetable." />
-          : <Bi ta="உண்மையான திருப்பலி/வழிபாடு உருவாகும்; நேரம் தேவை. திருப்பலி நோக்கங்களில் தெரியும்." en="Creates a real Mass/service in the timetable; time required. It appears in Mass intentions." />}
-      </p>
     </div>
   );
 }
