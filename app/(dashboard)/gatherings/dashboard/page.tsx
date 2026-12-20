@@ -320,9 +320,9 @@ function Dashboard() {
           </Section>
 
           {ranking.length > 1 && (
-            <Section title="By Anbiyam" hint={`Best attendance first, ${rangeLabel}.`}>
+            <Section title="By Anbiyam" hint={`Best attendance first, ${rangeLabel}. Click an Anbiyam to open its history.`}>
               <div className={`${card} max-h-[28rem] overflow-y-auto`} style={cardStyle}>
-                <RankingBars ranking={chartRanking} />
+                <RankingBars ranking={chartRanking} hrefFor={(r) => `/gatherings/history?anbiyam_id=${r.anbiyam_id}`} />
               </div>
             </Section>
           )}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useId } from "react";
+import { useRouter } from "next/navigation";
 import type { GatheringStats } from "@/src/types";
 import { useContainerWidth } from "./useContainerWidth";
 import { anbiyamName } from "./schedule";
@@ -35,9 +36,11 @@ function fit(text: string, maxChars: number) {
  * Every Anbiyam's attendance over the range, best first. One row per
  * Anbiyam: label above, bar below, so a long Tamil name never squeezes the
  * bar on a phone. An Anbiyam with nothing held or missed says so; one that
- * only missed shows the 0% it earned.
+ * only missed shows the 0% it earned. With `hrefFor`, each row is a link
+ * (keyboard focusable, opens in a new tab on ctrl/middle click).
  */
-export default function RankingBars({ ranking }: { ranking: Row[] }) {
+export default function RankingBars({ ranking, hrefFor }: { ranking: Row[]; hrefFor?: (r: Row) => string }) {
+  const router = useRouter();
   const [ref, width] = useContainerWidth<HTMLDivElement>();
   const uid = useId();
   const H = ranking.length * ROW + 4;
@@ -74,8 +77,8 @@ export default function RankingBars({ ranking }: { ranking: Row[] }) {
                 ? `${r.code} ${anbiyamName(r)}: ${r.percent}%, missed every gathering due`
                 : `${r.code} ${anbiyamName(r)}: ${r.percent}% over ${r.held} gathering${r.held === 1 ? "" : "s"} held`;
           return (
-            <g key={r.anbiyam_id} className="group">
-              <title>{tip}</title>
+            <Wrap key={r.anbiyam_id} href={hrefFor?.(r)} label={tip} onGo={(h) => router.push(h)}>
+              <title>{hrefFor ? `${tip}. Open history` : tip}</title>
               {/* Hit area: the whole row, not only the painted bar. */}
               <rect x={0} y={top} width={width} height={ROW} fill="transparent" />
               <text x={0} y={top + 12} fontSize={12} fill={TEXT}>
@@ -109,10 +112,29 @@ export default function RankingBars({ ranking }: { ranking: Row[] }) {
                   </text>
                 </>
               )}
-            </g>
+            </Wrap>
           );
         })}
       </svg>
     </div>
+  );
+}
+
+/** A row: a plain group, or an SVG link that navigates in-app on a plain click. */
+function Wrap({ href, label, onGo, children }: { href?: string; label: string; onGo: (href: string) => void; children: React.ReactNode }) {
+  if (!href) return <g className="group">{children}</g>;
+  return (
+    <a
+      href={href}
+      aria-label={`${label}. Open history`}
+      className="group cursor-pointer outline-none [&:hover>rect:first-of-type]:fill-slate-50 [&:focus-visible>rect:first-of-type]:fill-teal-50"
+      onClick={(e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+        e.preventDefault();
+        onGo(href);
+      }}
+    >
+      {children}
+    </a>
   );
 }
