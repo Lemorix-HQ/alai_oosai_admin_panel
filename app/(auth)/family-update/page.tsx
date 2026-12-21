@@ -133,7 +133,7 @@ function Identify({ onOpened }: { onOpened: (data: OpenedSitting) => void }) {
 
   if (!parishCode || resolutionFailed) {
     return (
-      <AuthCard title="இணைப்பு தவறு" subtitle="This link is missing its parish">
+      <AuthCard showBrand={false} title="இணைப்பு தவறு" subtitle="This link is missing its parish">
         <p className="text-sm" style={{ color: "var(--on-surface-variant)" }}>
           அன்பிய தலைவரிடம் சரியான இணைப்பைக் கேளுங்கள், அல்லது QR குறியீட்டை மீண்டும் ஸ்கேன்
           செய்யுங்கள் — ask your Anbiyam head for the right link, or scan the QR code again.
@@ -144,7 +144,7 @@ function Identify({ onOpened }: { onOpened: (data: OpenedSitting) => void }) {
 
   if (!parish) {
     return (
-      <AuthCard title="குடும்ப விவரம்" subtitle="Your family details">
+      <AuthCard showBrand={false} title="குடும்ப விவரம்" subtitle="Your family details">
         <p className="text-sm" style={{ color: "var(--on-surface-variant)" }}>பார்க்கிறது… (checking)</p>
       </AuthCard>
     );
@@ -238,7 +238,7 @@ function IdentifyForm({
   }
 
   return (
-    <AuthCard
+    <AuthCard showBrand={false}
       title="குடும்ப விவரம்"
       subtitle="Your family details — fill them in before the parish visits"
     >
@@ -707,7 +707,7 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
 
 function Done({ result }: { result: SubmittedSitting | null }) {
   return (
-    <AuthCard title="நன்றி" subtitle="Thank you — your details have been sent">
+    <AuthCard showBrand={false} title="நன்றி" subtitle="Thank you — your details have been sent">
       <div className="touch-form space-y-4 text-sm" style={{ color: "var(--on-surface-variant)" }}>
         {result && (
           <p className="rounded-lg px-4 py-3" style={{ backgroundColor: "var(--success-container)", color: "var(--on-success-container)" }}>
