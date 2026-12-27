@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import ParishDropdown from "./ParishDropdown";
 import Avatar from "@/components/ui/Avatar";
 import ThemeToggle from "@/components/ui/ThemeToggle";
+import NotificationBell from "@/components/notifications/NotificationBell";
 import { useSession } from "@/src/session/SessionProvider";
 import type { Parish } from "@/src/types";
 
@@ -114,6 +115,7 @@ export default function Header({
             </span>
           )
         )}
+        <NotificationBell />
         <ThemeToggle />
         <div className="flex items-center gap-2">
           <Avatar name={name} photo={user?.photo} size={36} />
