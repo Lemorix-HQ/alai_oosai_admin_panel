@@ -21,3 +21,19 @@ export async function markStaffNotificationReadAction(id: string) {
 export async function markAllStaffNotificationsReadAction() {
   return postRequest<undefined, undefined>('/staff-notifications/read-all');
 }
+
+/** The server's VAPID public key, or null when Web Push is not set up there. */
+export async function getPushKeyAction() {
+  return getRequest<undefined, { key: string | null }>('/staff-notifications/push-public-key');
+}
+
+export async function savePushSubscriptionAction(subscription: {
+  endpoint: string;
+  keys: { p256dh: string; auth: string };
+}) {
+  return postRequest<typeof subscription, undefined>('/staff-notifications/push-subscription', subscription);
+}
+
+export async function removePushSubscriptionAction(endpoint: string) {
+  return postRequest<{ endpoint: string }, undefined>('/staff-notifications/push-unsubscribe', { endpoint });
+}

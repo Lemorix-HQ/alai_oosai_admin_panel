@@ -11,6 +11,7 @@ import {
   useStaffNotifications,
 } from "@/src/hooks/useStaffNotifications";
 import { useStaffRealtime } from "./StaffRealtimeProvider";
+import { useDesktopAlerts, useHiddenTabAlerts } from "./useDesktopAlerts";
 import type { StaffNotificationItem } from "@/src/types";
 
 /** The header bell: unread count, the latest alerts, and where each one leads. */
@@ -24,6 +25,8 @@ export default function NotificationBell() {
   const { data } = useStaffNotifications();
   const markRead = useMarkStaffNotificationRead();
   const markAll = useMarkAllStaffNotificationsRead();
+  const desktop = useDesktopAlerts();
+  useHiddenTabAlerts();
 
   const items: StaffNotificationItem[] = data?.data?.items ?? [];
   const unread = data?.data?.unread ?? 0;
@@ -114,6 +117,38 @@ export default function NotificationBell() {
               ))
             )}
           </ul>
+
+          {desktop.supported && !noParish && (
+            <div className="border-t px-3 py-2 text-xs text-on-surface-variant space-y-1">
+              {desktop.permission === "denied" ? (
+                <p>Desktop alerts are blocked. Allow notifications for this site in your browser settings.</p>
+              ) : desktop.permission === "granted" && (desktop.subscribed || !desktop.pushReady) ? (
+                <>
+                  <p>
+                    {desktop.subscribed
+                      ? "Desktop alerts are on, even when this panel is closed."
+                      : "Desktop alerts are on while this panel is open. Alerts with the panel closed are not set up on the server."}
+                  </p>
+                  {desktop.subscribed && (
+                    <button type="button" onClick={() => void desktop.disable()} className="text-primary hover:underline">
+                      Turn off for this browser
+                    </button>
+                  )}
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => void desktop.enable()}
+                    className="text-primary font-medium hover:underline"
+                  >
+                    Enable desktop alerts
+                  </button>
+                  <p>On iPhone or iPad, add this panel to your Home Screen first.</p>
+                </>
+              )}
+            </div>
+          )}
         </div>
       )}
     </div>
