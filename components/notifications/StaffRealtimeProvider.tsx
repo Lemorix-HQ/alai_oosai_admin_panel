@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { io, type Socket } from "socket.io-client";
 import { getSocketTicketAction } from "@/src/actions/staff-notifications.actions";
 import type { StaffAlertPayload } from "@/src/types";
+import { playAlertSound, unlockAlertSound } from "./alertSound";
 
 export interface Toast {
   id: string;
@@ -61,6 +62,17 @@ export function StaffRealtimeProvider({
     };
   }, []);
 
+  // Browsers allow sound only after a click or key press; the first one unlocks it.
+  useEffect(() => {
+    const events = ["pointerdown", "keydown"] as const;
+    const unlock = () => {
+      unlockAlertSound();
+      events.forEach((e) => window.removeEventListener(e, unlock));
+    };
+    events.forEach((e) => window.addEventListener(e, unlock));
+    return () => events.forEach((e) => window.removeEventListener(e, unlock));
+  }, []);
+
   useEffect(() => {
     if (!socketUrl) return;
 
@@ -89,6 +101,7 @@ export function StaffRealtimeProvider({
         { id: alert.id, title: alert.title, message: alert.message, link: alert.link },
       ]);
       setTimeout(() => dismiss(alert.id), TOAST_MS);
+      playAlertSound();
       listeners.current.forEach((callback) => callback(alert));
     });
 
