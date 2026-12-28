@@ -12,6 +12,7 @@ import {
 } from "@/src/hooks/useStaffNotifications";
 import { useStaffRealtime } from "./StaffRealtimeProvider";
 import { useDesktopAlerts, useHiddenTabAlerts } from "./useDesktopAlerts";
+import { alertSoundEnabled, playAlertSound, setAlertSoundEnabled } from "./alertSound";
 import type { StaffNotificationItem } from "@/src/types";
 
 /** The header bell: unread count, the latest alerts, and where each one leads. */
@@ -26,6 +27,7 @@ export default function NotificationBell() {
   const markRead = useMarkStaffNotificationRead();
   const markAll = useMarkAllStaffNotificationsRead();
   const desktop = useDesktopAlerts();
+  const [sound, setSound] = useState(alertSoundEnabled);
   useHiddenTabAlerts();
 
   const items: StaffNotificationItem[] = data?.data?.items ?? [];
@@ -76,7 +78,23 @@ export default function NotificationBell() {
       {open && (
         <div className="absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-xl border bg-surface-container-lowest shadow-lg z-40">
           <div className="flex items-center justify-between px-3 py-2 border-b">
-            <p className="text-sm font-semibold text-on-surface">Alerts</p>
+            <div className="flex items-center gap-2">
+              <p className="text-sm font-semibold text-on-surface">Alerts</p>
+              <button
+              type="button"
+              onClick={() => {
+                const next = !sound;
+                setAlertSoundEnabled(next);
+                setSound(next);
+                if (next) playAlertSound();
+              }}
+              aria-label={sound ? "Mute alert sound" : "Turn on alert sound"}
+              title={sound ? "Sound on — click to mute" : "Sound off — click to turn on"}
+              className="text-on-surface-variant hover:text-primary"
+            >
+              <span className="material-symbols-outlined text-base">{sound ? "volume_up" : "volume_off"}</span>
+              </button>
+            </div>
             {unread > 0 && (
               <button
                 type="button"
