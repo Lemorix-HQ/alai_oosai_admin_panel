@@ -39,7 +39,8 @@ export default function RegistersOverview() {
   const stats = unwrap(all.data);
   const trendQ = hasRange ? ranged : all;
   // Until the first ranged answer arrives, keep showing the all-time chart (with an "updating" cue).
-  const trend = hasRange ? (unwrap(ranged.data) ?? stats) : stats;
+  const rangedFailed = hasRange && ranged.isError && !ranged.data;
+  const trend = hasRange ? (rangedFailed ? undefined : (unwrap(ranged.data) ?? stats)) : stats;
   const updating = hasRange && ranged.isFetching;
 
   if (all.isLoading) return <Skeleton />;
@@ -94,7 +95,7 @@ export default function RegistersOverview() {
         <p className="text-sm text-on-surface-variant">
           <Bi ta="பதிவுகள் இன்னும் இல்லை; அவை பின்நிரப்பு அல்லது இறக்குமதி மூலம் வரும்" en="No entries yet — they arrive by backfill or import." />
         </p>
-      ) : trendQ.isError && !trend ? (
+      ) : rangedFailed ? (
         <div className="bg-error-container text-on-error-container rounded-xl p-4 flex items-center justify-between gap-3">
           <p className="text-sm font-medium">
             <Bi ta="வரைபடத்தை ஏற்ற முடியவில்லை" en="Could not load the chart." />

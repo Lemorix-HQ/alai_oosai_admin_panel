@@ -46,7 +46,7 @@ function TrendTooltip({
         <p key={type} className="flex items-center gap-2 py-0.5">
           <span className="inline-block h-2 w-2 rounded-full shrink-0" style={{ backgroundColor: `var(--chart-${type})` }} />
           <Bi ta={REGISTER_LABEL[type].ta} en={REGISTER_LABEL[type].en} />
-          <span className="ml-auto pl-3 font-bold">{Number(row[type] ?? 0).toLocaleString("en-IN")}</span>
+          <span className="ml-auto pl-3 font-bold">{Number(row[`real_${type}`] ?? row[type] ?? 0).toLocaleString("en-IN")}</span>
         </p>
       ))}
       <p className="mt-1 text-[11px]" style={{ color: "var(--on-surface-variant)" }}>
@@ -118,7 +118,7 @@ export default function TrendChart({
   }
 
   return (
-    <section className="bg-surface-container-lowest rounded-xl p-4 shadow-sm space-y-3" aria-label="Entries per year">
+    <section className="bg-surface-container-lowest rounded-xl p-4 shadow-sm space-y-3" aria-label="ஆண்டு வாரியான பதிவுகள் / Entries per year">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-sm font-bold text-on-surface">
           <Bi ta="ஆண்டு வாரியான பதிவுகள்" en="Entries per year" />
@@ -195,7 +195,7 @@ export default function TrendChart({
                       stroke={`var(--chart-${type})`}
                       strokeWidth={2}
                       strokeDasharray="4 4"
-                      dot={false}
+                      dot={data.length < 2 ? { r: 3, fill: `var(--chart-${type})`, stroke: "none" } : false}
                       activeDot={{ r: 5, fill: `var(--chart-${type})`, stroke: "var(--surface-container-lowest)", strokeWidth: 2 }}
                       isAnimationActive={!reduced}
                       legendType="none"
