@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import Bi from "@/components/liturgy/Bi";
 import type { RegisterStats } from "@/types/office";
+import MonthButtons from "./MonthButtons";
 import { MONTH_EN, MONTH_SHORT, MONTH_TA } from "./months";
 import { useReducedMotion } from "./useReducedMotion";
 
@@ -81,7 +82,7 @@ function MarriagesByMonth({ months, onMonth, reduced }: { months: number[]; onMo
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
             <CartesianGrid stroke="var(--outline-variant)" strokeDasharray="3 3" vertical={false} />
-            <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={{ stroke: "var(--outline-variant)" }} interval={0} />
+            <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={{ stroke: "var(--outline-variant)" }} interval={0} hide={Boolean(onMonth)} />
             <YAxis tick={AXIS} tickLine={false} axisLine={false} width={32} allowDecimals={false} />
             <Tooltip
               cursor={{ fill: "var(--surface-container)" }}
@@ -107,6 +108,7 @@ function MarriagesByMonth({ months, onMonth, reduced }: { months: number[]; onMo
           </BarChart>
         </ResponsiveContainer>
       </div>
+      {onMonth && <MonthButtons months={months} onPick={onMonth} axisWidth={32} short />}
       <p className="text-xs text-on-surface-variant">
         <Bi
           ta={`குறைவான மாதங்கள்: ${MONTH_TA[low[0]]} (${months[low[0]]}), ${MONTH_TA[low[1]]} (${months[low[1]]})`}

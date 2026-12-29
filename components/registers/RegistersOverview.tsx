@@ -156,7 +156,8 @@ export default function RegistersOverview() {
           <MixPanels
             mix={trend.mix}
             byMonth={trend.by_month.marriage}
-            onMonth={hasRange ? (m) => url.set({ tab: "search", type: "marriage", from: url.from, to: url.to, month: String(m), year: undefined }) : undefined}
+            // No range: from and to stay empty and the browse list fills the open ends with ALL_YEARS.
+            onMonth={(m) => url.set({ tab: "search", type: "marriage", from: url.from, to: url.to, month: String(m), year: undefined })}
           />
           <WorthALook health={trend.health} totals={stats.totals} />
         </div>

@@ -4,6 +4,7 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import Bi from "@/components/liturgy/Bi";
 import { REGISTER_LABEL } from "@/components/office/labels";
 import type { RegisterStats, RegisterType } from "@/types/office";
+import MonthButtons from "./MonthButtons";
 import { REGISTER_ORDER } from "./SacramentTiles";
 import { useReducedMotion } from "./useReducedMotion";
 
@@ -49,11 +50,13 @@ function MonthBars({
   const data = months.map((n, i) => ({ month: i + 1, label: MONTHS[i], n }));
   const label = REGISTER_LABEL[type];
   return (
+    <>
     <div className="h-28 w-full" role="img" aria-label={`${label.ta} / ${label.en}, ${year}: ${months.join(", ")}`}>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
           <CartesianGrid stroke="var(--outline-variant)" strokeDasharray="3 3" vertical={false} />
-          <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={{ stroke: "var(--outline-variant)" }} interval={0} tickFormatter={(v: string) => v.slice(0, 1)} />
+          {/* The month buttons below are the axis labels. */}
+          <XAxis dataKey="label" hide />
           <YAxis tick={AXIS} tickLine={false} axisLine={false} width={28} allowDecimals={false} />
           <Tooltip
             cursor={{ fill: "var(--surface-container)" }}
@@ -83,6 +86,8 @@ function MonthBars({
         </BarChart>
       </ResponsiveContainer>
     </div>
+    <MonthButtons months={months} onPick={(m) => onOpen(type, m)} axisWidth={28} />
+    </>
   );
 }
 
@@ -159,7 +164,14 @@ export default function YearDetail({
                   <Bi ta={REGISTER_LABEL[type].ta} en={REGISTER_LABEL[type].en} />
                 </p>
                 <p className="flex items-baseline gap-2">
-                  <span className="text-xl font-black text-on-surface">{shown.totals[type].toLocaleString("en-IN")}</span>
+                  <button
+                    type="button"
+                    onClick={() => onOpen(type)}
+                    aria-label={`${REGISTER_LABEL[type].ta} / ${REGISTER_LABEL[type].en} ${shown.year}: ${shown.totals[type].toLocaleString("en-IN")} entries, open`}
+                    className="text-xl font-black text-on-surface rounded underline decoration-dotted underline-offset-4 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  >
+                    {shown.totals[type].toLocaleString("en-IN")}
+                  </button>
                   <Change now={shown.totals[type]} before={shown.previous_totals[type]} />
                 </p>
               </div>
@@ -176,7 +188,7 @@ export default function YearDetail({
       )}
       {shown && hasEntries && (
         <p className="text-[11px] text-on-surface-variant">
-          <Bi ta="மாதப் பட்டையைச் சொடுக்கினால் அந்த மாதப் பதிவுகள் திறக்கும்" en="Click a month bar to open that month's entries" />
+          <Bi ta="மொத்தத்தையோ மாதத்தையோ சொடுக்கினால் அந்தப் பதிவுகள் திறக்கும்" en="Click a total or a month to open those entries" />
         </p>
       )}
     </section>
