@@ -36,7 +36,7 @@ export function useOverviewUrl() {
 
   const paramString = params.toString();
   const set = useCallback(
-    (next: Partial<OverviewUrl>) => {
+    (next: Partial<OverviewUrl>, opts?: { push?: boolean }) => {
       const sp = new URLSearchParams(paramString);
       for (const k of KEYS) {
         if (!(k in next)) continue;
@@ -46,7 +46,10 @@ export function useOverviewUrl() {
         else sp.set(k, String(v));
       }
       const qs = sp.toString();
-      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+      const href = qs ? `${pathname}?${qs}` : pathname;
+      // A tab change or a click-through is a step the Back button should undo; a range or year tweak is not.
+      if (opts?.push || "tab" in next) router.push(href, { scroll: false });
+      else router.replace(href, { scroll: false });
     },
     [router, pathname, paramString],
   );

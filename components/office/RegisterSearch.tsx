@@ -218,10 +218,11 @@ function BrowseSection({ showList, onFilterChange }: { showList: boolean; onFilt
       onFilterChange();
     }
   }, [key, onFilterChange]);
-  if (!active || !url.type) return null;
+  // Name results ignore type, range and month, so the chips would describe a filter that is not applied.
+  if (!active || !url.type || !showList) return null;
   const monthIdx = url.month && /^\d{1,2}$/.test(url.month) ? Number(url.month) - 1 : -1;
   const month = monthIdx >= 0 && monthIdx < 12 ? monthIdx : -1;
-  const clear = () => url.set({ type: undefined, from: undefined, to: undefined, month: undefined, year: undefined });
+  const clear = () => url.set({ type: undefined, from: undefined, to: undefined, month: undefined, year: undefined }, { push: true });
   const label = REGISTER_LABEL[url.type];
   const range = rangeLabel(url.from, url.to);
   const chip = "inline-flex items-center rounded-full border px-3 py-1 text-xs font-bold text-on-surface bg-surface-container";
