@@ -7,7 +7,7 @@ name: build and push
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   # So an image can be built from a branch before main is current.
   workflow_dispatch:
 
@@ -46,8 +46,9 @@ jobs:
           # an immutable pointer at one revision, which turns a bad deploy into
           # a thirty-second rollback — point the compose file at yesterday's
           # SHA and pull.
+          # main -> :latest (production); dev -> :dev (dev server). Both get the SHA tag.
           tags: |
-            ghcr.io/lemorix-hq/alai-oosai-admin:latest
+            ghcr.io/lemorix-hq/alai-oosai-admin:${{ github.ref_name == 'main' && 'latest' || 'dev' }}
             ghcr.io/lemorix-hq/alai-oosai-admin:${{ github.sha }}
           # Docker's layer cache kept in GitHub, so npm ci is reused between
           # runs: about five minutes becomes about ninety seconds.
