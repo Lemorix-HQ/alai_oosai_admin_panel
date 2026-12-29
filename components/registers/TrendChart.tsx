@@ -16,12 +16,17 @@ function TrendTooltip({
   active,
   payload,
   label,
+  types,
+  partialYear,
 }: {
   active?: boolean;
-  payload?: { dataKey?: unknown; value?: unknown }[];
+  payload?: { payload?: Record<string, number> }[];
   label?: string | number;
+  types: RegisterType[];
+  partialYear: number | null;
 }) {
-  if (!active || !payload?.length) return null;
+  const row = payload?.[0]?.payload;
+  if (!active || !row) return null;
   return (
     <div
       className="rounded-lg px-3 py-2 text-xs shadow-md"
@@ -32,18 +37,18 @@ function TrendTooltip({
       }}
     >
       <p className="font-bold mb-1">{label}</p>
-      {payload.map((p) => {
-        const type = p.dataKey as RegisterType;
-        return (
-          <p key={type} className="flex items-center gap-2">
-            <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: `var(--chart-${type})` }} />
-            <span>
-              {REGISTER_LABEL[type].ta} / {REGISTER_LABEL[type].en}
-            </span>
-            <span className="ml-auto font-bold">{Number(p.value ?? 0).toLocaleString("en-IN")}</span>
-          </p>
-        );
-      })}
+      {partialYear === Number(label) && (
+        <p className="mb-1 text-[11px]" style={{ color: "var(--on-surface-variant)" }}>
+          <Bi ta="ஆண்டு இன்னும் முடியவில்லை" en="partial year" />
+        </p>
+      )}
+      {types.map((type) => (
+        <p key={type} className="flex items-center gap-2 py-0.5">
+          <span className="inline-block h-2 w-2 rounded-full shrink-0" style={{ backgroundColor: `var(--chart-${type})` }} />
+          <Bi ta={REGISTER_LABEL[type].ta} en={REGISTER_LABEL[type].en} />
+          <span className="ml-auto pl-3 font-bold">{Number(row[type] ?? 0).toLocaleString("en-IN")}</span>
+        </p>
+      ))}
       <p className="mt-1 text-[11px]" style={{ color: "var(--on-surface-variant)" }}>
         <Bi ta="ஆண்டைத் திறக்க சொடுக்குக" en="Click to open this year" />
       </p>
@@ -61,7 +66,27 @@ export default function TrendChart({
 }) {
   const reduced = useReducedMotion();
   const [active, setActive] = useState<RegisterType[]>(REGISTER_ORDER);
-  const data = useMemo(() => [...byYear].sort((a, b) => a.year - b.year), [byYear]);
+  const sorted = useMemo(() => [...byYear].sort((a, b) => a.year - b.year), [byYear]);
+  // The current year is still running, so its count is not comparable with a full year.
+  const lastYear = sorted.length ? sorted[sorted.length - 1].year : null;
+  const partialYear = lastYear !== null && lastYear === new Date().getUTCFullYear() ? lastYear : null;
+  // `type` is the solid line (full years); `type_p` carries the last two points and is drawn dashed.
+  const data = useMemo(
+    () =>
+      sorted.map((row, i) => {
+        const out: Record<string, number | null> = { year: row.year };
+        for (const t of REGISTER_ORDER) {
+          out[`real_${t}`] = row[t];
+          if (partialYear === null) out[t] = row[t];
+          else {
+            out[t] = row.year === partialYear ? null : row[t];
+            out[`${t}_p`] = i >= sorted.length - 2 ? row[t] : null;
+          }
+        }
+        return out as Record<string, number> & { year: number };
+      }),
+    [sorted, partialYear],
+  );
 
   function toggle(type: RegisterType) {
     setActive((cur) => {
@@ -74,21 +99,22 @@ export default function TrendChart({
   const peaks = active
     .map((type) => {
       let best: { year: number; n: number } | null = null;
-      for (const row of data) if (row[type] > 0 && (!best || row[type] > best.n)) best = { year: row.year, n: row[type] };
+      for (const row of sorted) if (row[type] > 0 && (!best || row[type] > best.n)) best = { year: row.year, n: row[type] };
       return { type, best };
     })
     .filter((p) => p.best);
 
   const summary =
     data.length > 0
-      ? `Entries per year, ${data[0].year} to ${data[data.length - 1].year}. ` +
-        peaks.map((p) => `${REGISTER_LABEL[p.type].en} peaked in ${p.best!.year} with ${p.best!.n}.`).join(" ")
+      ? `${data[0].year} ஆண்டு முதல் ${data[data.length - 1].year} வரை ஆண்டு வாரியான பதிவுகள் / Entries per year, ${data[0].year} to ${data[data.length - 1].year}. ` +
+        (partialYear !== null ? `${partialYear} ஆண்டு இன்னும் முடியவில்லை / ${partialYear} is a partial year. ` : "") +
+        peaks.map((p) => `${REGISTER_LABEL[p.type].ta} / ${REGISTER_LABEL[p.type].en}: உச்சம் / peak ${p.best!.year} (${p.best!.n}).`).join(" ")
       : "No data";
 
   function pick(state: unknown) {
     const s = state as { activeTooltipIndex?: number | string | null } | undefined;
     const idx = Number(s?.activeTooltipIndex);
-    if (Number.isInteger(idx) && data[idx]) onPickYear(data[idx].year);
+    if (Number.isInteger(idx) && data[idx]) onPickYear(Number(data[idx].year));
   }
 
   return (
@@ -145,7 +171,7 @@ export default function TrendChart({
                 />
                 <YAxis tick={AXIS} tickLine={false} axisLine={false} width={36} allowDecimals={false} />
                 <Tooltip
-                  content={<TrendTooltip />}
+                  content={<TrendTooltip types={REGISTER_ORDER.filter((t) => active.includes(t))} partialYear={partialYear} />}
                   cursor={{ stroke: "var(--outline)", strokeDasharray: "3 3" }}
                 />
                 {REGISTER_ORDER.filter((t) => active.includes(t)).map((type) => (
@@ -160,9 +186,30 @@ export default function TrendChart({
                     isAnimationActive={!reduced}
                   />
                 ))}
+                {partialYear !== null &&
+                  REGISTER_ORDER.filter((t) => active.includes(t)).map((type) => (
+                    <Line
+                      key={`${type}_p`}
+                      type="monotone"
+                      dataKey={`${type}_p`}
+                      stroke={`var(--chart-${type})`}
+                      strokeWidth={2}
+                      strokeDasharray="4 4"
+                      dot={false}
+                      activeDot={{ r: 5, fill: `var(--chart-${type})`, stroke: "var(--surface-container-lowest)", strokeWidth: 2 }}
+                      isAnimationActive={!reduced}
+                      legendType="none"
+                    />
+                  ))}
               </LineChart>
             </ResponsiveContainer>
           </div>
+          {partialYear !== null && (
+            <p className="text-xs text-on-surface-variant flex items-center gap-2">
+              <span aria-hidden="true" className="inline-block w-6 border-t-2 border-dashed border-on-surface-variant" />
+              <Bi ta={`${partialYear} ஆண்டு இன்னும் முடியவில்லை`} en={`${partialYear} is a partial year`} />
+            </p>
+          )}
           <div className="flex flex-wrap items-center justify-between gap-3">
             {peaks.length > 0 ? (
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-on-surface-variant">
@@ -170,7 +217,7 @@ export default function TrendChart({
                 {peaks.map((p) => (
                   <span key={p.type} className="flex items-center gap-1">
                     <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: `var(--chart-${p.type})` }} aria-hidden="true" />
-                    {REGISTER_LABEL[p.type].en}: <strong className="text-on-surface">{p.best!.year}</strong> ({p.best!.n.toLocaleString("en-IN")})
+                    <Bi ta={REGISTER_LABEL[p.type].ta} en={REGISTER_LABEL[p.type].en} />: <strong className="text-on-surface">{p.best!.year}</strong> ({p.best!.n.toLocaleString("en-IN")})
                   </span>
                 ))}
               </div>

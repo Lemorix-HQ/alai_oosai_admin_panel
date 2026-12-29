@@ -38,7 +38,9 @@ export default function RegistersOverview() {
   const unwrap = (d: typeof all.data) => (d && d.success !== false ? (d.data as RegisterStats | undefined) : undefined);
   const stats = unwrap(all.data);
   const trendQ = hasRange ? ranged : all;
-  const trend = hasRange ? unwrap(ranged.data) : stats;
+  // Until the first ranged answer arrives, keep showing the all-time chart (with an "updating" cue).
+  const trend = hasRange ? (unwrap(ranged.data) ?? stats) : stats;
+  const updating = hasRange && ranged.isFetching;
 
   if (all.isLoading) return <Skeleton />;
   if (all.isError || !stats) {
@@ -110,6 +112,11 @@ export default function RegistersOverview() {
         <div className="h-72 rounded-xl bg-surface-container animate-pulse" aria-busy="true" />
       ) : (
         <div className={trendQ.isFetching ? "opacity-70 transition-opacity" : "transition-opacity"} aria-busy={trendQ.isFetching}>
+          {updating && (
+            <p className="mb-1 text-xs font-medium text-on-surface-variant" role="status">
+              <Bi ta="புதுப்பிக்கிறது…" en="Updating…" />
+            </p>
+          )}
           <TrendChart byYear={trend.by_year} onPickYear={pickYear} />
         </div>
       )}

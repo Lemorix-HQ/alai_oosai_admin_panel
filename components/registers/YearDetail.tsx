@@ -49,7 +49,7 @@ function MonthBars({
   const data = months.map((n, i) => ({ month: i + 1, label: MONTHS[i], n }));
   const label = REGISTER_LABEL[type];
   return (
-    <div className="h-28 w-full" role="img" aria-label={`${label.en} entries by month in ${year}: ${months.join(", ")}`}>
+    <div className="h-28 w-full" role="img" aria-label={`${label.ta} / ${label.en}, ${year}: ${months.join(", ")}`}>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
           <CartesianGrid stroke="var(--outline-variant)" strokeDasharray="3 3" vertical={false} />
@@ -114,9 +114,9 @@ export default function YearDetail({
   const hasEntries = shown ? REGISTER_ORDER.some((t) => shown.totals[t] > 0) : false;
 
   return (
-    <section className="bg-surface-container-lowest rounded-xl p-4 shadow-sm space-y-4" aria-label={`Year ${year}`}>
+    <section className="bg-surface-container-lowest rounded-xl p-4 shadow-sm space-y-4" aria-label={`ஆண்டு / Year ${year}`}>
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" className={iconBtn} disabled={prev === undefined} onClick={() => prev !== undefined && onYearChange(prev)} aria-label="Previous year">
+        <button type="button" className={iconBtn} disabled={prev === undefined} onClick={() => prev !== undefined && onYearChange(prev)} aria-label="முந்தைய ஆண்டு / Previous year">
           <span aria-hidden="true">←</span>
         </button>
         <label className="flex items-center gap-2 text-xs font-bold text-on-surface-variant">
@@ -132,7 +132,7 @@ export default function YearDetail({
             ))}
           </select>
         </label>
-        <button type="button" className={iconBtn} disabled={next === undefined} onClick={() => next !== undefined && onYearChange(next)} aria-label="Next year">
+        <button type="button" className={iconBtn} disabled={next === undefined} onClick={() => next !== undefined && onYearChange(next)} aria-label="அடுத்த ஆண்டு / Next year">
           <span aria-hidden="true">→</span>
         </button>
         <button
@@ -156,7 +156,7 @@ export default function YearDetail({
             <div key={type} className="rounded-lg border border-outline-variant p-3 space-y-2" style={{ borderTop: `3px solid var(--chart-${type})` }}>
               <div className="flex items-baseline justify-between gap-2">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">
-                  {REGISTER_LABEL[type].ta} / {REGISTER_LABEL[type].en}
+                  <Bi ta={REGISTER_LABEL[type].ta} en={REGISTER_LABEL[type].en} />
                 </p>
                 <p className="flex items-baseline gap-2">
                   <span className="text-xl font-black text-on-surface">{shown.totals[type].toLocaleString("en-IN")}</span>
