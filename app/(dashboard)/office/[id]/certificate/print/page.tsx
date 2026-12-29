@@ -1,14 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { useParams } from "next/navigation";
 import PageShell from "@/components/ui/PageShell";
 import Bi from "@/components/liturgy/Bi";
 import { FormError } from "@/components/liturgy/shared";
 import NoAccess from "@/components/office/NoAccess";
+import CertificateSheet from "@/components/office/CertificateSheet";
 import { DOC_PRINT_CSS, DocFooter, Letterhead } from "@/components/office/PrintDoc";
 import { CERT_TYPE } from "@/components/office/labels";
-import { useCertificatePrint, useServiceRequest } from "@/hooks/useOffice";
+import { useCertificateDocx, useCertificatePrint, useServiceRequest } from "@/hooks/useOffice";
 import { useSession } from "@/src/session/SessionProvider";
 import { P } from "@/src/session/permissions";
 import { formatDate, formatIfDate } from "@/lib/utils";
@@ -55,12 +57,30 @@ const same = (a: string | null, b: string | null) => (a ?? "").replace(/\s+/g, "
 
 const show = (v: unknown) => (Array.isArray(v) ? v.map(String).join(", ") : formatIfDate(v));
 
+const DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+/** Hand the browser a file built from base64, under the server's filename. */
+function saveBase64(filename: string, base64: string) {
+  const bin = atob(base64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const url = URL.createObjectURL(new Blob([bytes], { type: DOCX_TYPE }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
 export default function CertificatePrintPage() {
   const { id } = useParams<{ id: string }>();
   const { can } = useSession();
   const allowed = can(P.service.manage);
   const { data: res, isLoading } = useCertificatePrint(id, allowed);
   const { data: reqRes } = useServiceRequest(id, allowed);
+  const docx = useCertificateDocx();
+  const [docxError, setDocxError] = useState<string | null>(null);
   const reqStatus = reqRes?.data?.status;
   const closed = reqStatus === "cancelled" || reqStatus === "rejected";
   const title = "சான்றிதழ் அச்சு / Certificate print";
@@ -80,6 +100,17 @@ export default function CertificatePrintPage() {
   );
   const nameTa = regTa ?? (regEn ? null : censusTa);
   const nameEn = regEn ?? (regTa ? null : censusEn);
+  const form = c?.form ?? null;
+  const downloadWord = () => {
+    setDocxError(null);
+    docx.mutate(id, {
+      onSuccess: (r) => {
+        if (r.success && r.data) saveBase64(r.data.filename, r.data.base64);
+        else setDocxError(r.message || "Word கோப்பை உருவாக்க முடியவில்லை / Could not make the Word file");
+      },
+      onError: () => setDocxError("Word கோப்பை உருவாக்க முடியவில்லை / Could not make the Word file"),
+    });
+  };
   const present = (rows: typeof FIELDS) => rows.filter(([k]) => entry[k] !== undefined && entry[k] !== null && entry[k] !== "" && !(Array.isArray(entry[k]) && (entry[k] as unknown[]).length === 0));
 
   return (
@@ -87,9 +118,16 @@ export default function CertificatePrintPage() {
       title={title}
       breadcrumb={[{ href: "/office", label: "கோரிக்கைகள் / Queue" }, { href: `/office/${id}/certificate`, label: "சான்றிதழ் / Certificate" }, { label: "அச்சு / Print" }]}
       action={c && !c.certificate.revoked && !closed ? (
-        <button type="button" aria-label="அச்சிடு / Print" onClick={() => window.print()} className="no-print px-5 py-2.5 rounded-lg text-sm font-bold" style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}>
-          <Bi ta="அச்சிடு" en="Print" />
-        </button>
+        <div className="no-print flex flex-wrap gap-2">
+          <button type="button" aria-label="அச்சிடு / Print / Save as PDF" onClick={() => window.print()} className="px-5 py-2.5 rounded-lg text-sm font-bold" style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}>
+            <Bi ta="அச்சிடு" en="Print / Save as PDF" />
+          </button>
+          {form && (
+            <button type="button" aria-label="Word பதிவிறக்கம் / Download Word" onClick={downloadWord} disabled={docx.isPending} className="px-5 py-2.5 rounded-lg text-sm font-bold border border-outline text-on-surface disabled:opacity-60">
+              <Bi ta={docx.isPending ? "உருவாக்குகிறது…" : "Word பதிவிறக்கம்"} en="Download Word" />
+            </button>
+          )}
+        </div>
       ) : undefined}
     >
       <style>{DOC_PRINT_CSS}</style>
@@ -109,7 +147,50 @@ export default function CertificatePrintPage() {
         </div>
       )}
       {c && c.legacy && <p className="no-print text-xs text-on-warning-container mb-3">பதிவின் தற்போதைய நிலையிலிருந்து மீளமைக்கப்பட்டது / Rebuilt from the live entry (issued before snapshots)</p>}
-      {c && !c.certificate.revoked && (
+      {docxError && <div className="no-print mb-3"><FormError message={docxError} /></div>}
+      {c && form && c.entry && (c.entry as Record<string, unknown>).legacy != null && (
+        <p className="no-print text-xs text-on-surface-variant mb-3">
+          <Bi ta="பழைய தரவுத்தளத்திலிருந்து இறக்குமதி செய்யப்பட்ட பதிவு" en="Entry imported from the old database" />
+        </p>
+      )}
+      {c && !c.certificate.revoked && form && (
+        <CertificateSheet
+          form={form}
+          verifyCode={c.certificate.verify_code}
+          verifyUrl={c.certificate.verify_url ?? null}
+          verifyPath={c.certificate.verify_path}
+          corrected={c.corrections.length > 0}
+        />
+      )}
+      {c && !c.certificate.revoked && form && (c.marginal_notes.length > 0 || c.corrections.length > 0) && (
+        <div className="no-print max-w-3xl mx-auto mt-6 bg-surface-container-lowest rounded-xl p-6 shadow-sm">
+          {c.marginal_notes.length > 0 && (
+            <section>
+              <h3 className="font-bold text-sm border-b pb-1 mb-1" style={{ borderColor: "var(--outline-variant)" }}>ஓரக் குறிப்புகள் / Marginal notes</h3>
+              <ul className="text-sm space-y-1">
+                {c.marginal_notes.map((n, i) => (
+                  <li key={i}>{[noteType(n.type), n.date && formatDate(n.date), n.place, n.detail].filter(Boolean).join(" — ")}</li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {c.corrections.length > 0 && (
+            <section className={c.marginal_notes.length > 0 ? "mt-5" : ""}>
+              <h3 className="font-bold text-sm border-b pb-1 mb-1" style={{ borderColor: "var(--outline-variant)" }}>திருத்தங்கள் / Corrections to the register entry</h3>
+              <p className="text-xs text-on-surface-variant mb-1">மேலே உள்ள மதிப்புகளில் இத்திருத்தங்கள் சேர்க்கப்பட்டுள்ளன. / The values above already include these corrections.</p>
+              <ul className="text-sm space-y-1">
+                {c.corrections.map((x, i) => (
+                  <li key={i}>
+                    {fieldLabel(x.field)}: {x.old_value != null ? `${show(x.old_value)} → ` : ""}{show(x.new_value ?? "—")}
+                    {x.reason ? ` (${x.reason})` : ""}{x.corrected_at ? ` · ${formatDate(x.corrected_at)}` : ""}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+      )}
+      {c && !c.certificate.revoked && !form && (
         <article className="force-light sheet bg-surface-container-lowest rounded-xl p-8 max-w-3xl mx-auto shadow-sm">
           <Letterhead parish={c.parish} />
           <div className="text-center mb-5">

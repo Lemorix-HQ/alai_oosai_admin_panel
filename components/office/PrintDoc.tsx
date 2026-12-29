@@ -22,12 +22,12 @@ export const DOC_PRINT_CSS = `
 
 const noop = () => () => {};
 /** The address the browser is on. Empty on the server. */
-function useOrigin() {
+export function useOrigin() {
   return useSyncExternalStore(noop, () => window.location.origin, () => "");
 }
 
 /** A QR code for `url` as an image data URL; empty until it is drawn. */
-function useQrDataUrl(url: string) {
+export function useQrDataUrl(url: string) {
   const [drawn, setDrawn] = useState<{ url: string; data: string } | null>(null);
   useEffect(() => {
     if (!url) return;
