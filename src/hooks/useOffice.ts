@@ -152,11 +152,15 @@ export function useRegisterSearch(q: RegisterSearchQuery, enabled = true) {
   });
 }
 export function useRegisterStats(q: { from?: string; to?: string; year?: string }, enabled = true) {
+  // The key is built from the defined fields only, so `{}` and `{ from: undefined }` share one cache entry.
+  const key = { from: q.from || null, to: q.to || null, year: q.year || null };
   return useQuery({
-    queryKey: ['registers', 'stats', q],
+    queryKey: ['registers', 'stats', key],
     queryFn: () => getRegisterStatsAction(q),
     enabled,
     staleTime: 60_000,
+    // Keep the last answer on screen while a changed range or year loads, so charts do not flash.
+    placeholderData: keepPreviousData,
   });
 }
 export function useRegisterEntry(id: string | undefined, enabled = true) {
