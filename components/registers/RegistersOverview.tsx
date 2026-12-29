@@ -21,7 +21,11 @@ function Skeleton() {
 
 export default function RegistersOverview() {
   const url = useOverviewUrl();
-  const { data, isLoading, isError, refetch, isFetching } = useRegisterStats({ from: url.from, to: url.to, year: url.year });
+  // The tiles and the year choices are all-time: the server narrows `by_year` to the range, so the
+  // filter would otherwise lose the years outside it and could never be widened again.
+  const { data, isLoading, isError, refetch, isFetching } = useRegisterStats({});
+  // The ranged query is what the charts (Tasks 7/8) read; it is warmed here so they do not wait.
+  useRegisterStats({ from: url.from, to: url.to, year: url.year }, Boolean(url.from || url.to || url.year));
   const stats = data && data.success !== false ? (data.data as RegisterStats | undefined) : undefined;
 
   if (isLoading) return <Skeleton />;
