@@ -3,9 +3,11 @@
 import { useRegisterStats } from "@/src/hooks/useOffice";
 import type { RegisterStats, RegisterType } from "@/types/office";
 import Bi from "@/components/liturgy/Bi";
+import MixPanels from "./MixPanels";
 import SacramentTiles from "./SacramentTiles";
 import TrendChart from "./TrendChart";
 import YearDetail from "./YearDetail";
+import WorthALook from "./WorthALook";
 import YearRangeFilter from "./YearRangeFilter";
 import { useOverviewUrl } from "./useOverviewUrl";
 
@@ -149,7 +151,16 @@ export default function RegistersOverview() {
             onOpen={openMonth}
           />
         ))}
-      {/* Task 8 mount point */}
+      {!empty && trend && !rangedFailed && (
+        <div className={trendQ.isFetching ? "space-y-4 opacity-70 transition-opacity" : "space-y-4 transition-opacity"}>
+          <MixPanels
+            mix={trend.mix}
+            byMonth={trend.by_month.marriage}
+            onMonth={hasRange ? (m) => url.set({ tab: "search", type: "marriage", from: url.from, to: url.to, month: String(m), year: undefined }) : undefined}
+          />
+          <WorthALook health={trend.health} totals={stats.totals} />
+        </div>
+      )}
     </div>
   );
 }
