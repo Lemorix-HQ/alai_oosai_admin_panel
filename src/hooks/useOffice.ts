@@ -143,12 +143,18 @@ export function useUpdateServiceFee() {
 
 // ---- registers -----------------------------------------------------------------------------------
 
-/** Runs only once a name or a member is given: the server refuses an empty search. */
+/**
+ * Runs once a name or a member is given, or for a browse: a register type with a year bound and no
+ * name. The server refuses anything else. The whole query (browse params and `page` included) is the key.
+ */
 export function useRegisterSearch(q: RegisterSearchQuery, enabled = true) {
+  const browse = Boolean(q.type && (q.from_year || q.to_year));
   return useQuery({
     queryKey: ['office-register-search', q],
     queryFn: () => searchRegistersAction(q),
-    enabled: enabled && Boolean(q.name?.trim() || q.member_id),
+    enabled: enabled && Boolean(q.name?.trim() || q.member_id || browse),
+    // Paging a browse keeps the previous page on screen until the next one arrives.
+    placeholderData: browse ? keepPreviousData : undefined,
   });
 }
 export function useRegisterStats(q: { from?: string; to?: string; year?: string }, enabled = true) {

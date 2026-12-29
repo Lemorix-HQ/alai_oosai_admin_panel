@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Bi from "@/components/liturgy/Bi";
 import { BField, FormError, TAMIL_RE } from "@/components/liturgy/shared";
 import { DateInput, Select, TamilTextInput, TextInput } from "@/components/ui/Field";
 import { useCreateRegisterEntry, useRegisterSearch } from "@/hooks/useOffice";
 import type { CreateRegisterEntryPayload } from "@/actions/office.actions";
 import { formatIfDate } from "@/lib/utils";
+import { MONTH_EN, MONTH_TA } from "@/components/registers/months";
+import { useOverviewUrl } from "@/components/registers/useOverviewUrl";
 import { REGISTER_LABEL } from "./labels";
 import type { RegisterEntryRow, RegisterType } from "@/types/office";
 
@@ -18,6 +20,13 @@ const TOLERANCE = 3;
 /** The DTO's array limits. */
 const MAX_GODPARENTS = 4;
 const MAX_WITNESSES = 6;
+/**
+ * The browse API needs a year bound. A tile opens a register with no range, which means every entry,
+ * so the open side of the range is filled with these. 1800 and 2100 lie outside any parish book.
+ */
+export const ALL_YEARS = { from: "1800", to: "2100" } as const;
+const BROWSE_PAGE_SIZE = 50;
+const PLURAL_EN: Record<RegisterType, string> = { baptism: "Baptisms", communion: "First Communions", confirmation: "Confirmations", marriage: "Marriages", death: "Deaths" };
 const splitNames = (s: string) => s.split(",").map((x) => x.trim()).filter(Boolean);
 
 export interface SearchDefaults {
@@ -31,6 +40,45 @@ export interface SearchDefaults {
 function nameOf(e: RegisterEntryRow) {
   if (e.register_type === "marriage") return [e.groom_name, e.bride_name].filter(Boolean).join(" / ");
   return [e.person_name_ta, e.person_name].filter(Boolean).join(" / ");
+}
+
+/** The rows of a search or a browse. `onLink` adds the Link button of a certificate request. */
+function ResultsTable({ rows, onLink, linkBusy }: { rows: RegisterEntryRow[]; onLink?: (entryId: string) => void; linkBusy?: boolean }) {
+  return (
+    <div className="overflow-x-auto rounded-lg border" style={{ borderColor: "var(--outline-variant)" }}>
+      <table className="w-full text-sm">
+        <thead className="bg-surface-container-low text-left text-xs text-on-surface-variant">
+          <tr>
+            <th className="p-2">பதிவேடு / Register</th><th className="p-2">பெயர் / Name</th><th className="p-2">பெற்றோர் / Parents</th>
+            <th className="p-2">தேதி / Date</th><th className="p-2">இடம் / Place</th><th className="p-2">தொகுதி-பக்கம்-எண் / Vol-Page-No</th>{onLink && <th className="p-2" />}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((e) => (
+            <tr key={e._id} className="border-t align-top" style={{ borderColor: "var(--outline-variant)" }}>
+              <td className="p-2 whitespace-nowrap"><Bi ta={REGISTER_LABEL[e.register_type]?.ta ?? e.register_type} en={REGISTER_LABEL[e.register_type]?.en} /></td>
+              <td className="p-2">{nameOf(e) || "—"}</td>
+              <td className="p-2">{[e.father_name, e.mother_name].filter(Boolean).join(" / ") || "—"}</td>
+              <td className="p-2 whitespace-nowrap">{formatIfDate(e.event_date)}</td>
+              <td className="p-2">{e.place ?? "—"}</td>
+              <td className="p-2 whitespace-nowrap">
+                {[e.register_volume, e.register_page, e.entry_number].map((x) => x ?? "—").join(" · ")}
+                {e.authority !== "parish_register" && <div className="text-[11px] text-on-warning-container">{String(e.authority)}</div>}
+                {(e.corrections?.length ?? 0) > 0 && <div className="text-[11px] text-on-surface-variant">திருத்தங்கள் / Corrections: {e.corrections?.length}</div>}
+              </td>
+              {onLink && (
+                <td className="p-2">
+                  <button type="button" disabled={linkBusy} className="px-3 py-1.5 rounded-lg text-xs font-bold disabled:opacity-50" style={amber} onClick={() => onLink(e._id)}>
+                    <Bi ta="இணை" en="Link" />
+                  </button>
+                </td>
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
 }
 
 /**
@@ -103,6 +151,12 @@ export default function RegisterSearch({
       {q.data && !q.data.success && <FormError message={q.data.message} />}
       <FormError message={linkError ?? null} />
 
+      {!fixedType && !onLink && (
+        <Suspense fallback={null}>
+          <BrowseSection showList={submitted === null} />
+        </Suspense>
+      )}
+
       {result && (
         <div className="space-y-2">
           <p className="text-xs text-on-surface-variant">
@@ -111,39 +165,7 @@ export default function RegisterSearch({
           {rows.length === 0 ? (
             <p className="text-sm text-on-surface-variant"><Bi ta="பொருந்தும் பதிவு இல்லை" en="No matching entry" /></p>
           ) : (
-            <div className="overflow-x-auto rounded-lg border" style={{ borderColor: "var(--outline-variant)" }}>
-              <table className="w-full text-sm">
-                <thead className="bg-surface-container-low text-left text-xs text-on-surface-variant">
-                  <tr>
-                    <th className="p-2">பதிவேடு / Register</th><th className="p-2">பெயர் / Name</th><th className="p-2">பெற்றோர் / Parents</th>
-                    <th className="p-2">தேதி / Date</th><th className="p-2">இடம் / Place</th><th className="p-2">தொகுதி-பக்கம்-எண் / Vol-Page-No</th>{onLink && <th className="p-2" />}
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((e) => (
-                    <tr key={e._id} className="border-t align-top" style={{ borderColor: "var(--outline-variant)" }}>
-                      <td className="p-2 whitespace-nowrap"><Bi ta={REGISTER_LABEL[e.register_type]?.ta ?? e.register_type} en={REGISTER_LABEL[e.register_type]?.en} /></td>
-                      <td className="p-2">{nameOf(e) || "—"}</td>
-                      <td className="p-2">{[e.father_name, e.mother_name].filter(Boolean).join(" / ") || "—"}</td>
-                      <td className="p-2 whitespace-nowrap">{formatIfDate(e.event_date)}</td>
-                      <td className="p-2">{e.place ?? "—"}</td>
-                      <td className="p-2 whitespace-nowrap">
-                        {[e.register_volume, e.register_page, e.entry_number].map((x) => x ?? "—").join(" · ")}
-                        {e.authority !== "parish_register" && <div className="text-[11px] text-on-warning-container">{String(e.authority)}</div>}
-                        {(e.corrections?.length ?? 0) > 0 && <div className="text-[11px] text-on-surface-variant">திருத்தங்கள் / Corrections: {e.corrections?.length}</div>}
-                      </td>
-                      {onLink && (
-                        <td className="p-2">
-                          <button type="button" disabled={linkBusy} className="px-3 py-1.5 rounded-lg text-xs font-bold disabled:opacity-50" style={amber} onClick={() => onLink(e._id)}>
-                            <Bi ta="இணை" en="Link" />
-                          </button>
-                        </td>
-                      )}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <ResultsTable rows={rows} onLink={onLink} linkBusy={linkBusy} />
           )}
         </div>
       )}
@@ -162,6 +184,104 @@ export default function RegisterSearch({
               showCreated={!onLink}
             />
           )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** The filter carried by the overview's URL (?type=&from=&to=&month=), as the browse API wants it. */
+function useBrowseFilter() {
+  const url = useOverviewUrl();
+  // A type alone is a browse too: a tile opens a register with no range, which means every entry.
+  const active = Boolean(url.type);
+  return { url, active };
+}
+
+function rangeLabel(from?: string, to?: string) {
+  if (from && to) return from === to ? from : `${from}–${to}`;
+  if (from) return `${from}–`;
+  if (to) return `–${to}`;
+  return "";
+}
+
+/** Filter chips, and below them, unless a name is being searched, the filtered entries newest first. */
+function BrowseSection({ showList }: { showList: boolean }) {
+  const { url, active } = useBrowseFilter();
+  if (!active || !url.type) return null;
+  const monthIdx = url.month && /^\d{1,2}$/.test(url.month) ? Number(url.month) - 1 : -1;
+  const month = monthIdx >= 0 && monthIdx < 12 ? monthIdx : -1;
+  const clear = () => url.set({ type: undefined, from: undefined, to: undefined, month: undefined, year: undefined });
+  const label = REGISTER_LABEL[url.type];
+  const range = rangeLabel(url.from, url.to);
+  const chip = "inline-flex items-center rounded-full border px-3 py-1 text-xs font-bold text-on-surface bg-surface-container";
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center gap-2" aria-label="வடிகட்டிகள் / Filters">
+        <span className={chip} style={{ borderColor: "var(--outline)" }}><Bi ta={label.ta} en={label.en} /></span>
+        {range && <span className={chip} style={{ borderColor: "var(--outline)" }}>{range}</span>}
+        {month >= 0 && <span className={chip} style={{ borderColor: "var(--outline)" }}><Bi ta={MONTH_TA[month]} en={MONTH_EN[month]} /></span>}
+        <button
+          type="button"
+          onClick={clear}
+          aria-label="வடிகட்டியை நீக்கு / Clear the filter"
+          className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold text-on-surface-variant border border-outline-variant focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <span aria-hidden="true">×</span> <Bi ta="நீக்கு" en="Clear" />
+        </button>
+      </div>
+      {showList && (
+        <BrowseList
+          key={`${url.type}|${url.from ?? ""}|${url.to ?? ""}|${url.month ?? ""}`}
+          type={url.type}
+          from={url.from}
+          to={url.to}
+          month={month >= 0 ? String(month + 1) : undefined}
+          monthIdx={month}
+        />
+      )}
+    </div>
+  );
+}
+
+function BrowseList({ type, from, to, month, monthIdx }: { type: RegisterType; from?: string; to?: string; month?: string; monthIdx: number }) {
+  const [page, setPage] = useState(1);
+  const q = useRegisterSearch({
+    type,
+    from_year: from ?? ALL_YEARS.from,
+    to_year: to ?? ALL_YEARS.to,
+    month,
+    page: String(page),
+  });
+  const result = q.data?.data;
+  const total = result?.total ?? 0;
+  const pages = Math.max(1, Math.ceil(total / BROWSE_PAGE_SIZE));
+  const label = REGISTER_LABEL[type];
+  const range = rangeLabel(from, to);
+  const headTa = [label.ta, range].filter(Boolean).join(" ") + (monthIdx >= 0 ? `, ${MONTH_TA[monthIdx]}` : "");
+  const headEn = [PLURAL_EN[type], range].filter(Boolean).join(" ") + (monthIdx >= 0 ? `, ${MONTH_EN[monthIdx]}` : "");
+  const nav = "px-3 py-1.5 rounded-lg text-xs font-bold border border-outline-variant text-on-surface disabled:opacity-40";
+
+  if (q.isLoading) return <p className="text-sm text-on-surface-variant" role="status"><Bi ta="ஏற்றுகிறது…" en="Loading…" /></p>;
+  if (q.data && !q.data.success) return <FormError message={q.data.message} />;
+  if (q.isError || !result) return <FormError message="பதிவுகளை ஏற்ற முடியவில்லை / Could not load the entries" />;
+  return (
+    <div className={`space-y-2 ${q.isPlaceholderData ? "opacity-70" : ""}`} aria-busy={q.isFetching}>
+      <h2 className="text-sm font-bold text-on-surface" data-testid="browse-heading">
+        <Bi ta={`${headTa} — ${total.toLocaleString("en-IN")} பதிவுகள்`} en={`${headEn} — ${total.toLocaleString("en-IN")} ${total === 1 ? "entry" : "entries"}`} />
+      </h2>
+      {result.rows.length === 0 ? (
+        <p className="text-sm text-on-surface-variant"><Bi ta="பொருந்தும் பதிவு இல்லை" en="No matching entry" /></p>
+      ) : (
+        <ResultsTable rows={result.rows} />
+      )}
+      {total > BROWSE_PAGE_SIZE && (
+        <div className="flex items-center justify-between gap-3">
+          <button type="button" className={nav} disabled={page <= 1} onClick={() => setPage((p) => p - 1)}><Bi ta="முந்தையது" en="Prev" /></button>
+          <span className="text-xs text-on-surface-variant" data-testid="browse-pager">
+            <Bi ta={`பக்கம் ${page} / ${pages}`} en={`Page ${page} of ${pages}`} />
+          </span>
+          <button type="button" className={nav} disabled={page >= pages} onClick={() => setPage((p) => p + 1)}><Bi ta="அடுத்தது" en="Next" /></button>
         </div>
       )}
     </div>
