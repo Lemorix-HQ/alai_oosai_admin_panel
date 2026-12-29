@@ -13,6 +13,8 @@ import {
   getServiceRequestAction,
   issueCanonicalLetterAction,
   issueCertificateAction,
+  getDeathRelationAction,
+  getCertificateDocxAction,
   issueLetterAction,
   linkRegisterEntryAction,
   listServiceFeesAction,
@@ -30,6 +32,7 @@ import {
   type CounterRequestPayload,
   type CreateRegisterEntryPayload,
   type FeeWaiver,
+  type IssueCertificatePayload,
   type IssueCanonicalLetterPayload,
   type RegisterSearchQuery,
   type RequestListQuery,
@@ -99,7 +102,18 @@ export function useLinkRegisterEntry() {
   return useRequestMutation((v: { id: string; entry_id: string }) => linkRegisterEntryAction(v.id, v.entry_id));
 }
 export function useIssueCertificate() {
-  return useRequestMutation((v: { id: string; waiver?: FeeWaiver }) => issueCertificateAction(v.id, v.waiver));
+  return useRequestMutation((v: { id: string; waiver?: FeeWaiver; relation?: IssueCertificatePayload["relation"] }) =>
+    issueCertificateAction(v.id, { ...v.waiver, ...(v.relation ? { relation: v.relation } : {}) }));
+}
+export function useDeathRelation(id: string | undefined, enabled = true) {
+  return useQuery({
+    queryKey: [KEY, 'death-relation', id],
+    queryFn: () => getDeathRelationAction(id as string),
+    enabled: enabled && Boolean(id),
+  });
+}
+export function useCertificateDocx() {
+  return useMutation({ mutationFn: (id: string) => getCertificateDocxAction(id) });
 }
 export function useRevokeCertificate() {
   return useRequestMutation((v: { certificateId: string; reason_ta: string }) => revokeCertificateAction(v.certificateId, v.reason_ta));

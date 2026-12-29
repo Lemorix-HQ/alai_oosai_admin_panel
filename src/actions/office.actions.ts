@@ -3,9 +3,12 @@
 import { getRequest, patchRequest, postRequest } from '@/services/api';
 import type {
   CanonicalLetterKind,
+  CertificateDocx,
   CertificatePrint,
   CertificatePurpose,
   CertificateType,
+  DeathRelation,
+  DeathRelationInfo,
   IssuedDocument,
   LetterPrint,
   LetterType,
@@ -224,8 +227,16 @@ function verifyUrl(path: string): string | null {
 export async function linkRegisterEntryAction(id: string, entry_id: string) {
   return postRequest<{ entry_id: string }, RequestStaffView>(`/service-requests/${id}/link-entry`, { entry_id });
 }
-export async function issueCertificateAction(id: string, payload: FeeWaiver = {}) {
-  return postRequest<FeeWaiver, IssuedDocument>(`/service-requests/${id}/issue-certificate`, payload);
+/** A death certificate also takes the relationship line; leave `relation` out for none. */
+export type IssueCertificatePayload = FeeWaiver & { relation?: DeathRelation };
+export async function issueCertificateAction(id: string, payload: IssueCertificatePayload = {}) {
+  return postRequest<IssueCertificatePayload, IssuedDocument>(`/service-requests/${id}/issue-certificate`, payload);
+}
+export async function getDeathRelationAction(id: string) {
+  return getRequest<undefined, DeathRelationInfo>(`/service-requests/${id}/death-relation`);
+}
+export async function getCertificateDocxAction(id: string) {
+  return getRequest<undefined, CertificateDocx>(`/service-requests/${id}/certificate/docx`);
 }
 export async function getCertificatePrintAction(id: string) {
   const res = await getRequest<undefined, CertificatePrint>(`/service-requests/${id}/certificate`);

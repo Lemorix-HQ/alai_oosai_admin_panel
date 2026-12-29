@@ -218,6 +218,35 @@ export interface MarginalNote {
   detail: string | null;
 }
 
+/** One "Label : value" line of a certificate form; distances are twips from the left margin. */
+export interface FormLine {
+  label: string;
+  value: string;
+  value_x_twips?: number;
+  indent?: { left_twips: number; hanging_twips: number };
+}
+/** The parish's Word form for a certificate, as data (mirrors the backend's certificate-form.ts). */
+export interface CertificateForm {
+  type: 'baptism' | 'confirmation' | 'marriage' | 'death' | 'communion';
+  page: { margin_twips: { top: number; right: number; bottom: number; left: number }; font_pt: number; line_spacing: number; space_after_pt: number };
+  heading: string[];
+  lines: FormLine[];
+  signoff: { date: string; lines: string[] };
+}
+/** The "Son of / Wife of" line of a death certificate. */
+export type DeathRelation = { kind: 'father' | 'mother' | 'husband' | 'wife'; name: string };
+/** `GET /service-requests/:id/death-relation`. */
+export interface DeathRelationInfo {
+  relation: DeathRelation | null;
+  entry_father: string | null;
+  entry_mother: string | null;
+}
+/** `GET /service-requests/:id/certificate/docx`. */
+export interface CertificateDocx {
+  filename: string;
+  base64: string;
+}
+
 export interface CertificatePrint {
   parish: PrintParish | null;
   certificate: {
@@ -245,6 +274,8 @@ export interface CertificatePrint {
   /** Only for a marriage-purpose certificate: "valid for six months". */
   marriage_validity: { months: number; from: string; until: string } | null;
   service_request_id: string;
+  /** The certificate laid out as the parish's form; null when there is none for this type. */
+  form: CertificateForm | null;
 }
 
 export interface LetterPrint {
