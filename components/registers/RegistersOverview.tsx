@@ -2,7 +2,10 @@
 
 import { useRegisterStats } from "@/src/hooks/useOffice";
 import type { RegisterStats, RegisterType } from "@/types/office";
+import Bi from "@/components/liturgy/Bi";
 import SacramentTiles from "./SacramentTiles";
+import TrendChart from "./TrendChart";
+import YearDetail from "./YearDetail";
 import YearRangeFilter from "./YearRangeFilter";
 import { useOverviewUrl } from "./useOverviewUrl";
 
@@ -21,28 +24,37 @@ function Skeleton() {
 
 export default function RegistersOverview() {
   const url = useOverviewUrl();
-  // The tiles and the year choices are all-time: the server narrows `by_year` to the range, so the
-  // filter would otherwise lose the years outside it and could never be widened again.
-  const { data, isLoading, isError, refetch, isFetching } = useRegisterStats({});
-  // The ranged query is what the charts (Tasks 7/8) read; it is warmed here so they do not wait.
-  useRegisterStats({ from: url.from, to: url.to, year: url.year }, Boolean(url.from || url.to || url.year));
-  const stats = data && data.success !== false ? (data.data as RegisterStats | undefined) : undefined;
+  const hasRange = Boolean(url.from || url.to);
+  const yearNum = url.year && /^\d{4}$/.test(url.year) ? Number(url.year) : undefined;
 
-  if (isLoading) return <Skeleton />;
-  if (isError || !stats) {
+  // All-time: the tiles and the year choices. The server narrows `by_year` to a range, so the
+  // filter would otherwise lose the years outside it and could never be widened again.
+  const all = useRegisterStats({});
+  // Ranged: the trend chart reads this when a range is set, and the all-time data otherwise.
+  const ranged = useRegisterStats({ from: url.from, to: url.to }, hasRange);
+  // The open year, on its own query so it never blanks the trend chart.
+  const yearQ = useRegisterStats({ year: yearNum ? String(yearNum) : undefined }, yearNum !== undefined);
+
+  const unwrap = (d: typeof all.data) => (d && d.success !== false ? (d.data as RegisterStats | undefined) : undefined);
+  const stats = unwrap(all.data);
+  const trendQ = hasRange ? ranged : all;
+  const trend = hasRange ? unwrap(ranged.data) : stats;
+
+  if (all.isLoading) return <Skeleton />;
+  if (all.isError || !stats) {
     return (
       <div className="bg-error-container text-on-error-container rounded-xl p-4 flex items-center justify-between gap-3">
         <p className="text-sm font-medium">
-          புள்ளிவிவரங்களை ஏற்ற முடியவில்லை / Could not load the register statistics.
+          <Bi ta="புள்ளிவிவரங்களை ஏற்ற முடியவில்லை" en="Could not load the register statistics." />
         </p>
         <button
           type="button"
-          onClick={() => refetch()}
-          disabled={isFetching}
+          onClick={() => all.refetch()}
+          disabled={all.isFetching}
           className="px-4 py-2 rounded-lg text-sm font-bold lift-sm shrink-0"
           style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}
         >
-          மீண்டும் முயல்க / Retry
+          <Bi ta="மீண்டும் முயல்க" en="Retry" />
         </button>
       </div>
     );
@@ -51,12 +63,22 @@ export default function RegistersOverview() {
   const years = stats.by_year.map((y) => y.year);
   const empty = Object.values(stats.totals).every((t) => t.count === 0);
   const open = (type: RegisterType) => url.set({ tab: "search", type, from: undefined, to: undefined, year: undefined, month: undefined });
+  const pickYear = (y: number) => url.set({ year: String(y) });
+  const openMonth = (type: RegisterType, month?: number) =>
+    url.set({
+      tab: "search",
+      type,
+      from: String(yearNum),
+      to: String(yearNum),
+      month: month ? String(month) : undefined,
+      year: undefined,
+    });
 
   return (
     <div className="space-y-4">
       <div className="bg-surface-container-lowest rounded-xl p-4 shadow-sm flex flex-wrap items-end justify-between gap-3">
         <p className="text-sm font-medium text-on-surface-variant">
-          ஆண்டு வரம்பு / Year range
+          <Bi ta="ஆண்டு வரம்பு" en="Year range" />
         </p>
         <YearRangeFilter
           years={years}
@@ -66,12 +88,58 @@ export default function RegistersOverview() {
         />
       </div>
       <SacramentTiles stats={stats} onOpen={open} />
-      {empty && (
+      {empty ? (
         <p className="text-sm text-on-surface-variant">
-          பதிவுகள் இன்னும் இல்லை; அவை பின்நிரப்பு அல்லது இறக்குமதி மூலம் வரும் / No entries yet — they arrive by backfill or import.
+          <Bi ta="பதிவுகள் இன்னும் இல்லை; அவை பின்நிரப்பு அல்லது இறக்குமதி மூலம் வரும்" en="No entries yet — they arrive by backfill or import." />
         </p>
+      ) : trendQ.isError && !trend ? (
+        <div className="bg-error-container text-on-error-container rounded-xl p-4 flex items-center justify-between gap-3">
+          <p className="text-sm font-medium">
+            <Bi ta="வரைபடத்தை ஏற்ற முடியவில்லை" en="Could not load the chart." />
+          </p>
+          <button
+            type="button"
+            onClick={() => trendQ.refetch()}
+            className="px-4 py-2 rounded-lg text-sm font-bold lift-sm shrink-0"
+            style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}
+          >
+            <Bi ta="மீண்டும் முயல்க" en="Retry" />
+          </button>
+        </div>
+      ) : !trend ? (
+        <div className="h-72 rounded-xl bg-surface-container animate-pulse" aria-busy="true" />
+      ) : (
+        <div className={trendQ.isFetching ? "opacity-70 transition-opacity" : "transition-opacity"} aria-busy={trendQ.isFetching}>
+          <TrendChart byYear={trend.by_year} onPickYear={pickYear} />
+        </div>
       )}
-      {/* Task 7/8 mount points */}
+      {yearNum !== undefined && !empty &&
+        (yearQ.isError && !yearQ.data ? (
+          <div className="bg-error-container text-on-error-container rounded-xl p-4 flex items-center justify-between gap-3">
+            <p className="text-sm font-medium">
+              <Bi ta="ஆண்டு விவரத்தை ஏற்ற முடியவில்லை" en="Could not load this year." />
+            </p>
+            <button
+              type="button"
+              onClick={() => yearQ.refetch()}
+              className="px-4 py-2 rounded-lg text-sm font-bold lift-sm shrink-0"
+              style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}
+            >
+              <Bi ta="மீண்டும் முயல்க" en="Retry" />
+            </button>
+          </div>
+        ) : (
+          <YearDetail
+            year={yearNum}
+            detail={unwrap(yearQ.data)?.year_detail}
+            loading={yearQ.isFetching}
+            availableYears={years}
+            onYearChange={pickYear}
+            onClose={() => url.set({ year: undefined })}
+            onOpen={openMonth}
+          />
+        ))}
+      {/* Task 8 mount point */}
     </div>
   );
 }
