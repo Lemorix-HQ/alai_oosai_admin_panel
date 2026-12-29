@@ -13,6 +13,7 @@ import type {
   RegisterEntryDetail,
   RegisterEntryRow,
   RegisterSearch,
+  RegisterStats,
   RegisterType,
   RequestFileInfo,
   RequestList,
@@ -111,6 +112,11 @@ export interface RegisterSearchQuery {
   member_id?: string;
   year?: number;
   tolerance?: number;
+  /** Browse params: with `type` and no name. */
+  from_year?: string;
+  to_year?: string;
+  month?: string;
+  page?: string;
 }
 
 /** Backfill: copied from the parish's own book, so volume, page and entry number are required. */
@@ -248,6 +254,16 @@ export async function getLetterPrintAction(id: string) {
 }
 
 // ---- registers ----------------------------------------------------------------------------
+
+export interface RegisterStatsQuery {
+  from?: string;
+  to?: string;
+  year?: string;
+}
+
+export async function getRegisterStatsAction(q: RegisterStatsQuery) {
+  return getRequest<Record<string, string>, RegisterStats>('/registers/stats', clean(q));
+}
 
 export async function searchRegistersAction(q: RegisterSearchQuery) {
   return getRequest<Record<string, string>, RegisterSearch>('/registers/search', clean(q));

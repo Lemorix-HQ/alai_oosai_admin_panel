@@ -160,6 +160,42 @@ export interface RegisterSearch {
   rows: RegisterEntryRow[];
   total: number;
   has_more: boolean;
+  /** Present on a browse (type with no name). 50 rows per page. */
+  page?: number;
+}
+
+/** GET /registers/stats. Month arrays have 12 entries, index 0 = January. */
+export interface RegisterStats {
+  totals: Record<RegisterType, { count: number; first_year: number | null; last_year: number | null }>;
+  by_year: {
+    year: number;
+    baptism: number;
+    communion: number;
+    confirmation: number;
+    marriage: number;
+    death: number;
+  }[];
+  by_month: Record<RegisterType, number[]>;
+  year_detail: null | {
+    year: number;
+    by_month: Record<RegisterType, number[]>;
+    totals: Record<RegisterType, number>;
+    previous_totals: Record<RegisterType, number>;
+  };
+  mix: {
+    death_age_bands: { label: string; n: number }[];
+    baptism_sex: { label: string; n: number }[];
+    marriage_banns: { label: string; n: number }[];
+    marriage_age_by_decade: { decade: number; groom: number; bride: number }[];
+  };
+  health: {
+    future_dated: number;
+    missing_date: number;
+    baptism_missing_name: number;
+    baptism_missing_sex: number;
+    unlinked: Record<RegisterType, number>;
+    pre_1970_marriages: number;
+  };
 }
 
 // ---- printed documents ------------------------------------------------------------
