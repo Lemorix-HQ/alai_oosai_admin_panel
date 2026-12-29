@@ -30,7 +30,7 @@ export function worthALookLines(health: RegisterStats["health"], totals: Registe
   const total = TYPES.reduce((a, t) => a + (totals[t]?.count ?? 0), 0);
   const unlinked = TYPES.reduce((a, t) => a + (health.unlinked[t] ?? 0), 0);
   if (total > 0) {
-    const linkedPct = Math.round(((total - unlinked) / total) * 1000) / 10;
+    const linkedPct = Math.floor(((total - unlinked) / total) * 1000) / 10;
     if (unlinked / total >= 0.99) {
       lines.push({ key: "unlinked", tone: "info", ta: "எந்தப் பதிவும் இன்னும் குடும்பத்துடன் இணைக்கப்படவில்லை", en: "No entries are linked to a family yet" });
     } else if (unlinked > 0) {

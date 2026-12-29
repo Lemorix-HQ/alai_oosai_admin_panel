@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Bi from "@/components/liturgy/Bi";
 import { BField, FormError, TAMIL_RE } from "@/components/liturgy/shared";
 import { DateInput, Select, TamilTextInput, TextInput } from "@/components/ui/Field";
@@ -153,7 +153,7 @@ export default function RegisterSearch({
 
       {!fixedType && !onLink && (
         <Suspense fallback={null}>
-          <BrowseSection showList={submitted === null} />
+          <BrowseSection showList={submitted === null} onFilterChange={() => setSubmitted(null)} />
         </Suspense>
       )}
 
@@ -206,8 +206,18 @@ function rangeLabel(from?: string, to?: string) {
 }
 
 /** Filter chips, and below them, unless a name is being searched, the filtered entries newest first. */
-function BrowseSection({ showList }: { showList: boolean }) {
+function BrowseSection({ showList, onFilterChange }: { showList: boolean; onFilterChange: () => void }) {
   const { url, active } = useBrowseFilter();
+  // A changed filter (a tile, a month bar, Clear) drops the name results, so the list or the plain
+  // name-search view shows. Not on first mount; a name search with a filter on leaves the key alone.
+  const key = `${url.type ?? ""}|${url.from ?? ""}|${url.to ?? ""}|${url.month ?? ""}`;
+  const seen = useRef(key);
+  useEffect(() => {
+    if (seen.current !== key) {
+      seen.current = key;
+      onFilterChange();
+    }
+  }, [key, onFilterChange]);
   if (!active || !url.type) return null;
   const monthIdx = url.month && /^\d{1,2}$/.test(url.month) ? Number(url.month) - 1 : -1;
   const month = monthIdx >= 0 && monthIdx < 12 ? monthIdx : -1;
