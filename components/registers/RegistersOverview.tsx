@@ -39,7 +39,9 @@ export default function RegistersOverview() {
   const stats = unwrap(all.data);
   const trendQ = hasRange ? ranged : all;
   // Until the first ranged answer arrives, keep showing the all-time chart (with an "updating" cue).
-  const rangedFailed = hasRange && ranged.isError && !ranged.data;
+  // A 200 with `success: false` is a failure too, not an empty answer.
+  const failed = (q: { isError: boolean; data?: typeof all.data }) => (q.isError || q.data?.success === false) && !unwrap(q.data);
+  const rangedFailed = hasRange && failed(ranged);
   const trend = hasRange ? (rangedFailed ? undefined : (unwrap(ranged.data) ?? stats)) : stats;
   const updating = hasRange && ranged.isFetching;
 
@@ -122,7 +124,7 @@ export default function RegistersOverview() {
         </div>
       )}
       {yearNum !== undefined && !empty &&
-        (yearQ.isError && !yearQ.data ? (
+        (failed(yearQ) ? (
           <div className="bg-error-container text-on-error-container rounded-xl p-4 flex items-center justify-between gap-3">
             <p className="text-sm font-medium">
               <Bi ta="ஆண்டு விவரத்தை ஏற்ற முடியவில்லை" en="Could not load this year." />
