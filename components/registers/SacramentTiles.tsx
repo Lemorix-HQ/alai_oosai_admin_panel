@@ -1,6 +1,7 @@
 "use client";
 
 import { Area, AreaChart, ResponsiveContainer } from "recharts";
+import Bi from "@/components/liturgy/Bi";
 import { REGISTER_LABEL } from "@/components/office/labels";
 import type { RegisterStats, RegisterType } from "@/types/office";
 import { useReducedMotion } from "./useReducedMotion";
@@ -36,7 +37,7 @@ function Tile({
       style={{ borderTop: `3px solid ${color}` }}
     >
       <p className="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">
-        {label.ta} / {label.en}
+        <Bi ta={label.ta} en={label.en} />
       </p>
       <p className="text-2xl font-black text-on-surface">{t.count.toLocaleString("en-IN")}</p>
       <p className="text-xs text-on-surface-variant min-h-4">{span}</p>
@@ -44,7 +45,7 @@ function Tile({
         <div
           className="mt-1 h-9 rounded-md border border-dashed border-outline-variant flex items-center justify-center text-[11px] text-on-surface-variant"
         >
-          இன்னும் பதிவு இல்லை / None entered yet
+          <Bi ta="இன்னும் பதிவு இல்லை" en="None entered yet" />
         </div>
       ) : (
         <div className="mt-1 h-9" style={{ color }} aria-hidden="true">
