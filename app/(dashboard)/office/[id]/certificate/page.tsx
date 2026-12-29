@@ -196,7 +196,7 @@ function CertificateWork({ r }: { r: RequestStaffView }) {
                       {!noRelation && <DeathRelationPicker requestId={r._id} value={relation} onChange={setRelation} />}
                       <label className="flex items-center gap-2 text-sm">
                         <input type="checkbox" checked={noRelation} onChange={(e) => setNoRelation(e.target.checked)} />
-                        <Bi ta="உறவு வரி வேண்டாம்" en="No relation line" />
+                        <Bi ta="பதிவேட்டில் எழுதியுள்ளபடி தந்தை அல்லது தாய் பெயரை அச்சிடு" en="Print the father or mother as written in the register entry" />
                       </label>
                       {!relationReady && <p className="text-xs text-on-surface-variant">உறவையும் பெயரையும் தருக / Give the relationship and a name</p>}
                     </div>

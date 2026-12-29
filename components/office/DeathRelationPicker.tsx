@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import Bi from "@/components/liturgy/Bi";
 import { BField } from "@/components/liturgy/shared";
 import { useDeathRelation } from "@/hooks/useOffice";
@@ -13,7 +13,7 @@ const KINDS: { value: DeathRelation["kind"]; ta: string; en: string }[] = [
   { value: "wife", ta: "மனைவி", en: "Wife" },
 ];
 
-const fieldCls = "w-full px-3 py-2.5 rounded-lg border bg-surface-container-lowest text-sm outline-none disabled:opacity-50";
+const fieldCls = "w-full px-3 py-2.5 rounded-lg border bg-surface-container-lowest text-sm outline-none";
 
 /**
  * The relationship line of a death certificate ("Son of ...", "Wife of ..."), chosen by the
@@ -21,14 +21,14 @@ const fieldCls = "w-full px-3 py-2.5 rounded-lg border bg-surface-container-lowe
  * relation already chosen for this request; a name the user has typed is never overwritten.
  */
 export default function DeathRelationPicker({
-  requestId, value, onChange, disabled = false,
+  requestId, value, onChange,
 }: {
   requestId: string;
   value: DeathRelation | null;
   onChange: (r: DeathRelation) => void;
-  disabled?: boolean;
 }) {
   const q = useDeathRelation(requestId);
+  const noteId = useId();
   const info = q.data?.data;
   const [pickedKind, setPickedKind] = useState<DeathRelation["kind"] | null>(null);
   const [typedName, setTypedName] = useState<string | null>(null);
@@ -41,20 +41,28 @@ export default function DeathRelationPicker({
     : "";
   const name = typedName ?? suggested;
 
-  // Tell the page the starting choice once the suggestion has loaded.
+  // Keep the page's copy equal to what is shown, with or without a suggestion. It stops once they match.
   useEffect(() => {
-    if (info && (value?.kind !== kind || value?.name !== name)) onChange({ kind, name });
-  }, [info, kind, name, value, onChange]);
+    if (value?.kind !== kind || value?.name !== name) onChange({ kind, name });
+  }, [kind, name, value, onChange]);
+
+  const failed = q.isError || (q.data && !q.data.success);
+  const note = q.isLoading ? "பரிந்துரையை ஏற்றுகிறது… / Loading the suggested name…" : null;
 
   return (
     <div className="space-y-3">
-      {q.data && !q.data.success && <p className="text-xs" style={{ color: "var(--error)" }}>{q.data.message}</p>}
+      {note && <p id={noteId} className="text-xs text-on-surface-variant">{note}</p>}
+      {failed && (
+        <p id={noteId} role="alert" className="text-xs" style={{ color: "var(--error)" }}>
+          {q.data && !q.data.success ? q.data.message : "பரிந்துரையைப் பெற முடியவில்லை; பெயரை நீங்களே தட்டச்சு செய்யலாம் / Could not load the suggestion; type the name yourself"}
+        </p>
+      )}
       <BField ta="உறவு" en="Relationship" required>
         <select
           className={fieldCls}
           style={{ borderColor: "var(--outline-variant)" }}
           value={kind}
-          disabled={disabled}
+          aria-describedby={note || failed ? noteId : undefined}
           onChange={(e) => setPickedKind(e.target.value as DeathRelation["kind"])}
         >
           {KINDS.map((k) => <option key={k.value} value={k.value}>{`${k.ta} / ${k.en}`}</option>)}
@@ -67,7 +75,7 @@ export default function DeathRelationPicker({
           style={{ borderColor: "var(--outline-variant)" }}
           maxLength={200}
           value={name}
-          disabled={disabled}
+          aria-describedby={note || failed ? noteId : undefined}
           onChange={(e) => setTypedName(e.target.value)}
         />
       </BField>
