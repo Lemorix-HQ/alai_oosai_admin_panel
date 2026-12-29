@@ -11,6 +11,7 @@ export default function MonthButtons({
   onPick,
   axisWidth,
   short,
+  groupLabel = "மாதம் வாரியாகத் திற / Open a month",
 }: {
   /** Twelve counts, index 0 = January. */
   months: number[];
@@ -19,10 +20,12 @@ export default function MonthButtons({
   axisWidth: number;
   /** Three-letter names instead of one letter. */
   short?: boolean;
+  /** The group's accessible name; name the register when several groups share a page. */
+  groupLabel?: string;
 }) {
   return (
     <div className="grid grid-cols-12 pr-1"
-      style={{ paddingLeft: axisWidth }} role="group" aria-label="மாதம் வாரியாகத் திற / Open a month">
+      style={{ paddingLeft: axisWidth }} role="group" aria-label={groupLabel}>
       {months.map((n, i) => (
         <button
           key={i}

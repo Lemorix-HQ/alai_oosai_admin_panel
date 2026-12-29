@@ -86,7 +86,7 @@ function MonthBars({
         </BarChart>
       </ResponsiveContainer>
     </div>
-    <MonthButtons months={months} onPick={(m) => onOpen(type, m)} axisWidth={28} />
+    <MonthButtons months={months} onPick={(m) => onOpen(type, m)} axisWidth={28} groupLabel={`${label.ta} / ${label.en}: மாதம் வாரியாகத் திற / open a month`} />
     </>
   );
 }
