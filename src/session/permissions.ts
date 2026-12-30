@@ -45,6 +45,8 @@ export const P = {
     create: 'register.create',
     update: 'register.update',
     correct: 'register.correct',
+    correctReview: 'register.correct.review',
+    correctApprove: 'register.correct.approve',
   },
   certificate: { issue: 'certificate.issue', read: 'certificate.read' },
   finance: {

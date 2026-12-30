@@ -7,12 +7,15 @@ import type {
   CertificatePrint,
   CertificatePurpose,
   CertificateType,
+  CorrectionCounts,
+  CorrectionList,
   DeathRelation,
   DeathRelationInfo,
   IssuedDocument,
   LetterPrint,
   LetterType,
   OfficeRequest,
+  RegisterCorrectionRequest,
   RegisterEntryDetail,
   RegisterEntryRow,
   RegisterSearch,
@@ -332,4 +335,50 @@ export async function verifyCertificateAction(code: string) {
   return getRequest<undefined, VerifyResult>(
     `/public/certificates/verify/${encodeURIComponent(code.trim())}`, undefined, undefined, 'none', { forwardClientIp: true },
   );
+}
+
+// ---- register corrections -----------------------------------------------------------------
+
+export interface CorrectionListQuery {
+  status?: string;
+  mine?: boolean;
+  /** Server-side "waiting for me": same predicate as the counts; overrides `status`. */
+  waiting_for_me?: boolean;
+  page?: number;
+  limit?: number;
+}
+export interface RaiseCorrectionPayload {
+  entry_id: string;
+  field: string;
+  new_value: string | number;
+  reason_en: string;
+  reason_ta: string;
+}
+
+export async function listCorrectionsAction(q: CorrectionListQuery) {
+  return getRequest<Record<string, string>, CorrectionList>('/registers/corrections', clean(q));
+}
+export async function getCorrectionAction(id: string) {
+  return getRequest<undefined, RegisterCorrectionRequest>(`/registers/corrections/${encodeURIComponent(id)}`);
+}
+export async function getCorrectionCountsAction() {
+  return getRequest<undefined, CorrectionCounts>('/registers/corrections/counts');
+}
+export async function raiseCorrectionAction(payload: RaiseCorrectionPayload) {
+  return postRequest<RaiseCorrectionPayload, RegisterCorrectionRequest>('/registers/corrections', payload);
+}
+export async function approveCorrectionAction(id: string, note?: string) {
+  return postRequest<{ note?: string }, RegisterCorrectionRequest>(
+    `/registers/corrections/${encodeURIComponent(id)}/approve`,
+    note?.trim() ? { note: note.trim() } : {},
+  );
+}
+export async function rejectCorrectionAction(id: string, note: string) {
+  return postRequest<{ note: string }, RegisterCorrectionRequest>(
+    `/registers/corrections/${encodeURIComponent(id)}/reject`,
+    { note: note.trim() },
+  );
+}
+export async function cancelCorrectionAction(id: string) {
+  return postRequest<undefined, RegisterCorrectionRequest>(`/registers/corrections/${encodeURIComponent(id)}/cancel`);
 }

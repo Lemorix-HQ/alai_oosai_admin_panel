@@ -158,10 +158,19 @@ export const PERMISSION_HELP: Record<string, PermissionHelp> = {
     note: NOT_BUILT,
   },
   "register.correct": {
-    title: "Correct a register entry",
+    title: "Propose a correction to a register entry",
     description:
-      "Add a correction to an entry. The original is never erased — the correction sits alongside it.",
-    note: NOT_BUILT,
+      "Suggest a fix to an entry that has been recorded. Nothing changes until it is reviewed and approved; the original is never erased.",
+  },
+  "register.correct.review": {
+    title: "Review a proposed register correction",
+    description:
+      "Check a proposed correction against the paper record and pass it on for approval, or send it back.",
+  },
+  "register.correct.approve": {
+    title: "Approve a register correction",
+    description:
+      "Make a reviewed correction final. It is added alongside the original, which is never erased.",
   },
 
   // ------------------------------------------------------------- certificate

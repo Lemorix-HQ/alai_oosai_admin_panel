@@ -2,6 +2,13 @@
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  approveCorrectionAction,
+  cancelCorrectionAction,
+  getCorrectionAction,
+  getCorrectionCountsAction,
+  listCorrectionsAction,
+  raiseCorrectionAction,
+  rejectCorrectionAction,
   completeMeetingAction,
   createBehalfRequestAction,
   createCounterRequestAction,
@@ -30,7 +37,9 @@ import {
   verifyCertificateAction,
   type BehalfRequestPayload,
   type CounterRequestPayload,
+  type CorrectionListQuery,
   type CreateRegisterEntryPayload,
+  type RaiseCorrectionPayload,
   type FeeWaiver,
   type IssueCertificatePayload,
   type IssueCanonicalLetterPayload,
@@ -202,4 +211,57 @@ export function useCreateRegisterEntry() {
 
 export function useVerifyCertificate() {
   return useMutation({ mutationFn: (code: string) => verifyCertificateAction(code) });
+}
+
+// ---- register corrections ----------------------------------------------------------------------
+
+const CORRECTIONS = 'register-corrections';
+
+export function useCorrections(q: CorrectionListQuery, enabled = true) {
+  return useQuery({
+    queryKey: [CORRECTIONS, 'list', q],
+    queryFn: () => listCorrectionsAction(q),
+    enabled,
+    placeholderData: keepPreviousData,
+  });
+}
+export function useCorrection(id: string | undefined, enabled = true) {
+  return useQuery({
+    queryKey: [CORRECTIONS, 'one', id],
+    queryFn: () => getCorrectionAction(id as string),
+    enabled: enabled && Boolean(id),
+  });
+}
+export function useCorrectionCounts(enabled = true) {
+  return useQuery({
+    queryKey: [CORRECTIONS, 'counts'],
+    queryFn: () => getCorrectionCountsAction(),
+    enabled,
+    refetchInterval: 60_000,
+  });
+}
+
+/** Lists, counts and the entries themselves change when a request moves; settled, because a refused write usually means it moved already. */
+function useCorrectionMutation<V, R>(fn: (v: V) => Promise<ApiResponse<R>>) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: fn,
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: [CORRECTIONS] });
+      qc.invalidateQueries({ queryKey: ['office-register-entry'] });
+      qc.invalidateQueries({ queryKey: ['office-register-search'] });
+    },
+  });
+}
+export function useRaiseCorrection() {
+  return useCorrectionMutation((p: RaiseCorrectionPayload) => raiseCorrectionAction(p));
+}
+export function useApproveCorrection() {
+  return useCorrectionMutation((v: { id: string; note?: string }) => approveCorrectionAction(v.id, v.note));
+}
+export function useRejectCorrection() {
+  return useCorrectionMutation((v: { id: string; note: string }) => rejectCorrectionAction(v.id, v.note));
+}
+export function useCancelCorrection() {
+  return useCorrectionMutation((id: string) => cancelCorrectionAction(id));
 }
