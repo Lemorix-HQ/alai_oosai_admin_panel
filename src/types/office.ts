@@ -220,6 +220,8 @@ export interface MarginalNote {
 
 /** One "Label : value" line of a certificate form; distances are twips from the left margin. */
 export interface FormLine {
+  /** The first part of a label the file splits over two paragraphs, printed as its own line above (no colon, no value); space_before_twips goes above it. */
+  pre_label?: string;
   label: string;
   value: string;
   value_x_twips?: number;

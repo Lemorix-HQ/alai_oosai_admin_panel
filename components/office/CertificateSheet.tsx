@@ -7,8 +7,11 @@ import type { CertificateForm, FormLine } from "@/src/types/office";
 /**
  * A certificate in the parish's own layout, drawn from the same CertificateForm the Word
  * download uses (the backend's certificate-docx.ts), so the two read alike: A4, the form's
- * margins and font, the heading centred and bold, each line "Label:" then the value on the
- * form's value column, the sign-off paragraphs verbatim, then a small verify QR.
+ * margins and font; the heading lines centred, weighted and sized per heading_format; each line
+ * as the Word file writes it (see Line: the colon on its column or attached to the label, the
+ * value on its column or inline, a split label's first part on its own line above); the
+ * sign-off paragraphs verbatim with their space above; then a small verify QR (in the bottom
+ * margin when printed).
  *
  * Distances arrive in twips (1/20 pt) measured from the left margin, as Word measures them.
  * Every value is rendered as text, never as HTML.
@@ -24,6 +27,12 @@ const DEFAULT_TAB = "0.5in";
 const FOOTER_DISTANCE = 150;
 /** A heading line that is only a dashed rule. */
 const RULE = /^-+$/;
+/**
+ * The least space between a label (or colon) and what follows. Small on purpose: the forms have
+ * labels that end within 1–2 pt of their colon column ("Minister of the Ceremony", "Child's
+ * Christian Name"), and those colons must still land exactly on the column.
+ */
+const GAP = "1pt";
 
 /**
  * One form line, as certificate-docx.ts writes it: `Label TAB : TAB value` with the colon on
@@ -34,18 +43,37 @@ const RULE = /^-+$/;
  * inherit). `space_before_twips` is padding, not margin, so it adds to the line above's space
  * after instead of collapsing into it.
  */
-function Line({ line, bold, justify, style }: { line: FormLine; bold: boolean; justify: boolean; style: CSSProperties }) {
+function Line(props: { line: FormLine; bold: boolean; justify: boolean; style: CSSProperties }) {
+  const { line, bold, justify, style } = props;
+  if (!line.pre_label) return <LineBody {...props} />;
+  // A label the file splits over two paragraphs: the first part on its own line (same weight and
+  // spacing, no colon, no value), carrying the line's space above, as certificate-docx.ts writes it.
+  return (
+    <>
+      <p style={{ ...style, fontWeight: bold ? 700 : 400, textAlign: justify ? "justify" : undefined, ...(line.space_before_twips ? { paddingTop: pt(line.space_before_twips) } : {}) }}>
+        {line.pre_label}
+      </p>
+      <LineBody {...props} />
+    </>
+  );
+}
+
+function LineBody({ line, bold, justify, style }: { line: FormLine; bold: boolean; justify: boolean; style: CSSProperties }) {
   const ind = line.indent;
   const valueX = line.value_x_twips;
   const colonX = line.colon_x_twips;
   // The first line starts at left - hanging; a wrapped line continues at left.
   const firstX = ind ? ind.left_twips - ind.hanging_twips : 0;
-  const box = (to: number, from: number): CSSProperties => ({ display: "inline-block", textIndent: 0, whiteSpace: "pre", minWidth: pt(Math.max(0, to - from)) });
+  // border-box: the gap counts inside the minimum width, so a label that fits puts what follows
+  // exactly on the stop, and one that overflows still keeps the gap before it.
+  const box = (to: number, from: number, gap = "0"): CSSProperties => ({
+    display: "inline-block", textIndent: 0, whiteSpace: "pre", boxSizing: "border-box", paddingRight: gap, minWidth: pt(Math.max(0, to - from)),
+  });
   const para: CSSProperties = {
     ...style,
     fontWeight: bold ? 700 : 400,
     textAlign: justify ? "justify" : undefined,
-    ...(line.space_before_twips ? { paddingTop: pt(line.space_before_twips) } : {}),
+    ...(line.space_before_twips && !line.pre_label ? { paddingTop: pt(line.space_before_twips) } : {}),
     ...(ind ? { paddingLeft: pt(ind.left_twips), textIndent: pt(-ind.hanging_twips) } : {}),
   };
   if (!line.label) {
@@ -55,9 +83,9 @@ function Line({ line, bold, justify, style }: { line: FormLine; bold: boolean; j
   if (colonX !== undefined) {
     return (
       <p style={para}>
-        <span style={{ ...box(colonX, firstX), paddingRight: "0.2em" }}>{line.label}</span>
+        <span style={box(colonX, firstX, GAP)}>{line.label}</span>
         {valueX !== undefined
-          ? <span style={{ ...box(valueX, colonX), paddingRight: "0.2em" }}>:</span>
+          ? <span style={box(valueX, colonX, GAP)}>:</span>
           : `:${line.value ? " " : ""}`}
         {line.value}
       </p>
@@ -67,7 +95,7 @@ function Line({ line, bold, justify, style }: { line: FormLine; bold: boolean; j
   if (valueX === undefined) return <p style={para}>{tag}{line.value ? ` ${line.value}` : ""}</p>;
   return (
     <p style={para}>
-      <span style={{ ...box(valueX, firstX), paddingRight: "0.25em" }}>{tag}</span>
+      <span style={box(valueX, firstX, GAP)}>{tag}</span>
       {line.value}
     </p>
   );
