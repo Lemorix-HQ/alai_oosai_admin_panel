@@ -41,11 +41,9 @@ export default function EntryCorrections({
   const [sent, setSent] = useState(false);
   const detail = q.data?.data;
   const entry = detail?.entry;
-  if (!entry) return null;
-
-  const open = openCorrections ?? detail.open_corrections ?? [];
-  const noEnglish = (warnings ?? detail.warnings ?? []).includes("no_english_name");
-  const preset = englishNameField(entry.register_type, entry);
+  // The warning can come from the caller (the issued snapshot), so it shows even to someone who
+  // cannot read the live entry; only the correction form needs the entry.
+  const noEnglish = (warnings ?? detail?.warnings ?? []).includes("no_english_name");
 
   const warning = noEnglish && (
     <div className="no-print rounded-lg p-3 text-sm space-y-2" style={{ backgroundColor: "var(--warning-container)", color: "var(--on-warning-container)" }}>
@@ -57,13 +55,16 @@ export default function EntryCorrections({
           <Bi ta="திருத்தம் இனி வழங்கப்படும் சான்றிதழ்களை மட்டுமே மாற்றும்; வழங்கிய சான்றிதழை ரத்து செய்து மீண்டும் வழங்க வேண்டும்." en="A correction changes only certificates issued afterwards; an issued certificate must be revoked and reissued." />
         </p>
       )}
-      {canCorrect && !form && (
-        <button type="button" className={btn} onClick={() => { setSent(false); setForm({ field: preset }); }}>
+      {entry && canCorrect && !form && (
+        <button type="button" className={btn} onClick={() => { setSent(false); setForm({ field: englishNameField(entry.register_type, entry) }); }}>
           <Bi ta="ஆங்கிலப் பெயரைச் சேர்" en="Add English name" />
         </button>
       )}
     </div>
   );
+
+  if (!entry) return warning ? <div className="space-y-3">{warning}</div> : null;
+  const open = openCorrections ?? detail.open_corrections ?? [];
 
   if (mode === "warning") {
     return (
