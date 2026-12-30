@@ -69,7 +69,8 @@ export const NAVIGATION: NavSection[] = [
         href: '/office/registers/corrections',
         icon: 'edit_note',
         label: 'Corrections / திருத்தங்கள்',
-        anyOf: [P.register.correct, P.register.correctReview, P.register.correctApprove],
+        // The page and its routes need register.correct; every workflow role holds it.
+        anyOf: [P.register.correct],
         badge: 'corrections',
       },
     ],
