@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Fragment, Suspense, useEffect, useRef, useState } from "react";
 import Bi from "@/components/liturgy/Bi";
 import { BField, FormError, TAMIL_RE } from "@/components/liturgy/shared";
 import { DateInput, Select, TamilTextInput, TextInput } from "@/components/ui/Field";
@@ -10,6 +10,9 @@ import { formatIfDate } from "@/lib/utils";
 import { MONTH_EN, MONTH_TA } from "@/components/registers/months";
 import { useOverviewUrl } from "@/components/registers/useOverviewUrl";
 import { REGISTER_LABEL } from "./labels";
+import EntryCorrections from "./EntryCorrections";
+import { useSession } from "@/src/session/SessionProvider";
+import { P } from "@/src/session/permissions";
 import type { RegisterEntryRow, RegisterType } from "@/types/office";
 
 const btn = "px-4 py-2.5 rounded-lg text-sm font-bold disabled:opacity-50";
@@ -50,6 +53,9 @@ function nameOf(e: RegisterEntryRow) {
 
 /** The rows of a search or a browse. `onLink` adds the Link button of a certificate request. */
 function ResultsTable({ rows, onLink, linkBusy }: { rows: RegisterEntryRow[]; onLink?: (entryId: string) => void; linkBusy?: boolean }) {
+  const { can } = useSession();
+  const canCorrect = can(P.register.correct);
+  const [openId, setOpenId] = useState<string | null>(null);
   return (
     <div className="overflow-x-auto rounded-lg border" style={{ borderColor: "var(--outline-variant)" }}>
       <table className="w-full text-sm">
@@ -61,7 +67,8 @@ function ResultsTable({ rows, onLink, linkBusy }: { rows: RegisterEntryRow[]; on
         </thead>
         <tbody>
           {rows.map((e) => (
-            <tr key={e._id} className="border-t align-top" style={{ borderColor: "var(--outline-variant)" }}>
+            <Fragment key={e._id}>
+            <tr className="border-t align-top" style={{ borderColor: "var(--outline-variant)" }}>
               <td className="p-2 whitespace-nowrap"><Bi ta={REGISTER_LABEL[e.register_type]?.ta ?? e.register_type} en={REGISTER_LABEL[e.register_type]?.en} /></td>
               <td className="p-2">{nameOf(e) || "—"}</td>
               <td className="p-2">{[e.father_name, e.mother_name].filter(Boolean).join(" / ") || "—"}</td>
@@ -71,6 +78,12 @@ function ResultsTable({ rows, onLink, linkBusy }: { rows: RegisterEntryRow[]; on
                 {[e.register_volume, e.register_page, e.entry_number].map((x) => x ?? "—").join(" · ")}
                 {e.authority !== "parish_register" && <div className="text-[11px] text-on-warning-container">{String(e.authority)}</div>}
                 {(e.corrections?.length ?? 0) > 0 && <div className="text-[11px] text-on-surface-variant">திருத்தங்கள் / Corrections: {e.corrections?.length}</div>}
+                {canCorrect && (
+                  <button type="button" aria-expanded={openId === e._id} className="mt-1 text-[11px] font-bold underline" style={{ color: "var(--primary)" }}
+                    onClick={() => setOpenId(openId === e._id ? null : e._id)}>
+                    <Bi ta="இந்தப் பதிவைத் திருத்து" en="Correct this entry" />
+                  </button>
+                )}
               </td>
               {onLink && (
                 <td className="p-2">
@@ -80,6 +93,10 @@ function ResultsTable({ rows, onLink, linkBusy }: { rows: RegisterEntryRow[]; on
                 </td>
               )}
             </tr>
+            {openId === e._id && (
+              <tr><td colSpan={onLink ? 7 : 6} className="p-2"><EntryCorrections entryId={e._id} /></td></tr>
+            )}
+            </Fragment>
           ))}
         </tbody>
       </table>

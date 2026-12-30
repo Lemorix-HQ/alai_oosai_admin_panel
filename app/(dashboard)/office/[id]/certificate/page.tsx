@@ -9,6 +9,7 @@ import { FormError } from "@/components/liturgy/shared";
 import NoAccess from "@/components/office/NoAccess";
 import DeathRelationPicker from "@/components/office/DeathRelationPicker";
 import RegisterSearch from "@/components/office/RegisterSearch";
+import EntryCorrections from "@/components/office/EntryCorrections";
 import { RevokeControl, issueAmber, issueBtn, useWaiver } from "@/components/office/IssueControls";
 import { CERT_TYPE, OfficeStatusPill, PURPOSE, REGISTER_OF, requestNo } from "@/components/office/labels";
 import { useCertificatePrint, useIssueCertificate, useRegisterEntry, useLinkRegisterEntry, useServiceRequest, useUpdateServiceRequest } from "@/hooks/useOffice";
@@ -58,6 +59,7 @@ function LinkedEntry({ entryId }: { entryId: string }) {
   ];
   const corrections = q.data?.data?.corrections ?? [];
   return (
+    <div className="space-y-2">
     <dl className="grid grid-cols-[8rem_1fr] gap-x-3 gap-y-1 text-sm rounded-lg p-3" style={{ backgroundColor: "var(--surface)" }}>
       {rows.map(([ta, en, v]) => (
         <div key={en} className="contents"><dt className="text-on-surface-variant"><Bi ta={ta} en={en} /></dt><dd className="break-words">{v}</dd></div>
@@ -67,6 +69,8 @@ function LinkedEntry({ entryId }: { entryId: string }) {
       )}
       {corrections.length > 0 && <div className="col-span-2 text-[11px] text-on-surface-variant">திருத்தங்கள் / Corrections: {corrections.length} (மேலே சேர்க்கப்பட்டுள்ளன / already applied above)</div>}
     </dl>
+    <EntryCorrections entryId={entryId} />
+    </div>
   );
 }
 

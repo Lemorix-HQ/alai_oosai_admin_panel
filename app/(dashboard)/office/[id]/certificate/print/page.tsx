@@ -10,6 +10,7 @@ import NoAccess from "@/components/office/NoAccess";
 import CertificateSheet from "@/components/office/CertificateSheet";
 import { DOC_PRINT_CSS, DocFooter, Letterhead } from "@/components/office/PrintDoc";
 import { CERT_TYPE } from "@/components/office/labels";
+import EntryCorrections from "@/components/office/EntryCorrections";
 import { useCertificateDocx, useCertificatePrint, useServiceRequest } from "@/hooks/useOffice";
 import { useSession } from "@/src/session/SessionProvider";
 import { P } from "@/src/session/permissions";
@@ -83,6 +84,8 @@ export default function CertificatePrintPage() {
   const docx = useCertificateDocx();
   const [docxError, setDocxError] = useState<string | null>(null);
   const reqStatus = reqRes?.data?.status;
+  const rawEntryId = (reqRes?.data as { details?: { register_entry_id?: unknown } } | undefined)?.details?.register_entry_id;
+  const entryId = rawEntryId ? String(rawEntryId) : undefined;
   const closed = reqStatus === "cancelled" || reqStatus === "rejected";
   const title = "சான்றிதழ் அச்சு / Certificate print";
   if (!allowed) return <NoAccess title={title} />;
@@ -149,6 +152,7 @@ export default function CertificatePrintPage() {
       )}
       {c && c.legacy && <p className="no-print text-xs text-on-warning-container mb-3">பதிவின் தற்போதைய நிலையிலிருந்து மீளமைக்கப்பட்டது / Rebuilt from the live entry (issued before snapshots)</p>}
       {docxError && <div className="no-print mb-3"><FormError message={docxError} /></div>}
+      {c && entryId && <div className="no-print mb-3"><EntryCorrections entryId={entryId} mode="warning" /></div>}
       {c && form && c.entry && (c.entry as Record<string, unknown>).legacy != null && (
         <p className="no-print text-xs text-on-surface-variant mb-3">
           <Bi ta="பழைய தரவுத்தளத்திலிருந்து இறக்குமதி செய்யப்பட்ட பதிவு" en="Entry imported from the old database" />
