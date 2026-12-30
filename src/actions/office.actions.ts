@@ -342,6 +342,8 @@ export async function verifyCertificateAction(code: string) {
 export interface CorrectionListQuery {
   status?: string;
   mine?: boolean;
+  /** Server-side "waiting for me": same predicate as the counts; overrides `status`. */
+  waiting_for_me?: boolean;
   page?: number;
   limit?: number;
 }

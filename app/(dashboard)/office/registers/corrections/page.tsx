@@ -5,7 +5,7 @@ import Bi from "@/components/liturgy/Bi";
 import PageShell from "@/components/ui/PageShell";
 import EmptyState from "@/components/ui/EmptyState";
 import NoAccess from "@/components/office/NoAccess";
-import CorrectionCard, { correctionActions } from "@/components/office/CorrectionCard";
+import CorrectionCard from "@/components/office/CorrectionCard";
 import { useCorrections, useCorrectionCounts } from "@/hooks/useOffice";
 import { useSession } from "@/src/session/SessionProvider";
 import { P } from "@/src/session/permissions";
@@ -25,7 +25,7 @@ const CLOSED: { id: CorrectionStatus; ta: string; en: string }[] = [
 ];
 
 function CorrectionsTabs() {
-  const { can, user } = useSession();
+  const { can } = useSession();
   const canApprove = can(P.register.correctApprove);
   const canReview = can(P.register.correctReview);
   const canAct = canApprove || canReview;
@@ -34,23 +34,23 @@ function CorrectionsTabs() {
   const [closed, setClosed] = useState<CorrectionStatus>("applied");
   const [page, setPage] = useState(1);
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
-  const counts = useCorrectionCounts();
+  const [actionError, setActionError] = useState<string | null>(null);
+  const counts = useCorrectionCounts(canAct || can(P.register.correct));
 
-  // Matches the server's count of what waits on the viewer: a priest acts on the final step, an assistant on the first.
-  const waitingStatus: CorrectionStatus = canApprove ? "pending_priest" : "pending_assistant";
+  // The server decides what waits on the viewer, by the same rule as the tab's count.
   const query =
-    tab === "waiting" ? { status: waitingStatus, page }
+    tab === "waiting" ? { waiting_for_me: true, page }
     : tab === "mine" ? { mine: true, page }
     : { status: closed, page };
   const list = useCorrections(query, tab !== "waiting" || canAct);
 
-  const rows = (list.data?.data?.rows ?? []).filter((r) => tab !== "waiting" || correctionActions(r, user?.id, can).decide);
+  const rows = list.data?.data?.rows ?? [];
   const total = list.data?.data?.total ?? 0;
   const limit = 20;
   const pages = Math.max(1, Math.ceil(total / limit));
   const failed = list.data && !list.data.success ? list.data.message : null;
 
-  function pick(t: TabId) { setTab(t); setPage(1); }
+  function pick(t: TabId) { setTab(t); setPage(1); setActionError(null); }
   function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
     const i = TABS.findIndex((t) => t.id === tab);
     const last = TABS.length - 1;
@@ -111,6 +111,14 @@ function CorrectionsTabs() {
           </div>
         )}
 
+        {actionError && (
+          <div role="alert" className="flex items-start justify-between gap-3 rounded-lg border border-outline-variant px-3 py-2 text-sm font-semibold" style={{ color: "var(--error)" }}>
+            <span>{actionError}</span>
+            <button type="button" onClick={() => setActionError(null)} aria-label="மூடு / Dismiss" className="text-xs font-bold text-on-surface-variant focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
+              ✕
+            </button>
+          </div>
+        )}
         {failed && <p role="alert" className="text-sm font-semibold" style={{ color: "var(--error)" }}>{failed}</p>}
         {list.isError && <p role="alert" className="text-sm font-semibold" style={{ color: "var(--error)" }}>பட்டியலை ஏற்ற முடியவில்லை / Could not load the list</p>}
         {list.isLoading && <p className="text-sm text-on-surface-variant" role="status">ஏற்றுகிறது… / Loading…</p>}
@@ -125,7 +133,7 @@ function CorrectionsTabs() {
           </div>
         )}
 
-        {rows.map((r) => <CorrectionCard key={r._id} request={r} />)}
+        {rows.map((r) => <CorrectionCard key={r._id} request={r} onError={setActionError} />)}
 
         {total > limit && (
           <div className="flex items-center gap-3 pt-2">

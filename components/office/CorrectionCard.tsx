@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import Bi from "@/components/liturgy/Bi";
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import StatusPill, { type Tone } from "@/components/ui/StatusPill";
 import { useRegisterEntry, useApproveCorrection, useRejectCorrection, useCancelCorrection } from "@/hooks/useOffice";
 import { correctionLabel, REGISTER_TYPE_LABELS } from "@/src/lib/correction-fields";
@@ -41,7 +42,7 @@ export function correctionActions(r: RegisterCorrectionRequest, viewerId: string
 
 type Mode = "none" | "approve" | "reject";
 
-export default function CorrectionCard({ request: r }: { request: RegisterCorrectionRequest }) {
+export default function CorrectionCard({ request: r, onError }: { request: RegisterCorrectionRequest; onError?: (message: string | null) => void }) {
   const { can, user } = useSession();
   const entry = useRegisterEntry(r.entry_id);
   const approve = useApproveCorrection();
@@ -61,8 +62,10 @@ export default function CorrectionCard({ request: r }: { request: RegisterCorrec
 
   async function run(p: Promise<{ success: boolean; message: string }>) {
     setError(null);
+    onError?.(null);
     const res = await p.catch(() => ({ success: false, message: "தொடர்பு பிழை / Could not reach the server" }));
-    if (!res.success) { setError(res.message); return; }
+    // The refetch after a refused write can unmount this card, so the page keeps the message too.
+    if (!res.success) { setError(res.message); onError?.(res.message); return; }
     setMode("none");
     setNote("");
   }
@@ -76,7 +79,7 @@ export default function CorrectionCard({ request: r }: { request: RegisterCorrec
           <p className="text-sm font-bold text-on-surface">
             <Bi ta={type.ta} en={type.en} />
           </p>
-          <p className="text-sm text-on-surface-variant mt-0.5">{name || (entry.isLoading ? "…" : "")}</p>
+          <p className="text-sm text-on-surface-variant mt-0.5">{name || (entry.isLoading ? "…" : `${field.ta} / ${field.en}`)}</p>
         </div>
         <StatusPill label={`${st.ta} / ${st.en}`} tone={st.tone} />
       </header>
@@ -158,9 +161,14 @@ export default function CorrectionCard({ request: r }: { request: RegisterCorrec
                 </>
               )}
               {act.cancel && (
-                <button type="button" disabled={busy} className={`${btn} border border-outline-variant text-on-surface`} onClick={() => run(cancel.mutateAsync(r._id))}>
-                  {cancel.isPending ? "…" : "திரும்பப் பெறு / Cancel request"}
-                </button>
+                <ConfirmDialog
+                  trigger={<button type="button" disabled={busy} className={`${btn} border border-outline-variant text-on-surface`}>{cancel.isPending ? "…" : "திரும்பப் பெறு / Cancel request"}</button>}
+                  title="கோரிக்கையைத் திரும்பப் பெறவா? / Withdraw this request?"
+                  message="இந்தத் திருத்தக் கோரிக்கை ரத்தாகும். / This correction request will be withdrawn."
+                  confirmLabel="திரும்பப் பெறு / Withdraw"
+                  cancelLabel="இல்லை / No"
+                  onConfirm={() => run(cancel.mutateAsync(r._id))}
+                />
               )}
             </div>
           )}
