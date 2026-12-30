@@ -4,7 +4,30 @@ import type { RegisterType } from '@/types/office';
  * The fields a register entry's correction may name, per register type, and how each is typed.
  * Mirrors CORRECTABLE in the backend's `correction-rules.ts`; the server refuses anything else.
  */
-export type CorrectionKind = 'text' | 'longtext' | 'int' | 'day';
+export type CorrectionKind = 'text' | 'longtext' | 'int' | 'day' | 'tamil' | 'sex';
+
+/** The values a `sex` field takes, exactly as the entry form stores them. */
+export const SEX_OPTIONS: { value: string; ta: string; en: string }[] = [
+  { value: 'Male', ta: 'ஆண்', en: 'Male' },
+  { value: 'Female', ta: 'பெண்', en: 'Female' },
+];
+
+const TAMIL = /[\u0B80-\u0BFF]/;
+
+/** Why a proposed new value would be refused, or null; the same rules as the backend's checkValue. Empty is not an error here. */
+export function correctionValueError(field: string, kind: CorrectionKind | undefined, value: string): string | null {
+  const v = value.trim();
+  if (!kind || v === '') return null;
+  if (kind === 'int') {
+    const max = field === 'age_at_death' ? 130 : 120;
+    return /^\d{1,3}$/.test(v) && Number(v) <= max ? null : `0–${max} மட்டும் / 0–${max} only`;
+  }
+  if (kind === 'sex') return SEX_OPTIONS.some((o) => o.value === v) ? null : 'ஆண் அல்லது பெண் / Male or Female';
+  if (kind === 'tamil' && !TAMIL.test(v)) return 'தமிழில் எழுதவும் / Write in Tamil';
+  if (kind === 'longtext') return v.length > 500 ? 'அதிகபட்சம் 500 எழுத்துகள் / Max 500 characters' : null;
+  if (kind !== 'day' && v.length > 200) return 'அதிகபட்சம் 200 எழுத்துகள் / Max 200 characters';
+  return null;
+}
 
 export const CORRECTION_LABELS: Record<string, { ta: string; en: string }> = {
   person_name: { ta: 'பெயர்', en: 'Name' },
@@ -52,23 +75,23 @@ export const CORRECTION_LABELS: Record<string, { ta: string; en: string }> = {
   cause_note: { ta: 'காரணக் குறிப்பு', en: 'Cause note' },
 };
 
-const PERSON: [string, CorrectionKind][] = [['person_name', 'text'], ['person_name_ta', 'text']];
+const PERSON: [string, CorrectionKind][] = [['person_name', 'text'], ['person_name_ta', 'tamil']];
 const BASE: [string, CorrectionKind][] = [['event_date', 'day'], ['place', 'text'], ['minister_name', 'text']];
 
 export const CORRECTABLE_FIELDS: Record<RegisterType, [string, CorrectionKind][]> = {
   baptism: [
     ...PERSON, ...BASE,
     ['baptismal_name', 'text'], ['date_of_birth', 'day'], ['birth_place', 'text'], ['father_name', 'text'],
-    ['mother_name', 'text'], ['sex', 'text'], ['address', 'text'], ['caste', 'text'], ['remarks', 'longtext'],
+    ['mother_name', 'text'], ['sex', 'sex'], ['address', 'text'], ['caste', 'text'], ['remarks', 'longtext'],
   ],
   confirmation: [
     ...PERSON, ...BASE,
-    ['confirmation_name', 'text'], ['age', 'int'], ['sex', 'text'], ['father_name', 'text'], ['mother_name', 'text'],
+    ['confirmation_name', 'text'], ['age', 'int'], ['sex', 'sex'], ['father_name', 'text'], ['mother_name', 'text'],
     ['bishop_name', 'text'], ['parish_name', 'text'],
   ],
   communion: [
     ...PERSON, ...BASE,
-    ['sex', 'text'], ['father_name', 'text'], ['mother_name', 'text'], ['date_of_birth', 'day'],
+    ['sex', 'sex'], ['father_name', 'text'], ['mother_name', 'text'], ['date_of_birth', 'day'],
     ['parent_residence', 'text'], ['remarks', 'longtext'],
   ],
   marriage: [

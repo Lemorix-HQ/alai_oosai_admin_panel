@@ -6,7 +6,7 @@ import Bi from "@/components/liturgy/Bi";
 import { BField, FormError, TAMIL_RE } from "@/components/liturgy/shared";
 import { DateInput, Select, TextArea, TextInput } from "@/components/ui/Field";
 import { useRaiseCorrection } from "@/hooks/useOffice";
-import { CORRECTABLE_FIELDS, correctionLabel } from "@/src/lib/correction-fields";
+import { CORRECTABLE_FIELDS, correctionLabel, correctionValueError, SEX_OPTIONS } from "@/src/lib/correction-fields";
 import { formatIfDate } from "@/lib/utils";
 import type { OpenCorrection, RegisterEntryRow, RegisterType } from "@/types/office";
 
@@ -53,11 +53,7 @@ export default function CorrectionForm({
   const kind = fields.find(([f]) => f === field)?.[1];
   const open = (openCorrections ?? []).filter((o) => o.field === field);
   const v = value.trim();
-  const intMax = field === "age_at_death" ? 130 : 120;
-  const valueErr =
-    !kind || v === "" ? null
-    : kind === "int" ? (/^\d{1,3}$/.test(v) && Number(v) <= intMax ? null : `0–${intMax} மட்டும் / 0–${intMax} only`)
-    : kind === "text" && v.length > 200 ? "அதிகபட்சம் 200 எழுத்துகள் / Max 200 characters" : kind === "longtext" && v.length > 500 ? "அதிகபட்சம் 500 எழுத்துகள் / Max 500 characters" : null;
+  const valueErr = correctionValueError(field, kind, value);
   const cur = (current as Record<string, unknown>)[field];
   const unchanged = Boolean(kind) && v !== "" && cur !== undefined && cur !== null &&
     (kind === "int" ? Number(v) === Number(cur) : kind === "day" ? v === String(cur).slice(0, 10) : v === String(cur).trim());
@@ -103,8 +99,14 @@ export default function CorrectionForm({
       )}
 
       {kind && (
-        <BField ta="புதிய மதிப்பு" en="New value" required error={valueErr ? `${valueErr}` : null}>
+        <BField ta="புதிய மதிப்பு" en="New value" required lang={kind === "tamil" ? "tamil" : undefined} error={valueErr ? `${valueErr}` : null}>
           {kind === "day" ? <DateInput value={value} onValueChange={setValue} />
+            : kind === "sex" ? (
+              <Select value={value} onChange={(e) => setValue(e.target.value)}>
+                <option value="">தேர்ந்தெடுக்கவும் / Choose…</option>
+                {SEX_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.ta} / {o.en}</option>)}
+              </Select>
+            )
             : kind === "int" ? <TextInput inputMode="numeric" maxLength={3} value={value} onChange={(e) => setValue(e.target.value.replace(/\D/g, ""))} />
             : kind === "longtext" ? <TextArea rows={3} maxLength={500} value={value} onChange={(e) => setValue(e.target.value)} />
             : <TextInput maxLength={200} value={value} onChange={(e) => setValue(e.target.value)} />}
