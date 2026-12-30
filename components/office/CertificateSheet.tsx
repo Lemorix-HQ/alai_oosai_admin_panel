@@ -10,7 +10,8 @@ import type { CertificateForm, FormLine } from "@/src/types/office";
  * margins and font; the heading lines centred, weighted and sized per heading_format; each line
  * as the Word file writes it (see Line: the colon on its column or attached to the label, the
  * value on its column or inline, a split label's first part on its own line above); the
- * sign-off paragraphs verbatim with their space above; then a small verify QR (in the bottom
+ * sign-off paragraphs verbatim with their space above; "Corrected entry" and the footer notes
+ * (the marriage validity) under them; then a small verify QR (in the bottom
  * margin when printed).
  *
  * Distances arrive in twips (1/20 pt) measured from the left margin, as Word measures them.
@@ -102,15 +103,13 @@ function LineBody({ line, bold, justify, style }: { line: FormLine; bold: boolea
 }
 
 export default function CertificateSheet({
-  form, verifyCode, verifyUrl: configured, verifyPath, corrected = false,
+  form, verifyCode, verifyUrl: configured, verifyPath,
 }: {
   form: CertificateForm;
   verifyCode: string;
   /** The public verify address from PANEL_URL; null falls back to this browser's origin + `verifyPath`. */
   verifyUrl: string | null;
   verifyPath?: string;
-  /** The entry has corrections: the sheet says so under the sign-off. */
-  corrected?: boolean;
 }) {
   const origin = useOrigin();
   const verifyUrl = configured || (origin && verifyPath ? `${origin}${verifyPath}` : "");
@@ -122,6 +121,8 @@ export default function CertificateSheet({
   const after = Math.round(page.space_after_pt * 20);
   const body: CSSProperties = { margin: 0, marginBottom: pt(after), lineHeight: SINGLE * page.line_spacing };
   const last = form.signoff.lines.length - 1;
+  // Under the sign-off, as certificate-docx.ts writes them: "Corrected entry", then the footer notes.
+  const notes = [...(form.corrected ? ["Corrected entry"] : []), ...(form.footer_notes ?? [])];
   // In print the verify block sits in the bottom margin, as the Word file's footer does: the QR is sized
   // as certificate-docx.ts sizes it (56–83 px of 15 twips), and the footer grows when the margin is smaller.
   const room = m.bottom - FOOTER_DISTANCE;
@@ -187,14 +188,17 @@ export default function CertificateSheet({
           {t}
         </p>
       ))}
-      {/* The verify block and the corrected-entry line share one row: under the sign-off on screen, in the bottom margin in print. */}
+      {notes.map((t, i) => (
+        // 10 pt regular with 6 pt above, single-spaced, as the Word file sets them.
+        <p key={`n${i}`} style={{ margin: 0, paddingTop: pt(120), fontSize: "10pt", fontWeight: 400, lineHeight: SINGLE }}>{t}</p>
+      ))}
+      {/* The verify block: under the sign-off on screen, in the bottom margin in print. */}
       <div className="cert-verify sheet-keep" style={{ display: "flex", alignItems: "center", gap: "8pt", marginTop: "10pt", fontSize: "8pt", lineHeight: SINGLE }}>
         {qr && (
           // eslint-disable-next-line @next/next/no-img-element -- a generated data URL, nothing to optimise
           <img src={qr} alt={`QR: ${verifyUrl}`} style={{ width: "1.8cm", height: "1.8cm", flexShrink: 0 }} />
         )}
         <div style={{ minWidth: 0 }}>
-          {corrected && <p style={{ margin: 0, marginBottom: "3pt", fontSize: "10pt" }}>Corrected entry</p>}
           <p style={{ margin: 0 }}>To verify: <b>{verifyCode}</b></p>
           <p style={{ margin: 0, wordBreak: "break-all" }}>{verifyUrl || verifyPath}</p>
         </div>

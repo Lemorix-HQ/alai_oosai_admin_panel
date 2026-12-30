@@ -245,6 +245,10 @@ export interface CertificateForm {
   lines: FormLine[];
   /** space_before_twips: parallel to lines; the space above each sign-off paragraph. */
   signoff: { date: string; lines: string[]; space_before_twips: number[] };
+  /** The entry was corrected after it was written: "Corrected entry" prints under the sign-off. */
+  corrected: boolean;
+  /** Lines printed under the sign-off, after "Corrected entry": the marriage validity. */
+  footer_notes: string[];
 }
 /** The "Son of / Wife of" line of a death certificate. */
 export type DeathRelation = { kind: 'father' | 'mother' | 'husband' | 'wife'; name: string };

@@ -160,7 +160,6 @@ export default function CertificatePrintPage() {
           verifyCode={c.certificate.verify_code}
           verifyUrl={c.certificate.verify_url ?? null}
           verifyPath={c.certificate.verify_path}
-          corrected={c.corrections.length > 0}
         />
       )}
       {c && !c.certificate.revoked && form && (c.marginal_notes.length > 0 || c.corrections.length > 0) && (
