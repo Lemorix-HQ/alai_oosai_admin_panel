@@ -56,6 +56,9 @@
   --surface-variant: #c6e4f0;
   --on-surface: #0b2a4a;
   --on-surface-variant: #3d5a73;
+  /* A printed certificate: black ink on white paper, the same in both themes. */
+  --print-ink: #000000;
+  --print-paper: #ffffff;
   --outline: #7494ab;
   --outline-variant: #bcd6e4;
 
@@ -134,6 +137,8 @@
   --surface: #061a30;
   --surface-bright: #163e66;
   --surface-container-lowest: #0a2340;
+  --print-ink: #000000;
+  --print-paper: #ffffff;
   --surface-container-low: #0d2b4d;
   --surface-container: #113458;
   --surface-container-high: #163e66;
@@ -281,6 +286,8 @@
   --color-surface-container-highest: var(--surface-container-highest);
   --color-surface-variant: var(--surface-variant);
   --color-on-surface: var(--on-surface);
+  --color-print-ink: var(--print-ink);
+  --color-print-paper: var(--print-paper);
   --color-on-surface-variant: var(--on-surface-variant);
   --color-outline: var(--outline);
   --color-outline-variant: var(--outline-variant);

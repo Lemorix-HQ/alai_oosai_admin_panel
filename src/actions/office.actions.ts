@@ -3,9 +3,12 @@
 import { getRequest, patchRequest, postRequest } from '@/services/api';
 import type {
   CanonicalLetterKind,
+  CertificateDocx,
   CertificatePrint,
   CertificatePurpose,
   CertificateType,
+  DeathRelation,
+  DeathRelationInfo,
   IssuedDocument,
   LetterPrint,
   LetterType,
@@ -151,6 +154,41 @@ export interface CreateRegisterEntryPayload {
   date_of_death?: string;
   burial_date?: string;
   burial_place?: string;
+  // confirmation
+  age?: number;
+  sex?: string;
+  bishop_name?: string;
+  parish_name?: string;
+  // communion
+  parent_residence?: string;
+  remarks?: string;
+  // baptism
+  address?: string;
+  caste?: string;
+  // marriage
+  banns_dates?: string[];
+  groom_age?: number;
+  bride_age?: number;
+  groom_condition?: string;
+  bride_condition?: string;
+  groom_profession?: string;
+  bride_profession?: string;
+  groom_address?: string;
+  bride_address?: string;
+  groom_father_name?: string;
+  bride_father_name?: string;
+  groom_caste?: string;
+  bride_caste?: string;
+  banns_note?: string;
+  impediment?: string;
+  // death
+  age_at_death?: number;
+  profession?: string;
+  residence?: string;
+  death_place?: string;
+  confession_received?: boolean;
+  viaticum_received?: boolean;
+  anointing_received?: boolean;
   [key: string]: unknown;
 }
 
@@ -224,8 +262,16 @@ function verifyUrl(path: string): string | null {
 export async function linkRegisterEntryAction(id: string, entry_id: string) {
   return postRequest<{ entry_id: string }, RequestStaffView>(`/service-requests/${id}/link-entry`, { entry_id });
 }
-export async function issueCertificateAction(id: string, payload: FeeWaiver = {}) {
-  return postRequest<FeeWaiver, IssuedDocument>(`/service-requests/${id}/issue-certificate`, payload);
+/** A death certificate also takes the relationship line; leave `relation` out for none. */
+export type IssueCertificatePayload = FeeWaiver & { relation?: DeathRelation };
+export async function issueCertificateAction(id: string, payload: IssueCertificatePayload = {}) {
+  return postRequest<IssueCertificatePayload, IssuedDocument>(`/service-requests/${id}/issue-certificate`, payload);
+}
+export async function getDeathRelationAction(id: string) {
+  return getRequest<undefined, DeathRelationInfo>(`/service-requests/${id}/death-relation`);
+}
+export async function getCertificateDocxAction(id: string) {
+  return getRequest<undefined, CertificateDocx>(`/service-requests/${id}/certificate/docx`);
 }
 export async function getCertificatePrintAction(id: string) {
   const res = await getRequest<undefined, CertificatePrint>(`/service-requests/${id}/certificate`);

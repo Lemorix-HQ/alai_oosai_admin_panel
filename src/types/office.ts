@@ -218,6 +218,52 @@ export interface MarginalNote {
   detail: string | null;
 }
 
+/** One "Label : value" line of a certificate form; distances are twips from the left margin. */
+export interface FormLine {
+  /** The first part of a label the file splits over two paragraphs, printed as its own line above (no colon, no value); space_before_twips goes above it. */
+  pre_label?: string;
+  label: string;
+  value: string;
+  value_x_twips?: number;
+  /** Where the colon starts ("Label TAB : TAB value"). Absent when the colon is attached to the label, and on a blank-label line. */
+  colon_x_twips?: number;
+  /** Extra space above the line (the Word file's blank paragraphs / w:before); adds to the space after of the line above. */
+  space_before_twips?: number;
+  /** No colon column: the file writes "Label :" rather than "Label:". */
+  colon_space?: true;
+  indent?: { left_twips: number; hanging_twips: number };
+}
+/** How one heading line is set: weight and size, as the file's runs have it. */
+export interface HeadingFormat { bold: boolean; font_pt?: number }
+/** The parish's Word form for a certificate, as data (mirrors the backend's certificate-form.ts). */
+export interface CertificateForm {
+  type: 'baptism' | 'confirmation' | 'marriage' | 'death' | 'communion';
+  page: { margin_twips: { top: number; right: number; bottom: number; left: number }; font_pt: number; line_spacing: number; space_after_pt: number };
+  heading: string[];
+  /** Parallel to heading, same length. */
+  heading_format: HeadingFormat[];
+  lines: FormLine[];
+  /** space_before_twips: parallel to lines; the space above each sign-off paragraph. */
+  signoff: { date: string; lines: string[]; space_before_twips: number[] };
+  /** The entry was corrected after it was written: "Corrected entry" prints under the sign-off. */
+  corrected: boolean;
+  /** Lines printed under the sign-off, after "Corrected entry": the marriage validity. */
+  footer_notes: string[];
+}
+/** The "Son of / Wife of" line of a death certificate. */
+export type DeathRelation = { kind: 'father' | 'mother' | 'husband' | 'wife'; name: string };
+/** `GET /service-requests/:id/death-relation`. */
+export interface DeathRelationInfo {
+  relation: DeathRelation | null;
+  entry_father: string | null;
+  entry_mother: string | null;
+}
+/** `GET /service-requests/:id/certificate/docx`. */
+export interface CertificateDocx {
+  filename: string;
+  base64: string;
+}
+
 export interface CertificatePrint {
   parish: PrintParish | null;
   certificate: {
@@ -245,6 +291,8 @@ export interface CertificatePrint {
   /** Only for a marriage-purpose certificate: "valid for six months". */
   marriage_validity: { months: number; from: string; until: string } | null;
   service_request_id: string;
+  /** The certificate laid out as the parish's form; null when there is none for this type. */
+  form: CertificateForm | null;
 }
 
 export interface LetterPrint {

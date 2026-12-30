@@ -7,6 +7,7 @@ import PageShell from "@/components/ui/PageShell";
 import Bi from "@/components/liturgy/Bi";
 import { FormError } from "@/components/liturgy/shared";
 import NoAccess from "@/components/office/NoAccess";
+import DeathRelationPicker from "@/components/office/DeathRelationPicker";
 import RegisterSearch from "@/components/office/RegisterSearch";
 import { RevokeControl, issueAmber, issueBtn, useWaiver } from "@/components/office/IssueControls";
 import { CERT_TYPE, OfficeStatusPill, PURPOSE, REGISTER_OF, requestNo } from "@/components/office/labels";
@@ -14,7 +15,7 @@ import { useCertificatePrint, useIssueCertificate, useRegisterEntry, useLinkRegi
 import { useSession } from "@/src/session/SessionProvider";
 import { P } from "@/src/session/permissions";
 import { formatDate, formatIfDate } from "@/lib/utils";
-import { isStaffView, requestIdOf, type RequestStaffView } from "@/types/office";
+import { isStaffView, requestIdOf, type DeathRelation, type RequestStaffView } from "@/types/office";
 
 const SELF_APPROVE = "நீங்கள் எழுப்பிய கோரிக்கையை நீங்களே அங்கீகரிக்க முடியாது / You can't approve a request you raised";
 
@@ -79,9 +80,13 @@ function CertificateWork({ r }: { r: RequestStaffView }) {
   const [linkError, setLinkError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [relinking, setRelinking] = useState(false);
+  const [relation, setRelation] = useState<DeathRelation | null>(null);
+  const [noRelation, setNoRelation] = useState(false);
 
   const d = r.details;
   const certType = d.certificate_type ?? "baptism";
+  const isDeath = certType === "death";
+  const relationReady = !isDeath || noRelation || Boolean(relation?.name.trim());
   const entryId = d.register_entry_id;
   const issuedId = d.certificate_issue_id as string | undefined;
   const issuedNo = (d as Record<string, unknown>).certificate_number as string | undefined;
@@ -105,7 +110,7 @@ function CertificateWork({ r }: { r: RequestStaffView }) {
   }
   async function doIssue() {
     setError(null);
-    const res = await issue.mutateAsync({ id: r._id, waiver: waiver.payload });
+    const res = await issue.mutateAsync({ id: r._id, waiver: waiver.payload, relation: isDeath && !noRelation && relation ? { kind: relation.kind, name: relation.name.trim() } : undefined });
     if (!res.success) setError(res.message);
   }
 
@@ -186,8 +191,18 @@ function CertificateWork({ r }: { r: RequestStaffView }) {
                 <p className="text-sm text-on-surface-variant">பதிவை இணைத்து அங்கீகரித்த பின் வழங்கலாம் / Link an entry and approve first</p>
               ) : (
                 <div className="space-y-3">
+                  {isDeath && (
+                    <div className="space-y-2">
+                      {!noRelation && <DeathRelationPicker requestId={r._id} value={relation} onChange={setRelation} />}
+                      <label className="flex items-center gap-2 text-sm">
+                        <input type="checkbox" checked={noRelation} onChange={(e) => setNoRelation(e.target.checked)} />
+                        <Bi ta="பதிவேட்டில் எழுதியுள்ளபடி தந்தை அல்லது தாய் பெயரை அச்சிடு" en="Print the father or mother as written in the register entry" />
+                      </label>
+                      {!relationReady && <p className="text-xs text-on-surface-variant">உறவையும் பெயரையும் தருக / Give the relationship and a name</p>}
+                    </div>
+                  )}
                   {waiver.field}
-                  <button type="button" disabled={issue.isPending || !waiver.ready || !canApprove} className={issueBtn} style={issueAmber} onClick={doIssue}>
+                  <button type="button" disabled={issue.isPending || !waiver.ready || !relationReady || !canApprove} className={issueBtn} style={issueAmber} onClick={doIssue}>
                     <Bi ta="சான்றிதழ் வழங்கு" en="Issue certificate" />
                   </button>
                   {!canApprove && <p className="text-xs" style={{ color: "var(--on-error-container)" }}>வழங்க அனுமதி இல்லை / You may not issue</p>}
