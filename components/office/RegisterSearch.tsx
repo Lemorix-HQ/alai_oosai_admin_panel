@@ -348,14 +348,17 @@ function BackfillForm({
   const [more, setMore] = useState<Record<string, string>>({});
   const setM = (k: string) => (e: { target: { value: string } }) => setMore((m) => ({ ...m, [k]: e.target.value }));
   const m = (k: string) => more[k] ?? "";
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
 
-  /** Changing the register re-derives the parents from the search and drops every type-specific entry, so nothing typed for one register is sent with another. */
+  /**
+   * Changing the register drops every type-specific entry. Father and mother are kept: an untouched
+   * one already equals the search's value, and one the user typed is theirs, in plain view on every
+   * register that shows it.
+   */
   function changeType(t: RegisterType) {
     setType(t);
-    setFather(defaults.father);
-    setMother(defaults.mother);
     setDob(""); setGodparents(""); setMore({});
   }
 
@@ -368,8 +371,12 @@ function BackfillForm({
   const bannsDates = [0, 1, 2, 3, 4, 5].map((i) => m(`banns_${i}`)).filter(Boolean);
   const ageBad = (k: string, max: number) => m(k) !== "" && !(/^\d+$/.test(m(k)) && Number(m(k)) <= max);
   const spouseAgeBad = marriage && (["groom_age", "bride_age"] as const).some((k) => ageBad(k, 120));
-  const ageErr = type === "confirmation" && ageBad("age", 120) ? "0–120" : type === "death" && ageBad("age_at_death", 130) ? "0–130" : null;
-  const missing = Boolean(tooMany) || Boolean(ageErr) || spouseAgeBad ||
+  // A banns box that holds text but gave no date is half-typed or impossible; DateInput reports "" for both.
+  const bannsBad = (i: number) => Boolean(more[`banns_raw_${i}`]) && !m(`banns_${i}`);
+  const bannsBadAny = marriage && [0, 1, 2, 3, 4, 5].some(bannsBad);
+  const AGE_MSG = (r: string) => `வயது ${r} க்குள் / Age must be ${r}`;
+  const ageErr = type === "confirmation" && ageBad("age", 120) ? AGE_MSG("0–120") : type === "death" && ageBad("age_at_death", 130) ? AGE_MSG("0–130") : null;
+  const missing = Boolean(tooMany) || Boolean(ageErr) || spouseAgeBad || bannsBadAny ||
     !eventDate || !volume.trim() || !page.trim() || !entryNo.trim() ||
     (marriage ? !groom.trim() || !bride.trim() : !nameTa.trim() && !nameEn.trim());
 
@@ -413,7 +420,7 @@ function BackfillForm({
       ...(type === "death" ? {
         date_of_death: dateOfDeath || undefined, burial_date: burialDate || undefined, burial_place: opt(burialPlace),
         father_name: opt(father), mother_name: opt(mother), profession: opt(m("profession")), residence: opt(m("residence")),
-        death_place: opt(m("death_place")),
+        death_place: opt(m("death_place")), cause_note: opt(m("cause_note")),
         ...(m("age_at_death") !== "" ? { age_at_death: Number(m("age_at_death")) } : {}),
         // Unset when the book is silent: only an explicit Yes or No is sent.
         ...Object.fromEntries((["confession_received", "viaticum_received", "anointing_received"] as const)
@@ -443,8 +450,8 @@ function BackfillForm({
         <BField ta="பெயர் (ஆங்கிலம்)" en="Name (English)" lang="english"><TextInput value={nameEn} onChange={(e) => setNameEn(e.target.value)} /></BField>
       </>)}
       {type === "baptism" && (<>
-        <BField ta="தந்தை" en="Father"><TextInput value={father} onChange={(e) => setFather(e.target.value)} /></BField>
-        <BField ta="தாய்" en="Mother"><TextInput value={mother} onChange={(e) => setMother(e.target.value)} /></BField>
+        <BField ta="தந்தை" en="Father"><TextInput maxLength={200} value={father} onChange={(e) => setFather(e.target.value)} /></BField>
+        <BField ta="தாய்" en="Mother"><TextInput maxLength={200} value={mother} onChange={(e) => setMother(e.target.value)} /></BField>
         <BField ta="திருமுழுக்குப் பெயர்" en="Baptismal name"><TextInput value={baptismalName} onChange={(e) => setBaptismalName(e.target.value)} /></BField>
         <BField ta="பிறந்த தேதி" en="Date of birth"><DateInput value={dob} onValueChange={setDob} /></BField>
         <BField ta="பிறந்த இடம்" en="Place of birth"><TextInput value={birthPlace} onChange={(e) => setBirthPlace(e.target.value)} /></BField>
@@ -493,14 +500,14 @@ function BackfillForm({
         <BField ta="மணமகன் பங்கு" en="Groom's parish"><TextInput value={groomParish} onChange={(e) => setGroomParish(e.target.value)} /></BField>
         <BField ta="மணமகள் பங்கு" en="Bride's parish"><TextInput value={brideParish} onChange={(e) => setBrideParish(e.target.value)} /></BField>
         <BField ta="சாட்சிகள் (காற்புள்ளியால் பிரிக்கவும்)" en={`Witnesses (comma-separated, up to ${MAX_WITNESSES})`}><TextInput value={witnesses} onChange={(e) => setWitnesses(e.target.value)} /></BField>
-        <details className="sm:col-span-2 rounded-lg border p-3" style={{ borderColor: "var(--outline-variant)" }}>
+        <details open={detailsOpen || spouseAgeBad || bannsBadAny} onToggle={(e) => setDetailsOpen(e.currentTarget.open)} className="sm:col-span-2 rounded-lg border p-3" style={{ borderColor: "var(--outline-variant)" }}>
           <summary className="cursor-pointer text-sm font-semibold"><Bi ta="பதிவேட்டிலிருந்து விவரங்கள்" en="Details from the book" /></summary>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             {(["groom", "bride"] as const).map((side) => SPOUSE_FIELDS.map(([f, ta, en, kind]) => {
               const k = `${side}_${f}`;
               const who = side === "groom" ? { ta: "மணமகன்", en: "Groom's" } : { ta: "மணமகள்", en: "Bride's" };
               return (
-                <BField key={k} ta={`${who.ta} ${ta}`} en={`${who.en} ${en}`} error={kind === "age" && ageBad(k, 120) ? "0–120" : null}>
+                <BField key={k} ta={`${who.ta} ${ta}`} en={`${who.en} ${en}`} error={kind === "age" && ageBad(k, 120) ? AGE_MSG("0–120") : null}>
                   {kind === "age"
                     ? <TextInput inputMode="numeric" maxLength={3} value={m(k)} onChange={(e) => setMore((x) => ({ ...x, [k]: e.target.value.replace(/\D/g, "") }))} />
                     : <TextInput maxLength={200} value={m(k)} onChange={setM(k)} />}
@@ -510,8 +517,13 @@ function BackfillForm({
             <BField ta="அறிவிப்பு குறிப்பு" en="Banns note"><TextInput maxLength={200} value={m("banns_note")} onChange={setM("banns_note")} /></BField>
             <BField ta="தடை" en="Impediment"><TextInput maxLength={200} value={m("impediment")} onChange={setM("impediment")} /></BField>
             {[0, 1, 2, 3, 4, 5].map((i) => (
-              <BField key={i} ta={`அறிவிப்பு தேதி ${i + 1}`} en={`Banns date ${i + 1}`}>
-                <DateInput value={m(`banns_${i}`)} onValueChange={(v: string) => setMore((x) => ({ ...x, [`banns_${i}`]: v }))} />
+              <BField key={i} ta={`அறிவிப்பு தேதி ${i + 1}`} en={`Banns date ${i + 1}`}
+                error={bannsBad(i) ? "முழுமையான சரியான தேதி தேவை / Enter a full, valid date (dd/mm/yyyy) or clear it" : null}>
+                <DateInput
+                  value={m(`banns_${i}`)}
+                  onValueChange={(v: string) => setMore((x) => ({ ...x, [`banns_${i}`]: v }))}
+                  onInput={(e) => { const raw = e.currentTarget.value; setMore((x) => ({ ...x, [`banns_raw_${i}`]: raw })); }}
+                />
               </BField>
             ))}
           </div>
@@ -521,6 +533,7 @@ function BackfillForm({
         <BField ta="இறந்த தேதி" en="Date of death (defaults to the event date)"><DateInput value={dateOfDeath} onValueChange={setDateOfDeath} /></BField>
         <BField ta="அடக்க தேதி" en="Date of burial"><DateInput value={burialDate} onValueChange={setBurialDate} /></BField>
         <BField ta="அடக்க இடம்" en="Place of burial"><TextInput value={burialPlace} onChange={(e) => setBurialPlace(e.target.value)} /></BField>
+        <BField ta="இறப்புக்கான காரணம்" en="Cause of death"><TextInput maxLength={500} value={m("cause_note")} onChange={setM("cause_note")} /></BField>
         <BField ta="இறந்தபோது வயது" en="Age at death" error={ageErr}><TextInput inputMode="numeric" maxLength={3} value={m("age_at_death")} onChange={(e) => setMore((x) => ({ ...x, age_at_death: e.target.value.replace(/\D/g, "") }))} /></BField>
         <BField ta="தொழில்" en="Profession"><TextInput maxLength={200} value={m("profession")} onChange={setM("profession")} /></BField>
         <BField ta="வசிப்பிடம்" en="Residence"><TextInput maxLength={200} value={m("residence")} onChange={setM("residence")} /></BField>
@@ -545,6 +558,9 @@ function BackfillForm({
       </div>
       <div className="sm:col-span-2 space-y-2">
         <FormError message={error ?? tooMany} />
+        {(ageErr || spouseAgeBad || bannsBadAny) && (
+          <FormError message="மேலே உள்ள பிழைகளைத் திருத்தவும் (வயது அல்லது தேதி) / Fix the errors above (an age or a date) before adding" />
+        )}
         {memberId && <p className="text-xs text-on-surface-variant">இந்தப் பதிவு கோரிக்கையின் உறுப்பினருடன் இணைக்கப்படும் / The entry will be tied to the request&apos;s member</p>}
         {done !== null && <p className="text-sm" style={{ color: "var(--on-success-container)" }}>பதிவு சேர்க்கப்பட்டது / Entry added {done}</p>}
         <button type="submit" disabled={missing || create.isPending} className={btn} style={amber}><Bi ta="பதிவைச் சேர்" en="Add entry" /></button>
