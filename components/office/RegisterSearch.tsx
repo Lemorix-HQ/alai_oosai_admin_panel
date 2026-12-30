@@ -338,6 +338,10 @@ function BackfillForm({
   const [dateOfDeath, setDateOfDeath] = useState("");
   const [burialDate, setBurialDate] = useState("");
   const [burialPlace, setBurialPlace] = useState("");
+  // Confirmation, communion and death details; text kept as typed, trimmed and omitted when empty on send.
+  const [more, setMore] = useState<Record<string, string>>({});
+  const setM = (k: string) => (e: { target: { value: string } }) => setMore((m) => ({ ...m, [k]: e.target.value }));
+  const m = (k: string) => more[k] ?? "";
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
 
@@ -347,7 +351,9 @@ function BackfillForm({
   const tooMany = type === "baptism" && godparentList.length > MAX_GODPARENTS
     ? `ஞானப்பெற்றோர் ${MAX_GODPARENTS} வரை / At most ${MAX_GODPARENTS} godparents`
     : marriage && witnessList.length > MAX_WITNESSES ? `சாட்சிகள் ${MAX_WITNESSES} வரை / At most ${MAX_WITNESSES} witnesses` : null;
-  const missing = Boolean(tooMany) ||
+  const ageBad = (k: string, max: number) => m(k) !== "" && !(/^\d+$/.test(m(k)) && Number(m(k)) <= max);
+  const ageErr = type === "confirmation" && ageBad("age", 120) ? "0–120" : type === "death" && ageBad("age_at_death", 130) ? "0–130" : null;
+  const missing = Boolean(tooMany) || Boolean(ageErr) ||
     !eventDate || !volume.trim() || !page.trim() || !entryNo.trim() ||
     (marriage ? !groom.trim() || !bride.trim() : !nameTa.trim() && !nameEn.trim());
 
@@ -368,13 +374,28 @@ function BackfillForm({
         date_of_birth: dob || undefined, birth_place: opt(birthPlace),
         ...(godparentList.length ? { godparents: godparentList } : {}),
       } : {}),
-      ...(type === "communion" ? { sponsor_name: opt(sponsor) } : {}),
-      ...(type === "confirmation" ? { sponsor_name: opt(sponsor), confirmation_name: opt(confirmationName) } : {}),
+      ...(type === "communion" ? {
+        sponsor_name: opt(sponsor), father_name: opt(father), mother_name: opt(mother), sex: opt(m("sex")),
+        date_of_birth: dob || undefined, parent_residence: opt(m("parent_residence")), remarks: opt(m("remarks")),
+      } : {}),
+      ...(type === "confirmation" ? {
+        sponsor_name: opt(sponsor), confirmation_name: opt(confirmationName), father_name: opt(father), mother_name: opt(mother),
+        sex: opt(m("sex")), bishop_name: opt(m("bishop_name")), parish_name: opt(m("parish_name")),
+        ...(m("age") !== "" ? { age: Number(m("age")) } : {}),
+      } : {}),
       ...(marriage ? {
         groom_parish: opt(groomParish), bride_parish: opt(brideParish),
         ...(witnessList.length ? { witnesses: witnessList } : {}),
       } : {}),
-      ...(type === "death" ? { date_of_death: dateOfDeath || undefined, burial_date: burialDate || undefined, burial_place: opt(burialPlace) } : {}),
+      ...(type === "death" ? {
+        date_of_death: dateOfDeath || undefined, burial_date: burialDate || undefined, burial_place: opt(burialPlace),
+        father_name: opt(father), mother_name: opt(mother), profession: opt(m("profession")), residence: opt(m("residence")),
+        death_place: opt(m("death_place")),
+        ...(m("age_at_death") !== "" ? { age_at_death: Number(m("age_at_death")) } : {}),
+        // Unset when the book is silent: only an explicit Yes or No is sent.
+        ...Object.fromEntries((["confession_received", "viaticum_received", "anointing_received"] as const)
+          .filter((k) => m(k) === "yes" || m(k) === "no").map((k) => [k, m(k) === "yes"])),
+      } : {}),
     };
     const res = await create.mutateAsync(payload);
     if (!res.success) return setError(res.message);
@@ -406,6 +427,29 @@ function BackfillForm({
         <BField ta="பிறந்த இடம்" en="Place of birth"><TextInput value={birthPlace} onChange={(e) => setBirthPlace(e.target.value)} /></BField>
         <BField ta="ஞானப்பெற்றோர் (காற்புள்ளியால் பிரிக்கவும்)" en={`Godparents (comma-separated, up to ${MAX_GODPARENTS})`}><TextInput value={godparents} onChange={(e) => setGodparents(e.target.value)} /></BField>
       </>)}
+      {(type === "communion" || type === "confirmation" || type === "death") && (<>
+        <BField ta="தந்தை" en="Father"><TextInput maxLength={200} value={father} onChange={(e) => setFather(e.target.value)} /></BField>
+        <BField ta="தாய்" en="Mother"><TextInput maxLength={200} value={mother} onChange={(e) => setMother(e.target.value)} /></BField>
+      </>)}
+      {(type === "communion" || type === "confirmation") && (<>
+        <BField ta="பாலினம்" en="Sex">
+          <Select value={m("sex")} onChange={setM("sex")}>
+            <option value="">— / Not recorded</option>
+            <option value="Male">ஆண் / Male</option>
+            <option value="Female">பெண் / Female</option>
+          </Select>
+        </BField>
+      </>)}
+      {type === "communion" && (<>
+        <BField ta="பிறந்த தேதி" en="Date of birth"><DateInput value={dob} onValueChange={setDob} /></BField>
+        <BField ta="பெற்றோர் வசிப்பிடம்" en="Parents' residence"><TextInput maxLength={200} value={m("parent_residence")} onChange={setM("parent_residence")} /></BField>
+        <BField ta="குறிப்புகள்" en="Remarks"><TextInput maxLength={200} value={m("remarks")} onChange={setM("remarks")} /></BField>
+      </>)}
+      {type === "confirmation" && (<>
+        <BField ta="வயது" en="Age" error={ageErr}><TextInput inputMode="numeric" maxLength={3} value={m("age")} onChange={(e) => setMore((x) => ({ ...x, age: e.target.value.replace(/\D/g, "") }))} /></BField>
+        <BField ta="ஆயர்" en="Bishop"><TextInput maxLength={200} value={m("bishop_name")} onChange={setM("bishop_name")} /></BField>
+        <BField ta="பங்கு" en="Parish"><TextInput maxLength={200} value={m("parish_name")} onChange={setM("parish_name")} /></BField>
+      </>)}
       {(type === "communion" || type === "confirmation") && (
         <BField ta="ஞானப்பெற்றோர் / சாட்சி" en="Sponsor"><TextInput value={sponsor} onChange={(e) => setSponsor(e.target.value)} /></BField>
       )}
@@ -421,6 +465,19 @@ function BackfillForm({
         <BField ta="இறந்த தேதி" en="Date of death (defaults to the event date)"><DateInput value={dateOfDeath} onValueChange={setDateOfDeath} /></BField>
         <BField ta="அடக்க தேதி" en="Date of burial"><DateInput value={burialDate} onValueChange={setBurialDate} /></BField>
         <BField ta="அடக்க இடம்" en="Place of burial"><TextInput value={burialPlace} onChange={(e) => setBurialPlace(e.target.value)} /></BField>
+        <BField ta="இறந்தபோது வயது" en="Age at death" error={ageErr}><TextInput inputMode="numeric" maxLength={3} value={m("age_at_death")} onChange={(e) => setMore((x) => ({ ...x, age_at_death: e.target.value.replace(/\D/g, "") }))} /></BField>
+        <BField ta="தொழில்" en="Profession"><TextInput maxLength={200} value={m("profession")} onChange={setM("profession")} /></BField>
+        <BField ta="வசிப்பிடம்" en="Residence"><TextInput maxLength={200} value={m("residence")} onChange={setM("residence")} /></BField>
+        <BField ta="இறந்த இடம்" en="Place of death"><TextInput maxLength={200} value={m("death_place")} onChange={setM("death_place")} /></BField>
+        {([["confession_received", "பாவசங்கீர்த்தனம்", "Confession"], ["viaticum_received", "நற்கருணை (வியாத்திகம்)", "Viaticum"], ["anointing_received", "நோயில் பூசுதல்", "Anointing of the sick"]] as const).map(([k, ta, en]) => (
+          <BField key={k} ta={ta} en={`${en} received`}>
+            <Select value={m(k)} onChange={setM(k)}>
+              <option value="">பதிவில்லை / Not recorded</option>
+              <option value="yes">ஆம் / Yes</option>
+              <option value="no">இல்லை / No</option>
+            </Select>
+          </BField>
+        ))}
       </>)}
       <BField ta="நிகழ்வு தேதி" en="Event date" required><DateInput value={eventDate} onValueChange={setEventDate} /></BField>
       <BField ta="இடம்" en="Place"><TextInput value={place} onChange={(e) => setPlace(e.target.value)} /></BField>

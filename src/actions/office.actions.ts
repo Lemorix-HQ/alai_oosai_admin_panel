@@ -154,6 +154,22 @@ export interface CreateRegisterEntryPayload {
   date_of_death?: string;
   burial_date?: string;
   burial_place?: string;
+  // confirmation
+  age?: number;
+  sex?: string;
+  bishop_name?: string;
+  parish_name?: string;
+  // communion
+  parent_residence?: string;
+  remarks?: string;
+  // death
+  age_at_death?: number;
+  profession?: string;
+  residence?: string;
+  death_place?: string;
+  confession_received?: boolean;
+  viaticum_received?: boolean;
+  anointing_received?: boolean;
   [key: string]: unknown;
 }
 
