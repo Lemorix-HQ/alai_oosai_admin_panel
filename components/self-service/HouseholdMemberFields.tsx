@@ -62,6 +62,9 @@ export const RELATIONSHIP_TA: Record<string, string> = {
   other: "மற்றவர் (Other)",
 };
 
+/** The eight ABO/Rh groups: a fixed medical list, so a picker, not free text. */
+export const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] as const;
+
 export const MARITAL_TA: Record<string, string> = {
   single: "திருமணமாகாதவர் (Single)",
   married: "திருமணமானவர் (Married)",
@@ -526,7 +529,16 @@ export default function HouseholdMemberFields({
         </Field>
 
         <Field label="இரத்தப் பிரிவு (Blood group)">
-          <TextInput value={v.blood_group} onChange={(e) => set({ blood_group: e.target.value })} />
+          <Select value={v.blood_group} onChange={(e) => set({ blood_group: e.target.value })}>
+            <option value="">—</option>
+            {/* A value saved before this picker existed (e.g. "B+ve") stays selectable. */}
+            {v.blood_group && !(BLOOD_GROUPS as readonly string[]).includes(v.blood_group) && (
+              <option value={v.blood_group}>{v.blood_group}</option>
+            )}
+            {BLOOD_GROUPS.map((g) => (
+              <option key={g} value={g}>{g}</option>
+            ))}
+          </Select>
         </Field>
       </div>
 

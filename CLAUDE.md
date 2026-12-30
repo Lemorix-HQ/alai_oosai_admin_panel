@@ -2,6 +2,12 @@
 
 ---
 
+## Git workflow
+
+Branch from an up-to-date `feature/dev` (`<type>/<short-name>`), push every commit to the branch's own origin, and when the work is done and tested merge it into `feature/dev`. Never merge into `dev` or `main` and never open a PR against them: those merges build images and belong to the repo owner. Full rules: the root `CLAUDE.md` of the hub, "Git workflow".
+
+---
+
 # Alai Oosai Admin Panel — Developer Reference
 
 ## Stack

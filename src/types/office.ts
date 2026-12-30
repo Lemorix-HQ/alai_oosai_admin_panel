@@ -150,16 +150,103 @@ export interface RegisterEntryRow {
   [key: string]: unknown;
 }
 
+/** One request to correct a field of a register entry, as `GET /registers/corrections` returns it. */
+export type CorrectionStatus = 'pending_assistant' | 'pending_priest' | 'applied' | 'rejected' | 'cancelled' | 'stale';
+
+export interface CorrectionStep {
+  /** The deciding account's id; the API does not send a name. */
+  by: string;
+  role: 'assistant' | 'priest';
+  decision: 'approved' | 'rejected';
+  note?: string;
+  at: string;
+}
+
+/** Named apart from {@link RegisterCorrection}, which is a correction already written on an entry. */
+export interface RegisterCorrectionRequest {
+  _id: string;
+  entry_id: string;
+  register_type: RegisterType;
+  field: string;
+  old_value?: string;
+  new_value: string;
+  reason_en: string;
+  reason_ta: string;
+  status: CorrectionStatus;
+  steps: CorrectionStep[];
+  raised_by: string;
+  raised_class: 'priest' | 'assistant' | 'staff';
+  /** The server's answer to "may this viewer approve or reject it now?" (list and get). Absent from an older API. */
+  can_decide?: boolean;
+  applied_at?: string;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface CorrectionList {
+  rows: RegisterCorrectionRequest[];
+  total: number;
+}
+
+export interface CorrectionCounts {
+  waiting_for_me: number;
+  raised_by_me_open: number;
+}
+
+export interface OpenCorrection {
+  id: string;
+  field: string;
+  status: string;
+}
+
 /** `GET /registers/entries/:id`: the entry as a certificate would print it, corrections applied. */
 export interface RegisterEntryDetail {
   entry: RegisterEntryRow;
   corrections: RegisterCorrection[];
+  warnings?: string[];
+  open_corrections?: OpenCorrection[];
 }
 
 export interface RegisterSearch {
   rows: RegisterEntryRow[];
   total: number;
   has_more: boolean;
+  /** Present on a browse (type with no name). 50 rows per page. */
+  page?: number;
+}
+
+/** GET /registers/stats. Month arrays have 12 entries, index 0 = January. */
+export interface RegisterStats {
+  totals: Record<RegisterType, { count: number; first_year: number | null; last_year: number | null }>;
+  by_year: {
+    year: number;
+    baptism: number;
+    communion: number;
+    confirmation: number;
+    marriage: number;
+    death: number;
+  }[];
+  by_month: Record<RegisterType, number[]>;
+  year_detail: null | {
+    year: number;
+    by_month: Record<RegisterType, number[]>;
+    totals: Record<RegisterType, number>;
+    previous_totals: Record<RegisterType, number>;
+  };
+  mix: {
+    death_age_bands: { label: string; n: number }[];
+    baptism_sex: { label: string; n: number }[];
+    marriage_banns: { label: string; n: number }[];
+    marriage_age_by_decade: { decade: number; groom: number; bride: number }[];
+  };
+  health: {
+    future_dated: number;
+    missing_date: number;
+    baptism_missing_name: number;
+    baptism_missing_sex: number;
+    unlinked: Record<RegisterType, number>;
+    pre_1970_marriages: number;
+  };
 }
 
 // ---- printed documents ------------------------------------------------------------
@@ -180,6 +267,52 @@ export interface MarginalNote {
   date: string | null;
   place: string | null;
   detail: string | null;
+}
+
+/** One "Label : value" line of a certificate form; distances are twips from the left margin. */
+export interface FormLine {
+  /** The first part of a label the file splits over two paragraphs, printed as its own line above (no colon, no value); space_before_twips goes above it. */
+  pre_label?: string;
+  label: string;
+  value: string;
+  value_x_twips?: number;
+  /** Where the colon starts ("Label TAB : TAB value"). Absent when the colon is attached to the label, and on a blank-label line. */
+  colon_x_twips?: number;
+  /** Extra space above the line (the Word file's blank paragraphs / w:before); adds to the space after of the line above. */
+  space_before_twips?: number;
+  /** No colon column: the file writes "Label :" rather than "Label:". */
+  colon_space?: true;
+  indent?: { left_twips: number; hanging_twips: number };
+}
+/** How one heading line is set: weight and size, as the file's runs have it. */
+export interface HeadingFormat { bold: boolean; font_pt?: number }
+/** The parish's Word form for a certificate, as data (mirrors the backend's certificate-form.ts). */
+export interface CertificateForm {
+  type: 'baptism' | 'confirmation' | 'marriage' | 'death' | 'communion';
+  page: { margin_twips: { top: number; right: number; bottom: number; left: number }; font_pt: number; line_spacing: number; space_after_pt: number };
+  heading: string[];
+  /** Parallel to heading, same length. */
+  heading_format: HeadingFormat[];
+  lines: FormLine[];
+  /** space_before_twips: parallel to lines; the space above each sign-off paragraph. */
+  signoff: { date: string; lines: string[]; space_before_twips: number[] };
+  /** The entry was corrected after it was written: "Corrected entry" prints under the sign-off. */
+  corrected: boolean;
+  /** Lines printed under the sign-off, after "Corrected entry": the marriage validity. */
+  footer_notes: string[];
+}
+/** The "Son of / Wife of" line of a death certificate. */
+export type DeathRelation = { kind: 'father' | 'mother' | 'husband' | 'wife'; name: string };
+/** `GET /service-requests/:id/death-relation`. */
+export interface DeathRelationInfo {
+  relation: DeathRelation | null;
+  entry_father: string | null;
+  entry_mother: string | null;
+}
+/** `GET /service-requests/:id/certificate/docx`. */
+export interface CertificateDocx {
+  filename: string;
+  base64: string;
 }
 
 export interface CertificatePrint {
@@ -205,10 +338,14 @@ export interface CertificatePrint {
   /** The register entry as it stood when issued, corrections already applied. */
   entry: Record<string, unknown>;
   corrections: RegisterCorrection[];
+  warnings?: string[];
+  open_corrections?: OpenCorrection[];
   marginal_notes: MarginalNote[];
   /** Only for a marriage-purpose certificate: "valid for six months". */
   marriage_validity: { months: number; from: string; until: string } | null;
   service_request_id: string;
+  /** The certificate laid out as the parish's form; null when there is none for this type. */
+  form: CertificateForm | null;
 }
 
 export interface LetterPrint {

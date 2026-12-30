@@ -6,6 +6,8 @@ import { usePathname } from "next/navigation";
 import { logoutAction } from "@/src/actions/auth.actions";
 import { useSession } from "@/src/session/SessionProvider";
 import { visibleSections } from "@/src/config/navigation";
+import { useCorrectionCounts } from "@/hooks/useOffice";
+import { P } from "@/src/session/permissions";
 
 interface SidebarProps {
   open: boolean;
@@ -15,6 +17,8 @@ interface SidebarProps {
 export default function Sidebar({ open, onClose }: SidebarProps) {
   const pathname = usePathname();
   const { can, user } = useSession();
+  const counts = useCorrectionCounts(can(P.register.correctReview) || can(P.register.correctApprove));
+  const waiting = counts.data?.data?.waiting_for_me ?? 0;
   const sections = visibleSections(can, user?.account_type === "super_admin");
 
   async function handleLogout() {
@@ -96,6 +100,14 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
                       {item.icon}
                     </span>
                     {item.label}
+                    {item.badge === "corrections" && waiting > 0 && (
+                      <span
+                        className="ml-auto rounded-full px-2 py-0.5 text-xs font-bold"
+                        style={{ backgroundColor: "var(--primary-container)", color: "var(--on-primary-container)" }}
+                      >
+                        <span className="sr-only">காத்திருப்பவை / Waiting: </span>{waiting}
+                      </span>
+                    )}
                   </Link>
                 );
               })}

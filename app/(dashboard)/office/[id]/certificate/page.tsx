@@ -7,14 +7,16 @@ import PageShell from "@/components/ui/PageShell";
 import Bi from "@/components/liturgy/Bi";
 import { FormError } from "@/components/liturgy/shared";
 import NoAccess from "@/components/office/NoAccess";
+import DeathRelationPicker from "@/components/office/DeathRelationPicker";
 import RegisterSearch from "@/components/office/RegisterSearch";
+import EntryCorrections from "@/components/office/EntryCorrections";
 import { RevokeControl, issueAmber, issueBtn, useWaiver } from "@/components/office/IssueControls";
 import { CERT_TYPE, OfficeStatusPill, PURPOSE, REGISTER_OF, requestNo } from "@/components/office/labels";
 import { useCertificatePrint, useIssueCertificate, useRegisterEntry, useLinkRegisterEntry, useServiceRequest, useUpdateServiceRequest } from "@/hooks/useOffice";
 import { useSession } from "@/src/session/SessionProvider";
 import { P } from "@/src/session/permissions";
 import { formatDate, formatIfDate } from "@/lib/utils";
-import { isStaffView, requestIdOf, type RequestStaffView } from "@/types/office";
+import { isStaffView, requestIdOf, type DeathRelation, type OpenCorrection, type RequestStaffView } from "@/types/office";
 
 const SELF_APPROVE = "நீங்கள் எழுப்பிய கோரிக்கையை நீங்களே அங்கீகரிக்க முடியாது / You can't approve a request you raised";
 
@@ -36,7 +38,11 @@ const AUTHORITY: Record<string, { ta: string; en: string }> = {
 };
 
 /** The linked entry as the register holds it, so the office can see it is the right person before approving. */
-function LinkedEntry({ entryId }: { entryId: string }) {
+/**
+ * `issued`: the certificate's printed snapshot, whose warnings replace the live entry's; "loading" while
+ * that snapshot is on its way after issuing, so the live entry's warning does not flash in its place.
+ */
+function LinkedEntry({ entryId, issued }: { entryId: string; issued?: { warnings?: string[]; open_corrections?: OpenCorrection[] } | "loading" }) {
   const { can } = useSession();
   const readable = can(P.register.read);
   const q = useRegisterEntry(entryId, readable);
@@ -57,6 +63,7 @@ function LinkedEntry({ entryId }: { entryId: string }) {
   ];
   const corrections = q.data?.data?.corrections ?? [];
   return (
+    <div className="space-y-2">
     <dl className="grid grid-cols-[8rem_1fr] gap-x-3 gap-y-1 text-sm rounded-lg p-3" style={{ backgroundColor: "var(--surface)" }}>
       {rows.map(([ta, en, v]) => (
         <div key={en} className="contents"><dt className="text-on-surface-variant"><Bi ta={ta} en={en} /></dt><dd className="break-words">{v}</dd></div>
@@ -66,6 +73,12 @@ function LinkedEntry({ entryId }: { entryId: string }) {
       )}
       {corrections.length > 0 && <div className="col-span-2 text-[11px] text-on-surface-variant">திருத்தங்கள் / Corrections: {corrections.length} (மேலே சேர்க்கப்பட்டுள்ளன / already applied above)</div>}
     </dl>
+    {issued === "loading" ? (
+      <EntryCorrections entryId={entryId} issued warnings={[]} openCorrections={[]} />
+    ) : (
+      <EntryCorrections entryId={entryId} issued={Boolean(issued)} warnings={issued ? issued.warnings ?? [] : undefined} openCorrections={issued ? issued.open_corrections ?? [] : undefined} />
+    )}
+    </div>
   );
 }
 
@@ -79,9 +92,13 @@ function CertificateWork({ r }: { r: RequestStaffView }) {
   const [linkError, setLinkError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [relinking, setRelinking] = useState(false);
+  const [relation, setRelation] = useState<DeathRelation | null>(null);
+  const [noRelation, setNoRelation] = useState(false);
 
   const d = r.details;
   const certType = d.certificate_type ?? "baptism";
+  const isDeath = certType === "death";
+  const relationReady = !isDeath || noRelation || Boolean(relation?.name.trim());
   const entryId = d.register_entry_id;
   const issuedId = d.certificate_issue_id as string | undefined;
   const issuedNo = (d as Record<string, unknown>).certificate_number as string | undefined;
@@ -105,7 +122,7 @@ function CertificateWork({ r }: { r: RequestStaffView }) {
   }
   async function doIssue() {
     setError(null);
-    const res = await issue.mutateAsync({ id: r._id, waiver: waiver.payload });
+    const res = await issue.mutateAsync({ id: r._id, waiver: waiver.payload, relation: isDeath && !noRelation && relation ? { kind: relation.kind, name: relation.name.trim() } : undefined });
     if (!res.success) setError(res.message);
   }
 
@@ -138,7 +155,7 @@ function CertificateWork({ r }: { r: RequestStaffView }) {
           {entryId && !relinking ? (
             <div className="space-y-2 text-sm">
               <p style={{ color: "var(--on-success-container)" }}><Bi ta="பதிவு இணைக்கப்பட்டது" en="An entry is linked" /> <span className="text-on-surface-variant">· …{String(entryId).slice(-6)}</span></p>
-              <LinkedEntry entryId={String(entryId)} />
+              <LinkedEntry entryId={String(entryId)} issued={issuedId ? printed ?? "loading" : undefined} />
               {canLinkNow && <button type="button" className="text-sm underline" style={{ color: "var(--primary)" }} onClick={() => setRelinking(true)}><Bi ta="வேறு பதிவை இணை" en="Link a different entry" /></button>}
             </div>
           ) : canLinkNow ? (
@@ -186,8 +203,18 @@ function CertificateWork({ r }: { r: RequestStaffView }) {
                 <p className="text-sm text-on-surface-variant">பதிவை இணைத்து அங்கீகரித்த பின் வழங்கலாம் / Link an entry and approve first</p>
               ) : (
                 <div className="space-y-3">
+                  {isDeath && (
+                    <div className="space-y-2">
+                      {!noRelation && <DeathRelationPicker requestId={r._id} value={relation} onChange={setRelation} />}
+                      <label className="flex items-center gap-2 text-sm">
+                        <input type="checkbox" checked={noRelation} onChange={(e) => setNoRelation(e.target.checked)} />
+                        <Bi ta="பதிவேட்டில் எழுதியுள்ளபடி தந்தை அல்லது தாய் பெயரை அச்சிடு" en="Print the father or mother as written in the register entry" />
+                      </label>
+                      {!relationReady && <p className="text-xs text-on-surface-variant">உறவையும் பெயரையும் தருக / Give the relationship and a name</p>}
+                    </div>
+                  )}
                   {waiver.field}
-                  <button type="button" disabled={issue.isPending || !waiver.ready || !canApprove} className={issueBtn} style={issueAmber} onClick={doIssue}>
+                  <button type="button" disabled={issue.isPending || !waiver.ready || !relationReady || !canApprove} className={issueBtn} style={issueAmber} onClick={doIssue}>
                     <Bi ta="சான்றிதழ் வழங்கு" en="Issue certificate" />
                   </button>
                   {!canApprove && <p className="text-xs" style={{ color: "var(--on-error-container)" }}>வழங்க அனுமதி இல்லை / You may not issue</p>}
