@@ -223,15 +223,26 @@ export interface FormLine {
   label: string;
   value: string;
   value_x_twips?: number;
+  /** Where the colon starts ("Label TAB : TAB value"). Absent when the colon is attached to the label, and on a blank-label line. */
+  colon_x_twips?: number;
+  /** Extra space above the line (the Word file's blank paragraphs / w:before); adds to the space after of the line above. */
+  space_before_twips?: number;
+  /** No colon column: the file writes "Label :" rather than "Label:". */
+  colon_space?: true;
   indent?: { left_twips: number; hanging_twips: number };
 }
+/** How one heading line is set: weight and size, as the file's runs have it. */
+export interface HeadingFormat { bold: boolean; font_pt?: number }
 /** The parish's Word form for a certificate, as data (mirrors the backend's certificate-form.ts). */
 export interface CertificateForm {
   type: 'baptism' | 'confirmation' | 'marriage' | 'death' | 'communion';
   page: { margin_twips: { top: number; right: number; bottom: number; left: number }; font_pt: number; line_spacing: number; space_after_pt: number };
   heading: string[];
+  /** Parallel to heading, same length. */
+  heading_format: HeadingFormat[];
   lines: FormLine[];
-  signoff: { date: string; lines: string[] };
+  /** space_before_twips: parallel to lines; the space above each sign-off paragraph. */
+  signoff: { date: string; lines: string[]; space_before_twips: number[] };
 }
 /** The "Son of / Wife of" line of a death certificate. */
 export type DeathRelation = { kind: 'father' | 'mother' | 'husband' | 'wife'; name: string };

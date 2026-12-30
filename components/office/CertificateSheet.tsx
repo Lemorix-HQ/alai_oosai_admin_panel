@@ -20,43 +20,54 @@ const pt = (twips: number) => `${twips / 20}pt`;
 const SINGLE = 1.15;
 /** Word's default tab grid: every 720 twips (half an inch). Sign-off tabs snap to it. */
 const DEFAULT_TAB = "0.5in";
+/** Twips from the page's bottom edge to the verify footer, as in certificate-docx.ts. */
+const FOOTER_DISTANCE = 150;
 /** A heading line that is only a dashed rule. */
 const RULE = /^-+$/;
 
-/** One form line. Inline-blocks reset text-indent, which they would otherwise inherit. */
+/**
+ * One form line, as certificate-docx.ts writes it: `Label TAB : TAB value` with the colon on
+ * `colon_x_twips` and the value on `value_x_twips`; the colon attached to the label (`Label:` or,
+ * with `colon_space`, `Label :`) when there is no colon column; the value inline after a space when
+ * there is no value column; and no colon at all on a blank-label line. Tab stops are drawn as
+ * inline-blocks wide enough to reach the stop (they reset text-indent, which they would otherwise
+ * inherit). `space_before_twips` is padding, not margin, so it adds to the line above's space
+ * after instead of collapsing into it.
+ */
 function Line({ line, bold, justify, style }: { line: FormLine; bold: boolean; justify: boolean; style: CSSProperties }) {
-  const weight = bold ? 700 : 400;
   const ind = line.indent;
-  const stop = line.value_x_twips;
+  const valueX = line.value_x_twips;
+  const colonX = line.colon_x_twips;
   // The first line starts at left - hanging; a wrapped line continues at left.
   const firstX = ind ? ind.left_twips - ind.hanging_twips : 0;
-  const box: CSSProperties = { display: "inline-block", textIndent: 0, whiteSpace: "pre" };
+  const box = (to: number, from: number): CSSProperties => ({ display: "inline-block", textIndent: 0, whiteSpace: "pre", minWidth: pt(Math.max(0, to - from)) });
   const para: CSSProperties = {
     ...style,
-    fontWeight: weight,
+    fontWeight: bold ? 700 : 400,
     textAlign: justify ? "justify" : undefined,
+    ...(line.space_before_twips ? { paddingTop: pt(line.space_before_twips) } : {}),
     ...(ind ? { paddingLeft: pt(ind.left_twips), textIndent: pt(-ind.hanging_twips) } : {}),
   };
-  // A continuation line (the second witness) has no label, so no colon either, as on the parish's form.
-  const tag = line.label ? `${line.label}:` : "";
-  if (stop === undefined) {
-    // No tab in the form: the value runs on after the colon and a space.
-    return <p style={para}>{tag}{line.value ? `${tag ? " " : ""}${line.value}` : ""}</p>;
+  if (!line.label) {
+    // A continuation line (the second witness): a tab to the value column, no colon.
+    return <p style={para}>{valueX !== undefined && <span style={box(valueX, firstX)} />}{line.value}</p>;
   }
-  // A hanging indent is an implicit tab stop: "Label TAB : TAB value" puts the colon on the
-  // indent and the value on the form's column (mirrors certificate-docx.ts).
-  if (ind && ind.left_twips < stop) {
+  if (colonX !== undefined) {
     return (
       <p style={para}>
-        <span style={{ ...box, minWidth: pt(ind.left_twips - firstX) }}>{line.label}</span>
-        <span style={{ ...box, minWidth: pt(stop - ind.left_twips) }}>:</span>
+        <span style={{ ...box(colonX, firstX), paddingRight: "0.2em" }}>{line.label}</span>
+        {valueX !== undefined
+          ? <span style={{ ...box(valueX, colonX), paddingRight: "0.2em" }}>:</span>
+          : `:${line.value ? " " : ""}`}
         {line.value}
       </p>
     );
   }
+  const tag = `${line.label}${line.colon_space ? " " : ""}:`;
+  if (valueX === undefined) return <p style={para}>{tag}{line.value ? ` ${line.value}` : ""}</p>;
   return (
     <p style={para}>
-      <span style={{ ...box, minWidth: pt(stop - firstX), paddingRight: tag ? "0.25em" : 0 }}>{tag}</span>
+      <span style={{ ...box(valueX, firstX), paddingRight: "0.25em" }}>{tag}</span>
       {line.value}
     </p>
   );
@@ -83,11 +94,19 @@ export default function CertificateSheet({
   const after = Math.round(page.space_after_pt * 20);
   const body: CSSProperties = { margin: 0, marginBottom: pt(after), lineHeight: SINGLE * page.line_spacing };
   const last = form.signoff.lines.length - 1;
+  // In print the verify block sits in the bottom margin, as the Word file's footer does: the QR is sized
+  // as certificate-docx.ts sizes it (56–83 px of 15 twips), and the footer grows when the margin is smaller.
+  const room = m.bottom - FOOTER_DISTANCE;
+  const qrTw = Math.max(56, Math.min(83, Math.floor((room - 140) / 15))) * 15;
+  const footerTw = Math.max(room, qrTw + 40);
 
   // This sheet's own page: A4 at the form's margins in print; on screen, the same page drawn as paper.
   const css = `
 @media print {
-  @page { size: A4; margin: ${pt(m.top)} ${pt(m.right)} ${pt(m.bottom)} ${pt(m.left)}; }
+  @page { size: A4; margin: ${pt(m.top)} ${pt(m.right)} ${pt(FOOTER_DISTANCE)} ${pt(m.left)}; }
+  .sheet.cert-sheet { padding-bottom: ${pt(footerTw)} !important; }
+  .cert-verify { position: fixed; left: 0; right: 0; bottom: 0; height: ${pt(footerTw)}; margin: 0 !important; }
+  .cert-verify img { width: ${pt(qrTw)} !important; height: ${pt(qrTw)} !important; }
   /* Every box around the sheet, up to <html>: white, and no taller than the sheet, so nothing tints the page or adds a blank one. */
   :has(.cert-sheet) { background: var(--print-paper) !important; min-height: 0 !important; }
 }
@@ -106,10 +125,21 @@ export default function CertificateSheet({
       }}
     >
       <style>{css}</style>
-      {form.heading.map((h, i) => (
-        // A rule of dashes stays one line, clipped at the margin, rather than spilling onto a second.
-        <p key={`h${i}`} style={{ margin: 0, textAlign: "center", fontWeight: 700, lineHeight: SINGLE, whiteSpace: RULE.test(h) ? "nowrap" : "pre-wrap", overflow: "hidden" }}>{h}</p>
-      ))}
+      {form.heading.map((h, i) => {
+        const f = form.heading_format?.[i] ?? { bold: true };
+        return (
+          // Weight and size per heading_format. A rule of dashes stays one line, clipped at the margin, rather than spilling onto a second.
+          <p
+            key={`h${i}`}
+            style={{
+              margin: 0, textAlign: "center", fontWeight: f.bold ? 700 : 400, fontSize: f.font_pt ? `${f.font_pt}pt` : undefined,
+              lineHeight: SINGLE, whiteSpace: RULE.test(h) ? "nowrap" : "pre-wrap", overflow: "hidden",
+            }}
+          >
+            {h}
+          </p>
+        );
+      })}
       {form.lines.map((l, i) => (
         <Line key={`l${i}`} line={l} bold={bold} justify={justify} style={body} />
       ))}
@@ -118,7 +148,8 @@ export default function CertificateSheet({
           key={`s${i}`}
           style={{
             ...body,
-            marginTop: i === 0 && after > 0 ? pt(240) : 0,
+            // Padding, so it adds to the last line's space after rather than collapsing into it.
+            paddingTop: pt(form.signoff.space_before_twips?.[i] ?? 0),
             marginBottom: i === last ? 0 : pt(after),
             fontWeight: bold ? 700 : 400,
             whiteSpace: "pre",
@@ -128,8 +159,8 @@ export default function CertificateSheet({
           {t}
         </p>
       ))}
-      {/* The verify block (and the corrected-entry line) share one row under the sign-off, so a full form stays on one A4 page. */}
-      <div className="sheet-keep" style={{ display: "flex", alignItems: "center", gap: "8pt", marginTop: "10pt", fontSize: "8pt", lineHeight: SINGLE }}>
+      {/* The verify block and the corrected-entry line share one row: under the sign-off on screen, in the bottom margin in print. */}
+      <div className="cert-verify sheet-keep" style={{ display: "flex", alignItems: "center", gap: "8pt", marginTop: "10pt", fontSize: "8pt", lineHeight: SINGLE }}>
         {qr && (
           // eslint-disable-next-line @next/next/no-img-element -- a generated data URL, nothing to optimise
           <img src={qr} alt={`QR: ${verifyUrl}`} style={{ width: "1.8cm", height: "1.8cm", flexShrink: 0 }} />
