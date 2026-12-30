@@ -43,17 +43,18 @@ export function BField({
 }) {
   const id = useId();
   // Wire the label to the one input it names; a plain wrapper (a checkbox list) has no single target.
-  const only = Children.count(children) === 1 && isValidElement<{ id?: string }>(children) && typeof children.type !== "string" ? children : null;
+  const only = Children.count(children) === 1 && isValidElement<{ id?: string; "aria-invalid"?: boolean; "aria-describedby"?: string }>(children) && typeof children.type !== "string" ? children : null;
   const inputId = only ? only.props.id ?? id : undefined;
+  const errId = inputId ? `${inputId}-error` : undefined;
   return (
     <div className="space-y-1.5">
       <label htmlFor={inputId} className="flex items-start gap-1.5 text-xs font-bold tracking-wider" style={{ color: "var(--on-surface-variant)" }}>
         <Bi ta={ta + (required ? " *" : "")} en={en} />
         {lang && <LangBadge lang={lang} />}
       </label>
-      {only ? cloneElement(only, { id: inputId }) : children}
+      {only ? cloneElement(only, error ? { id: inputId, "aria-invalid": true, "aria-describedby": errId } : { id: inputId }) : children}
       {hint && !error && <p className="text-xs text-on-surface-variant">{hint}</p>}
-      {error && <p className="text-xs font-medium" style={{ color: "var(--error)" }}>{error}</p>}
+      {error && <p id={errId} role="alert" className="text-xs font-medium" style={{ color: "var(--error)" }}>{error}</p>}
     </div>
   );
 }

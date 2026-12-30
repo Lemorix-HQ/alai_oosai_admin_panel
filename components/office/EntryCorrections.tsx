@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Bi from "@/components/liturgy/Bi";
 import StatusPill, { type Tone } from "@/components/ui/StatusPill";
+import type { OpenCorrection } from "@/types/office";
 import { useRegisterEntry } from "@/hooks/useOffice";
 import { correctionLabel } from "@/src/lib/correction-fields";
 import { useSession } from "@/src/session/SessionProvider";
@@ -21,7 +22,18 @@ const btn = "px-3 py-1.5 rounded-lg text-xs font-bold border border-outline-vari
  * and be told when the entry has no English name. `mode="warning"` shows only the warning, for the
  * print preview. Advisory only: nothing here blocks issuing.
  */
-export default function EntryCorrections({ entryId, mode = "full" }: { entryId: string; mode?: "full" | "warning" }) {
+export default function EntryCorrections({
+  entryId, mode = "full", warnings, openCorrections, issued,
+}: {
+  entryId: string;
+  mode?: "full" | "warning";
+  /** Override the live entry's warnings: for an issued certificate, those of the snapshot that prints. */
+  warnings?: string[];
+  /** Override the live entry's open requests (the print response carries its own). */
+  openCorrections?: OpenCorrection[];
+  /** The certificate is already issued: say that a correction will not change it. */
+  issued?: boolean;
+}) {
   const { can } = useSession();
   const canCorrect = can(P.register.correct);
   const q = useRegisterEntry(entryId, can(P.register.read));
@@ -31,8 +43,8 @@ export default function EntryCorrections({ entryId, mode = "full" }: { entryId: 
   const entry = detail?.entry;
   if (!entry) return null;
 
-  const open = detail.open_corrections ?? [];
-  const noEnglish = (detail.warnings ?? []).includes("no_english_name");
+  const open = openCorrections ?? detail.open_corrections ?? [];
+  const noEnglish = (warnings ?? detail.warnings ?? []).includes("no_english_name");
   const preset = englishNameField(entry.register_type, entry);
 
   const warning = noEnglish && (
@@ -40,6 +52,11 @@ export default function EntryCorrections({ entryId, mode = "full" }: { entryId: 
       <p>
         <b><Bi ta="இந்தப் பதிவில் ஆங்கிலப் பெயர் இல்லை; அச்சிடப்படும் சான்றிதழில் தமிழ்ப் பெயர் வரும்." en="This entry has no English name; the printed certificate will show the Tamil." /></b>
       </p>
+      {issued && (
+        <p className="text-xs">
+          <Bi ta="திருத்தம் இனி வழங்கப்படும் சான்றிதழ்களை மட்டுமே மாற்றும்; வழங்கிய சான்றிதழை ரத்து செய்து மீண்டும் வழங்க வேண்டும்." en="A correction changes only certificates issued afterwards; an issued certificate must be revoked and reissued." />
+        </p>
+      )}
       {canCorrect && !form && (
         <button type="button" className={btn} onClick={() => { setSent(false); setForm({ field: preset }); }}>
           <Bi ta="ஆங்கிலப் பெயரைச் சேர்" en="Add English name" />

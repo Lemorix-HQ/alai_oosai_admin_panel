@@ -56,12 +56,15 @@ export default function CorrectionForm({
   const intMax = field === "age_at_death" ? 130 : 120;
   const valueErr =
     !kind || v === "" ? null
-    : kind === "int" ? (/^\d{1,3}$/.test(v) && Number(v) <= intMax ? null : `0–${intMax}`)
-    : kind === "text" && v.length > 200 ? "200" : kind === "longtext" && v.length > 500 ? "500" : null;
+    : kind === "int" ? (/^\d{1,3}$/.test(v) && Number(v) <= intMax ? null : `0–${intMax} மட்டும் / 0–${intMax} only`)
+    : kind === "text" && v.length > 200 ? "அதிகபட்சம் 200 எழுத்துகள் / Max 200 characters" : kind === "longtext" && v.length > 500 ? "அதிகபட்சம் 500 எழுத்துகள் / Max 500 characters" : null;
+  const cur = (current as Record<string, unknown>)[field];
+  const unchanged = Boolean(kind) && v !== "" && cur !== undefined && cur !== null &&
+    (kind === "int" ? Number(v) === Number(cur) : kind === "day" ? v === String(cur).slice(0, 10) : v === String(cur).trim());
   const reasonEnErr = reasonEn && !LATIN_RE.test(reasonEn) ? "ஆங்கிலத்தில் எழுதவும் / Write in English" : null;
   const reasonTaErr = reasonTa && !TAMIL_RE.test(reasonTa) ? "தமிழில் எழுதவும் / Write in Tamil" : null;
   const valid = Boolean(kind) && v !== "" && !valueErr && LATIN_RE.test(reasonEn) && TAMIL_RE.test(reasonTa) &&
-    reasonEn.trim().length <= MAX_REASON && reasonTa.trim().length <= MAX_REASON && open.length === 0;
+    reasonEn.trim().length <= MAX_REASON && reasonTa.trim().length <= MAX_REASON && open.length === 0 && !unchanged;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -106,6 +109,12 @@ export default function CorrectionForm({
             : kind === "longtext" ? <TextArea rows={3} maxLength={500} value={value} onChange={(e) => setValue(e.target.value)} />
             : <TextInput maxLength={200} value={value} onChange={(e) => setValue(e.target.value)} />}
         </BField>
+      )}
+
+      {unchanged && (
+        <p className="text-xs text-on-surface-variant">
+          புதிய மதிப்பு தற்போதைய மதிப்பே; மாற்றி உள்ளிடவும் / The new value is the same as the current one; enter a different value.
+        </p>
       )}
 
       <BField ta="காரணம் (தமிழ்)" en="Reason (Tamil)" required lang="tamil" error={reasonTaErr}>

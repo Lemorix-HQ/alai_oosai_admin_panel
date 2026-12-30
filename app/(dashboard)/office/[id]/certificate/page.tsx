@@ -16,7 +16,7 @@ import { useCertificatePrint, useIssueCertificate, useRegisterEntry, useLinkRegi
 import { useSession } from "@/src/session/SessionProvider";
 import { P } from "@/src/session/permissions";
 import { formatDate, formatIfDate } from "@/lib/utils";
-import { isStaffView, requestIdOf, type DeathRelation, type RequestStaffView } from "@/types/office";
+import { isStaffView, requestIdOf, type DeathRelation, type OpenCorrection, type RequestStaffView } from "@/types/office";
 
 const SELF_APPROVE = "நீங்கள் எழுப்பிய கோரிக்கையை நீங்களே அங்கீகரிக்க முடியாது / You can't approve a request you raised";
 
@@ -38,7 +38,7 @@ const AUTHORITY: Record<string, { ta: string; en: string }> = {
 };
 
 /** The linked entry as the register holds it, so the office can see it is the right person before approving. */
-function LinkedEntry({ entryId }: { entryId: string }) {
+function LinkedEntry({ entryId, issued }: { entryId: string; issued?: { warnings?: string[]; open_corrections?: OpenCorrection[] } }) {
   const { can } = useSession();
   const readable = can(P.register.read);
   const q = useRegisterEntry(entryId, readable);
@@ -69,7 +69,7 @@ function LinkedEntry({ entryId }: { entryId: string }) {
       )}
       {corrections.length > 0 && <div className="col-span-2 text-[11px] text-on-surface-variant">திருத்தங்கள் / Corrections: {corrections.length} (மேலே சேர்க்கப்பட்டுள்ளன / already applied above)</div>}
     </dl>
-    <EntryCorrections entryId={entryId} />
+    <EntryCorrections entryId={entryId} issued={Boolean(issued)} warnings={issued ? issued.warnings ?? [] : undefined} openCorrections={issued ? issued.open_corrections ?? [] : undefined} />
     </div>
   );
 }
@@ -147,7 +147,7 @@ function CertificateWork({ r }: { r: RequestStaffView }) {
           {entryId && !relinking ? (
             <div className="space-y-2 text-sm">
               <p style={{ color: "var(--on-success-container)" }}><Bi ta="பதிவு இணைக்கப்பட்டது" en="An entry is linked" /> <span className="text-on-surface-variant">· …{String(entryId).slice(-6)}</span></p>
-              <LinkedEntry entryId={String(entryId)} />
+              <LinkedEntry entryId={String(entryId)} issued={issuedId && printed ? printed : undefined} />
               {canLinkNow && <button type="button" className="text-sm underline" style={{ color: "var(--primary)" }} onClick={() => setRelinking(true)}><Bi ta="வேறு பதிவை இணை" en="Link a different entry" /></button>}
             </div>
           ) : canLinkNow ? (
