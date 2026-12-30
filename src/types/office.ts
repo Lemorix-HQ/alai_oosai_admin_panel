@@ -150,10 +150,59 @@ export interface RegisterEntryRow {
   [key: string]: unknown;
 }
 
+/** One request to correct a field of a register entry, as `GET /registers/corrections` returns it. */
+export type CorrectionStatus = 'pending_assistant' | 'pending_priest' | 'applied' | 'rejected' | 'cancelled' | 'stale';
+
+export interface CorrectionStep {
+  /** The deciding account's id; the API does not send a name. */
+  by: string;
+  role: 'assistant' | 'priest';
+  decision: 'approved' | 'rejected';
+  note?: string;
+  at: string;
+}
+
+/** Named apart from {@link RegisterCorrection}, which is a correction already written on an entry. */
+export interface RegisterCorrectionRequest {
+  _id: string;
+  entry_id: string;
+  register_type: RegisterType;
+  field: string;
+  old_value?: string;
+  new_value: string;
+  reason_en: string;
+  reason_ta: string;
+  status: CorrectionStatus;
+  steps: CorrectionStep[];
+  raised_by: string;
+  raised_class: 'priest' | 'assistant' | 'staff';
+  applied_at?: string;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface CorrectionList {
+  rows: RegisterCorrectionRequest[];
+  total: number;
+}
+
+export interface CorrectionCounts {
+  waiting_for_me: number;
+  raised_by_me_open: number;
+}
+
+export interface OpenCorrection {
+  id: string;
+  field: string;
+  status: string;
+}
+
 /** `GET /registers/entries/:id`: the entry as a certificate would print it, corrections applied. */
 export interface RegisterEntryDetail {
   entry: RegisterEntryRow;
   corrections: RegisterCorrection[];
+  warnings?: string[];
+  open_corrections?: OpenCorrection[];
 }
 
 export interface RegisterSearch {
@@ -287,6 +336,8 @@ export interface CertificatePrint {
   /** The register entry as it stood when issued, corrections already applied. */
   entry: Record<string, unknown>;
   corrections: RegisterCorrection[];
+  warnings?: string[];
+  open_corrections?: OpenCorrection[];
   marginal_notes: MarginalNote[];
   /** Only for a marriage-purpose certificate: "valid for six months". */
   marriage_validity: { months: number; from: string; until: string } | null;

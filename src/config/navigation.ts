@@ -12,6 +12,8 @@ export interface NavItem {
   systemOnly?: boolean;
   /** Active only on this exact path — for a section whose index page is a prefix of its siblings. */
   exact?: boolean;
+  /** Names a live count the sidebar shows beside the label. */
+  badge?: 'corrections';
 }
 
 export interface NavSection {
@@ -62,7 +64,14 @@ export const NAVIGATION: NavSection[] = [
       { href: '/office/counter', icon: 'point_of_sale', label: 'Counter', anyOf: [P.service.manage] },
       { href: '/office/fees', icon: 'payments', label: 'Fees', anyOf: [P.service.manage] },
       { href: '/office/verify', icon: 'verified', label: 'Verify', anyOf: [P.service.read] },
-      { href: '/office/registers', icon: 'menu_book', label: 'Registers', anyOf: [P.register.read] },
+      { href: '/office/registers', icon: 'menu_book', label: 'Registers', anyOf: [P.register.read], exact: true },
+      {
+        href: '/office/registers/corrections',
+        icon: 'edit_note',
+        label: 'Corrections / திருத்தங்கள்',
+        anyOf: [P.register.correct, P.register.correctReview, P.register.correctApprove],
+        badge: 'corrections',
+      },
     ],
   },
   {
