@@ -162,6 +162,25 @@ export interface CreateRegisterEntryPayload {
   // communion
   parent_residence?: string;
   remarks?: string;
+  // baptism
+  address?: string;
+  caste?: string;
+  // marriage
+  banns_dates?: string[];
+  groom_age?: number;
+  bride_age?: number;
+  groom_condition?: string;
+  bride_condition?: string;
+  groom_profession?: string;
+  bride_profession?: string;
+  groom_address?: string;
+  bride_address?: string;
+  groom_father_name?: string;
+  bride_father_name?: string;
+  groom_caste?: string;
+  bride_caste?: string;
+  banns_note?: string;
+  impediment?: string;
   // death
   age_at_death?: number;
   profession?: string;

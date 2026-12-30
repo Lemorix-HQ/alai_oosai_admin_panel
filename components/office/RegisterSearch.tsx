@@ -27,6 +27,12 @@ const MAX_WITNESSES = 6;
 export const ALL_YEARS = { from: "1800", to: "2100" } as const;
 const BROWSE_PAGE_SIZE = 50;
 const PLURAL_EN: Record<RegisterType, string> = { baptism: "Baptisms", communion: "First Communions", confirmation: "Confirmations", marriage: "Marriages", death: "Deaths" };
+/** Marriage details from the book, groom and bride side by side: [key suffix, Tamil, English, kind]. */
+const SPOUSE_FIELDS: [string, string, string, "text" | "age"][] = [
+  ["age", "வயது", "age", "age"], ["condition", "நிலை (இளைஞர்/கன்னி…)", "condition (bachelor / spinster…)", "text"],
+  ["profession", "தொழில்", "profession", "text"], ["address", "முகவரி", "address", "text"],
+  ["father_name", "தந்தை பெயர்", "father's name", "text"], ["caste", "சாதி", "caste", "text"],
+];
 const splitNames = (s: string) => s.split(",").map((x) => x.trim()).filter(Boolean);
 
 export interface SearchDefaults {
@@ -345,15 +351,25 @@ function BackfillForm({
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
 
+  /** Changing the register re-derives the parents from the search and drops every type-specific entry, so nothing typed for one register is sent with another. */
+  function changeType(t: RegisterType) {
+    setType(t);
+    setFather(defaults.father);
+    setMother(defaults.mother);
+    setDob(""); setGodparents(""); setMore({});
+  }
+
   const marriage = type === "marriage";
   const godparentList = splitNames(godparents);
   const witnessList = splitNames(witnesses);
   const tooMany = type === "baptism" && godparentList.length > MAX_GODPARENTS
     ? `ஞானப்பெற்றோர் ${MAX_GODPARENTS} வரை / At most ${MAX_GODPARENTS} godparents`
     : marriage && witnessList.length > MAX_WITNESSES ? `சாட்சிகள் ${MAX_WITNESSES} வரை / At most ${MAX_WITNESSES} witnesses` : null;
+  const bannsDates = [0, 1, 2, 3, 4, 5].map((i) => m(`banns_${i}`)).filter(Boolean);
   const ageBad = (k: string, max: number) => m(k) !== "" && !(/^\d+$/.test(m(k)) && Number(m(k)) <= max);
+  const spouseAgeBad = marriage && (["groom_age", "bride_age"] as const).some((k) => ageBad(k, 120));
   const ageErr = type === "confirmation" && ageBad("age", 120) ? "0–120" : type === "death" && ageBad("age_at_death", 130) ? "0–130" : null;
-  const missing = Boolean(tooMany) || Boolean(ageErr) ||
+  const missing = Boolean(tooMany) || Boolean(ageErr) || spouseAgeBad ||
     !eventDate || !volume.trim() || !page.trim() || !entryNo.trim() ||
     (marriage ? !groom.trim() || !bride.trim() : !nameTa.trim() && !nameEn.trim());
 
@@ -373,6 +389,7 @@ function BackfillForm({
         father_name: opt(father), mother_name: opt(mother), baptismal_name: opt(baptismalName),
         date_of_birth: dob || undefined, birth_place: opt(birthPlace),
         ...(godparentList.length ? { godparents: godparentList } : {}),
+        sex: opt(m("sex")), address: opt(m("address")), caste: opt(m("caste")), remarks: opt(m("remarks")),
       } : {}),
       ...(type === "communion" ? {
         sponsor_name: opt(sponsor), father_name: opt(father), mother_name: opt(mother), sex: opt(m("sex")),
@@ -386,6 +403,12 @@ function BackfillForm({
       ...(marriage ? {
         groom_parish: opt(groomParish), bride_parish: opt(brideParish),
         ...(witnessList.length ? { witnesses: witnessList } : {}),
+        banns_note: opt(m("banns_note")), impediment: opt(m("impediment")),
+        ...Object.fromEntries((["groom", "bride"] as const).flatMap((side) => SPOUSE_FIELDS.map(([f, , , kind]) => {
+          const v = m(`${side}_${f}`).trim();
+          return [`${side}_${f}`, v === "" ? undefined : kind === "age" ? Number(v) : v];
+        }))),
+        ...(bannsDates.length ? { banns_dates: bannsDates } : {}),
       } : {}),
       ...(type === "death" ? {
         date_of_death: dateOfDeath || undefined, burial_date: burialDate || undefined, burial_place: opt(burialPlace),
@@ -407,7 +430,7 @@ function BackfillForm({
     <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
       {!fixedType && (
         <BField ta="பதிவேடு" en="Register" required>
-          <Select value={type} onChange={(e) => setType(e.target.value as RegisterType)}>
+          <Select value={type} onChange={(e) => changeType(e.target.value as RegisterType)}>
             {TYPES.map((t) => <option key={t} value={t}>{REGISTER_LABEL[t].ta} / {REGISTER_LABEL[t].en}</option>)}
           </Select>
         </BField>
@@ -426,6 +449,16 @@ function BackfillForm({
         <BField ta="பிறந்த தேதி" en="Date of birth"><DateInput value={dob} onValueChange={setDob} /></BField>
         <BField ta="பிறந்த இடம்" en="Place of birth"><TextInput value={birthPlace} onChange={(e) => setBirthPlace(e.target.value)} /></BField>
         <BField ta="ஞானப்பெற்றோர் (காற்புள்ளியால் பிரிக்கவும்)" en={`Godparents (comma-separated, up to ${MAX_GODPARENTS})`}><TextInput value={godparents} onChange={(e) => setGodparents(e.target.value)} /></BField>
+        <BField ta="பாலினம்" en="Sex">
+          <Select value={m("sex")} onChange={setM("sex")}>
+            <option value="">— / Not recorded</option>
+            <option value="Male">ஆண் / Male</option>
+            <option value="Female">பெண் / Female</option>
+          </Select>
+        </BField>
+        <BField ta="முகவரி" en="Address"><TextInput maxLength={200} value={m("address")} onChange={setM("address")} /></BField>
+        <BField ta="சாதி" en="Caste"><TextInput maxLength={200} value={m("caste")} onChange={setM("caste")} /></BField>
+        <BField ta="குறிப்புகள்" en="Remarks"><TextInput maxLength={200} value={m("remarks")} onChange={setM("remarks")} /></BField>
       </>)}
       {(type === "communion" || type === "confirmation" || type === "death") && (<>
         <BField ta="தந்தை" en="Father"><TextInput maxLength={200} value={father} onChange={(e) => setFather(e.target.value)} /></BField>
@@ -460,6 +493,29 @@ function BackfillForm({
         <BField ta="மணமகன் பங்கு" en="Groom's parish"><TextInput value={groomParish} onChange={(e) => setGroomParish(e.target.value)} /></BField>
         <BField ta="மணமகள் பங்கு" en="Bride's parish"><TextInput value={brideParish} onChange={(e) => setBrideParish(e.target.value)} /></BField>
         <BField ta="சாட்சிகள் (காற்புள்ளியால் பிரிக்கவும்)" en={`Witnesses (comma-separated, up to ${MAX_WITNESSES})`}><TextInput value={witnesses} onChange={(e) => setWitnesses(e.target.value)} /></BField>
+        <details className="sm:col-span-2 rounded-lg border p-3" style={{ borderColor: "var(--outline-variant)" }}>
+          <summary className="cursor-pointer text-sm font-semibold"><Bi ta="பதிவேட்டிலிருந்து விவரங்கள்" en="Details from the book" /></summary>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            {(["groom", "bride"] as const).map((side) => SPOUSE_FIELDS.map(([f, ta, en, kind]) => {
+              const k = `${side}_${f}`;
+              const who = side === "groom" ? { ta: "மணமகன்", en: "Groom's" } : { ta: "மணமகள்", en: "Bride's" };
+              return (
+                <BField key={k} ta={`${who.ta} ${ta}`} en={`${who.en} ${en}`} error={kind === "age" && ageBad(k, 120) ? "0–120" : null}>
+                  {kind === "age"
+                    ? <TextInput inputMode="numeric" maxLength={3} value={m(k)} onChange={(e) => setMore((x) => ({ ...x, [k]: e.target.value.replace(/\D/g, "") }))} />
+                    : <TextInput maxLength={200} value={m(k)} onChange={setM(k)} />}
+                </BField>
+              );
+            }))}
+            <BField ta="அறிவிப்பு குறிப்பு" en="Banns note"><TextInput maxLength={200} value={m("banns_note")} onChange={setM("banns_note")} /></BField>
+            <BField ta="தடை" en="Impediment"><TextInput maxLength={200} value={m("impediment")} onChange={setM("impediment")} /></BField>
+            {[0, 1, 2, 3, 4, 5].map((i) => (
+              <BField key={i} ta={`அறிவிப்பு தேதி ${i + 1}`} en={`Banns date ${i + 1}`}>
+                <DateInput value={m(`banns_${i}`)} onValueChange={(v: string) => setMore((x) => ({ ...x, [`banns_${i}`]: v }))} />
+              </BField>
+            ))}
+          </div>
+        </details>
       </>)}
       {type === "death" && (<>
         <BField ta="இறந்த தேதி" en="Date of death (defaults to the event date)"><DateInput value={dateOfDeath} onValueChange={setDateOfDeath} /></BField>
