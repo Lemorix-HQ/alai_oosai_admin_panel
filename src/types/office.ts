@@ -176,6 +176,8 @@ export interface RegisterCorrectionRequest {
   steps: CorrectionStep[];
   raised_by: string;
   raised_class: 'priest' | 'assistant' | 'staff';
+  /** The server's answer to "may this viewer approve or reject it now?" (list and get). Absent from an older API. */
+  can_decide?: boolean;
   applied_at?: string;
   createdAt: string;
   updatedAt?: string;

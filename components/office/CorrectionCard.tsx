@@ -28,7 +28,11 @@ function entryName(e: RegisterEntryRow | undefined): string {
   return e.person_name || e.person_name_ta || "";
 }
 
-/** What the viewer may do with a request: the step it waits on, and never one they raised or already decided. */
+/**
+ * What the viewer may do with a request. Approve/Reject follow the server's `can_decide`, which knows
+ * what the panel cannot (whether an assistant priest is left to take the first step). An older API
+ * without it: the step it waits on, never one they raised or already decided.
+ */
 export function correctionActions(r: RegisterCorrectionRequest, viewerId: string | undefined, can: (p: string) => boolean) {
   const pending = r.status === "pending_assistant" || r.status === "pending_priest";
   const mine = Boolean(viewerId) && String(r.raised_by) === viewerId;
@@ -37,7 +41,8 @@ export function correctionActions(r: RegisterCorrectionRequest, viewerId: string
     r.status === "pending_priest" ? can(P.register.correctApprove)
     : r.status === "pending_assistant" ? can(P.register.correctReview) && !can(P.register.correctApprove)
     : false;
-  return { decide: pending && !mine && !decided && stepOk, cancel: pending && mine, mine };
+  const decide = typeof r.can_decide === "boolean" ? r.can_decide && pending && !mine : pending && !mine && !decided && stepOk;
+  return { decide, cancel: pending && mine, mine };
 }
 
 type Mode = "none" | "approve" | "reject";
