@@ -103,6 +103,14 @@
   --elev-2: 0 1px 2px rgb(2 62 138 / 0.05), 0 4px 8px rgb(2 62 138 / 0.07), 0 8px 16px -2px rgb(2 62 138 / 0.07);
   --elev-3: 0 2px 4px rgb(2 62 138 / 0.05), 0 8px 16px rgb(2 62 138 / 0.08), 0 20px 36px -6px rgb(2 62 138 / 0.14);
   --elev-4: 0 4px 8px rgb(2 62 138 / 0.06), 0 16px 32px rgb(2 62 138 / 0.11), 0 40px 72px -12px rgb(2 62 138 / 0.2);
+
+  /* Chart series, one per register. Okabe-Ito based so they stay apart under
+     common colour-blindness; each is at least 3:1 on --surface-container-lowest. */
+  --chart-baptism: #0072b2;
+  --chart-communion: #d55e00;
+  --chart-confirmation: #007a5a;
+  --chart-marriage: #b8508c;
+  --chart-death: #56606e;
 }
 
 .dark {
@@ -181,6 +189,14 @@
     inset 0 1px 0 rgb(255 255 255 / 0.06);
   --elev-4: 0 8px 16px rgb(0 0 0 / 0.45), 0 32px 64px rgb(0 0 0 / 0.5),
     inset 0 1px 0 rgb(255 255 255 / 0.07);
+
+  /* Chart series, one per register. Okabe-Ito based so they stay apart under
+     common colour-blindness; each is at least 3:1 on --surface-container-lowest. */
+  --chart-baptism: #56b4e9;
+  --chart-communion: #e69f00;
+  --chart-confirmation: #2fcb9e;
+  --chart-marriage: #f08fc0;
+  --chart-death: #c5ccd6;
 }
 
 /* Printed certificates and letters stay on white paper in both themes. */
@@ -254,6 +270,11 @@
   --color-surface: var(--surface);
   --color-surface-bright: var(--surface-bright);
   --color-surface-container-lowest: var(--surface-container-lowest);
+  --color-chart-baptism: var(--chart-baptism);
+  --color-chart-communion: var(--chart-communion);
+  --color-chart-confirmation: var(--chart-confirmation);
+  --color-chart-marriage: var(--chart-marriage);
+  --color-chart-death: var(--chart-death);
   --color-surface-container-low: var(--surface-container-low);
   --color-surface-container: var(--surface-container);
   --color-surface-container-high: var(--surface-container-high);
