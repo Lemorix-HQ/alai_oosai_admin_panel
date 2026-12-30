@@ -3,6 +3,7 @@
 import { DateInput, Field, Select, TamilTextArea, TamilTextInput, TextInput } from "@/components/ui/Field";
 import { useSession } from "@/src/session/SessionProvider";
 import { P } from "@/src/session/permissions";
+import { BLOOD_GROUPS } from "@/components/self-service/HouseholdMemberFields";
 import LookupCombobox from "@/components/ui/LookupCombobox";
 import AvatarUpload from "@/components/ui/AvatarUpload";
 import { uploadMemberPhotoAction } from "@/actions/upload.actions";
@@ -395,10 +396,16 @@ export default function MemberFields({
         {!compact && (
           <>
             <Field label="Blood group">
-              <TextInput
-                value={v.blood_group}
-                onChange={(e) => set({ blood_group: e.target.value })}
-              />
+              <Select value={v.blood_group} onChange={(e) => set({ blood_group: e.target.value })}>
+                <option value="">—</option>
+                {/* A value saved before this picker existed stays selectable. */}
+                {v.blood_group && !(BLOOD_GROUPS as readonly string[]).includes(v.blood_group) && (
+                  <option value={v.blood_group}>{v.blood_group}</option>
+                )}
+                {BLOOD_GROUPS.map((g) => (
+                  <option key={g} value={g}>{g}</option>
+                ))}
+              </Select>
             </Field>
           </>
         )}

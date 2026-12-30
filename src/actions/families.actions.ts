@@ -31,6 +31,7 @@ export interface FamilyQuery {
   place_id?: string;
   activity_year?: string;
   is_seeking_job?: string;
+  blood_group?: string;
 }
 
 export async function listFamiliesAction(query: FamilyQuery = {}) {
