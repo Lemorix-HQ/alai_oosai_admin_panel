@@ -1,10 +1,12 @@
 'use server';
 
 import { deleteRequest, getRequest, patchRequest, postRequest } from '@/services/api';
-import type { College, Occupation, Place, School } from '@/src/types';
+import type { Board, College, Medium, Occupation, Place, School } from '@/src/types';
 
-export type LookupKind = 'school' | 'college' | 'occupation' | 'place';
-export type LookupRow = School | College | Occupation | Place;
+export type LookupKind = 'school' | 'college' | 'occupation' | 'place' | 'board' | 'medium';
+export type LookupRow = School | College | Occupation | Place | Board | Medium;
+/** The public family form picks from these four only; boards and mediums are staff-only. */
+type HouseholdKind = Exclude<LookupKind, 'board' | 'medium'>;
 
 /**
  * Who is asking.
@@ -25,10 +27,12 @@ const PATH: Record<LookupKind, string> = {
   college: '/colleges',
   occupation: '/occupations',
   place: '/places',
+  board: '/boards',
+  medium: '/mediums',
 };
 
 /** The household's door to the same list, named by kind rather than plural. */
-const HOUSEHOLD_PATH: Record<LookupKind, string> = {
+const HOUSEHOLD_PATH: Record<HouseholdKind, string> = {
   school: '/self-service/lookups/school',
   college: '/self-service/lookups/college',
   occupation: '/self-service/lookups/occupation',
@@ -46,7 +50,7 @@ export async function listLookupAction(
     // `status` is not offered at all — a retired entry must not be offered for
     // a new record.
     return getRequest<{ q?: string }, LookupRow[]>(
-      HOUSEHOLD_PATH[kind], { ...(q ? { q } : {}) }, undefined, 'sitting',
+      HOUSEHOLD_PATH[kind as HouseholdKind], { ...(q ? { q } : {}) }, undefined, 'sitting',
     );
   }
   return getRequest<{ q?: string; limit?: number }, LookupRow[]>(PATH[kind], {
@@ -68,7 +72,7 @@ export async function createLookupAction(
 ) {
   if (audience === 'household') {
     return postRequest<Record<string, unknown>, LookupRow>(
-      HOUSEHOLD_PATH[kind], payload, 'sitting',
+      HOUSEHOLD_PATH[kind as HouseholdKind], payload, 'sitting',
     );
   }
   return postRequest<Record<string, unknown>, LookupRow>(PATH[kind], payload);
@@ -82,8 +86,10 @@ export async function listMasterDataAction(
   kind: LookupKind,
   opts?: { q?: string; status?: 'active' | 'inactive' | 'all' },
 ) {
-  return getRequest<{ q?: string; status?: string }, LookupRow[]>(PATH[kind], {
+  // 200 is the server's cap; the global lists are large, so the screen searches rather than pages.
+  return getRequest<{ q?: string; status?: string; limit?: number }, LookupRow[]>(PATH[kind], {
     ...(opts?.q ? { q: opts.q } : {}),
+    limit: 200,
     status: opts?.status ?? 'all',
   });
 }

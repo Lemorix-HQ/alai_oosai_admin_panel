@@ -153,21 +153,39 @@ export interface NextSerial {
 // -------------------------------------------------------------------- lookups
 
 /**
- * The four parish-owned lists a member's schooling, college and work are
- * chosen from. Seeded for occupation and place; school and college start
- * empty and grow as faculty record families.
+ * Schools, colleges, occupations, boards and mediums are ONE list shared by every
+ * parish. `added_by_parish_id` null = master data (a super admin edits it);
+ * otherwise only the parish that added the row (or a super admin) edits it.
+ * Places are still each parish's own.
  */
 export interface LookupBase {
   _id: string;
-  parish_id: string;
   name: string;
   name_ta?: string;
   status: 'active' | 'inactive';
+  added_by_parish_id?: string | null;
+  source?: 'master' | 'parish';
 }
-export interface School extends LookupBase { type?: string; board?: string }
-export interface College extends LookupBase { type?: string }
-export interface Occupation extends LookupBase { industry: string }
+export interface Board extends LookupBase { full_name?: string; sort_order?: number }
+export interface Medium extends LookupBase { sort_order?: number }
+export interface School extends LookupBase {
+  board_id?: string | Pick<Board, '_id' | 'name' | 'name_ta'> | null;
+  medium_id?: string | Pick<Medium, '_id' | 'name' | 'name_ta'> | null;
+  level?: string | null;
+  management?: string | null;
+  gender?: string | null;
+  district?: string | null;
+  place_name?: string | null;
+}
+export interface College extends LookupBase {
+  type?: string;
+  university?: string | null;
+  district?: string | null;
+  place_name?: string | null;
+}
+export interface Occupation extends LookupBase { category: string; sort_order?: number }
 export interface Place extends LookupBase {
+  parish_id?: string;
   kind: string;
   country: string;
   state?: string;
@@ -191,7 +209,7 @@ export interface MemberCollege {
   as_of_year: number;
 }
 export interface MemberWork {
-  occupation_id: Ref<Pick<Occupation, '_id' | 'name' | 'name_ta' | 'industry'>>;
+  occupation_id: Ref<Pick<Occupation, '_id' | 'name' | 'name_ta' | 'category'>>;
   place_id?: PlaceRef;
   as_of_year: number;
 }
