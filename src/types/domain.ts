@@ -153,10 +153,9 @@ export interface NextSerial {
 // -------------------------------------------------------------------- lookups
 
 /**
- * Schools, colleges, occupations, boards and mediums are ONE list shared by every
+ * Schools, colleges, occupations, boards, mediums and places are ONE list shared by every
  * parish. `added_by_parish_id` null = master data (a super admin edits it);
  * otherwise only the parish that added the row (or a super admin) edits it.
- * Places are still each parish's own.
  */
 export interface LookupBase {
   _id: string;
@@ -176,16 +175,17 @@ export interface School extends LookupBase {
   gender?: string | null;
   district?: string | null;
   place_name?: string | null;
+  place_id?: string | null;
 }
 export interface College extends LookupBase {
   type?: string;
   university?: string | null;
   district?: string | null;
   place_name?: string | null;
+  place_id?: string | null;
 }
 export interface Occupation extends LookupBase { category: string; sort_order?: number }
 export interface Place extends LookupBase {
-  parish_id?: string;
   kind: string;
   country: string;
   state?: string;

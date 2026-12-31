@@ -56,9 +56,7 @@ export default function MasterDataPage() {
     isSuper ||
     (tab !== "board" &&
       tab !== "medium" &&
-      (tab === "place"
-        ? true
-        : Boolean(r.added_by_parish_id) && r.added_by_parish_id === user?.parish_id));
+      Boolean(r.added_by_parish_id) && r.added_by_parish_id === user?.parish_id);
   const tabs = TABS.filter((t) => isSuper || (t.kind !== "board" && t.kind !== "medium"));
 
   const qc = useQueryClient();
