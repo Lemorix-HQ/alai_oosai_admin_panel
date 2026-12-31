@@ -207,26 +207,15 @@ export function roundProgress(verified: number, total?: number | null) {
 }
 
 /**
- * The closed industry list, mirroring OCCUPATION_INDUSTRIES in
- * `occupation.schema.ts`. A free-text industry cannot be grouped by, and
- * grouping is the only reason the field exists.
+ * The occupation categories in the master data, used by the add-an-occupation
+ * choice. `Occupation.category` is a free string on the server (a parish may add
+ * one); this is the list offered by default. Display and storage are the same string.
  */
-export const OCCUPATION_INDUSTRY_LABEL: Record<string, string> = {
-  fishing: "Fishing",
-  agriculture: "Agriculture",
-  construction: "Construction",
-  healthcare: "Healthcare",
-  education: "Education",
-  government: "Government",
-  transport: "Transport",
-  retail: "Retail",
-  hospitality: "Hospitality",
-  it_services: "IT and services",
-  manufacturing: "Manufacturing",
-  domestic: "Domestic",
-  religious: "Religious",
-  other: "Other",
-};
+export const OCCUPATION_CATEGORIES: string[] = [
+  "Building trades", "Church", "Daily wage & labour", "Driving", "Education",
+  "Farming & animals", "Fishing & sea", "Government & uniform", "Health",
+  "Not earning", "Private job", "Shop & business", "Skilled work", "Working away", "Other",
+];
 
 /** Where people from this parish actually go. `country` is a free string on
  *  Place, so this is a convenience list, not an enum. */

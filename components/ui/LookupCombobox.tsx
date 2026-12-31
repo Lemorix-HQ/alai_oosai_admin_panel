@@ -42,12 +42,12 @@ export default function LookupCombobox({
   valueLabel?: string | null;
   onChange: (id: string | null, row?: LookupRow) => void;
   placeholder?: string;
-  /** Extra fields sent when creating, e.g. { industry: 'other' }. */
+  /** Extra fields sent when creating, e.g. { category: 'Other' }. */
   createDefaults?: Record<string, unknown>;
   /**
    * One classifying field asked for at the moment of adding.
    *
-   * `Occupation.industry` and `Place.country` are what the priest's reports
+   * `Occupation.category` and `Place.country` are what the priest's reports
    * group by, and there is no way to edit a lookup entry afterwards — so a row
    * added at a door without them is wrong permanently.
    */

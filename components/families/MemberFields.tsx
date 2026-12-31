@@ -11,7 +11,7 @@ import {
   COMMON_COUNTRIES,
   MARITAL_LABEL,
   MEMBER_STATUS_LABEL,
-  OCCUPATION_INDUSTRY_LABEL,
+  OCCUPATION_CATEGORIES,
   RELATIONSHIP_LABEL,
 } from "@/src/lib/domain-labels";
 import {
@@ -476,18 +476,16 @@ export default function MemberFields({
                         },
                       } as Partial<MemberValues>)
                     }
-                    createDefaults={k === "work" ? { industry: "other" } : {}}
+                    createDefaults={k === "work" ? { category: "Other" } : {}}
                     // Asked for at the moment of adding: there is no way to
                     // edit a lookup entry later, so an occupation added at a
-                    // door without its industry is wrong permanently.
+                    // door without its category is wrong permanently.
                     createChoice={
                       k === "work"
                         ? {
-                            key: "industry",
-                            label: "Industry",
-                            options: Object.entries(OCCUPATION_INDUSTRY_LABEL).map(
-                              ([value, label]) => ({ value, label }),
-                            ),
+                            key: "category",
+                            label: "Category",
+                            options: OCCUPATION_CATEGORIES.map((value) => ({ value, label: value })),
                           }
                         : undefined
                     }
