@@ -3,6 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import PageShell from "@/components/ui/PageShell";
+import { BLOOD_GROUPS } from "@/components/self-service/HouseholdMemberFields";
 import FilterBar from "@/components/ui/FilterBar";
 import Pagination from "@/components/ui/Pagination";
 import CellLink from "@/components/ui/CellLink";
@@ -30,6 +31,7 @@ function MembersList() {
     place_id: params.get("place_id") ?? undefined,
     activity_year: params.get("activity_year") ?? undefined,
     is_seeking_job: params.get("is_seeking_job") ?? undefined,
+    blood_group: params.get("blood_group") ?? undefined,
     page: params.get("page") ?? "1",
   });
 
@@ -168,6 +170,11 @@ function MembersList() {
           { key: "college_id", label: "College", options: opts(colleges) },
           { key: "occupation_id", label: "Occupation", options: opts(occupations) },
           { key: "place_id", label: "Place", options: opts(places) },
+          {
+            key: "blood_group",
+            label: "Blood group",
+            options: BLOOD_GROUPS.map((g) => ({ value: g, label: g })),
+          },
           {
             key: "is_seeking_job",
             label: "Job seeking",

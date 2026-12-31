@@ -9,16 +9,24 @@ import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { useMasterData, useUpdateLookup, useDeleteLookup } from "@/hooks/useMasterData";
 import { createLookupAction, type LookupKind } from "@/actions/lookups.actions";
 import { useQueryClient } from "@tanstack/react-query";
-import type { College, Occupation, Place, School } from "@/src/types";
-
-type LookupRow = School | College | Occupation | Place;
+import { useSession } from "@/src/session/SessionProvider";
+import type { LookupRow } from "@/actions/lookups.actions";
 
 const TABS: { kind: LookupKind; label: string }[] = [
   { kind: "school", label: "Schools" },
   { kind: "college", label: "Colleges" },
   { kind: "place", label: "Places" },
   { kind: "occupation", label: "Occupations" },
+  { kind: "board", label: "Boards" },
+  { kind: "medium", label: "Mediums" },
 ];
+
+/** One line of what else the row says, per list — the data the master files carry. */
+function details(r: Record<string, unknown>): string {
+  const board = r.board_id as { name?: string } | null | undefined;
+  const parts = [r.category, r.university, r.type, board?.name, r.management, r.level, r.district, r.full_name];
+  return parts.filter((x) => typeof x === "string" && x).join(" · ");
+}
 
 /**
  * List, rename and retire the four lookup lists the member form picks a
@@ -27,6 +35,9 @@ const TABS: { kind: LookupKind; label: string }[] = [
  * Creating an entry already happens in the course of filling a member's
  * details — `LookupCombobox`'s "+" row. This screen is for curating what
  * accumulates there: fixing a misspelling, or retiring a duplicate.
+ *
+ * The lists are shared by every parish. A parish may change only the rows it
+ * added; the master rows (and boards and mediums) are a super admin's.
  */
 export default function MasterDataPage() {
   const [tab, setTab] = useState<LookupKind>("school");
@@ -38,6 +49,15 @@ export default function MasterDataPage() {
   const [newName, setNewName] = useState("");
   const [newNameTa, setNewNameTa] = useState("");
   const [creating, setCreating] = useState(false);
+
+  const { user } = useSession();
+  const isSuper = user?.account_type === "super_admin";
+  const canEdit = (r: LookupRow) =>
+    isSuper ||
+    (tab !== "board" &&
+      tab !== "medium" &&
+      Boolean(r.added_by_parish_id) && r.added_by_parish_id === user?.parish_id);
+  const tabs = TABS.filter((t) => isSuper || (t.kind !== "board" && t.kind !== "medium"));
 
   const qc = useQueryClient();
   const { data, isLoading } = useMasterData(tab, { q, status: "all" });
@@ -108,6 +128,16 @@ export default function MasterDataPage() {
         ),
     },
     {
+      key: "details",
+      header: "Details",
+      render: (r) => (
+        <span className="text-xs text-outline">
+          {details(r as unknown as Record<string, unknown>)}
+          {r.source === "master" && <span className="ml-1 font-bold">(master)</span>}
+        </span>
+      ),
+    },
+    {
       key: "status",
       header: "Status",
       render: (r) => (
@@ -139,6 +169,7 @@ export default function MasterDataPage() {
             </span>
           );
         }
+        if (!canEdit(r)) return null;
         return (
           <span className="flex justify-end gap-2 whitespace-nowrap">
             <button className="text-xs font-bold" style={{ color: "var(--primary)" }} onClick={() => startEdit(r)}>
@@ -176,10 +207,10 @@ export default function MasterDataPage() {
   return (
     <PageShell
       title="Master Data"
-      subtitle="The schools, colleges, places and occupations every member form picks from."
+      subtitle="The schools, colleges, places and occupations every member form picks from. One list for all parishes — search to find a row."
     >
       <div className="mb-4 flex gap-2 border-b">
-        {TABS.map((t) => (
+        {tabs.map((t) => (
           <button
             key={t.kind}
             className="px-3 py-2 text-sm font-medium"
@@ -216,6 +247,7 @@ export default function MasterDataPage() {
         />
       </div>
 
+      {(isSuper || (tab !== "board" && tab !== "medium")) && (
       <div className="mb-6 flex flex-col sm:flex-row gap-2 items-stretch sm:items-end rounded-lg border p-3">
         <input
           className="flex-1 rounded border px-3 py-2 text-sm"
@@ -238,6 +270,7 @@ export default function MasterDataPage() {
           Add
         </button>
       </div>
+      )}
 
       {isLoading ? (
         <p className="text-sm text-on-surface-variant">Loading…</p>

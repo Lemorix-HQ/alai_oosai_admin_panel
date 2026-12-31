@@ -3,16 +3,24 @@
 import { getRequest, patchRequest, postRequest } from '@/services/api';
 import type {
   CanonicalLetterKind,
+  CertificateDocx,
   CertificatePrint,
   CertificatePurpose,
   CertificateType,
+  CorrectionCounts,
+  CorrectionList,
+  DeathRelation,
+  DeathRelationInfo,
   IssuedDocument,
   LetterPrint,
   LetterType,
   OfficeRequest,
+  RegisterCorrectionRequest,
   RegisterEntryDetail,
   RegisterEntryRow,
   RegisterSearch,
+  RegisterStats,
+  RegisterIssue,
   RegisterType,
   RequestFileInfo,
   RequestList,
@@ -111,6 +119,13 @@ export interface RegisterSearchQuery {
   member_id?: string;
   year?: number;
   tolerance?: number;
+  /** Browse params: with `type` and no name. */
+  from_year?: string;
+  to_year?: string;
+  month?: string;
+  /** Browse the entries behind one overview count; needs no name or year. */
+  issue?: RegisterIssue;
+  page?: string;
 }
 
 /** Backfill: copied from the parish's own book, so volume, page and entry number are required. */
@@ -145,6 +160,41 @@ export interface CreateRegisterEntryPayload {
   date_of_death?: string;
   burial_date?: string;
   burial_place?: string;
+  // confirmation
+  age?: number;
+  sex?: string;
+  bishop_name?: string;
+  parish_name?: string;
+  // communion
+  parent_residence?: string;
+  remarks?: string;
+  // baptism
+  address?: string;
+  caste?: string;
+  // marriage
+  banns_dates?: string[];
+  groom_age?: number;
+  bride_age?: number;
+  groom_condition?: string;
+  bride_condition?: string;
+  groom_profession?: string;
+  bride_profession?: string;
+  groom_address?: string;
+  bride_address?: string;
+  groom_father_name?: string;
+  bride_father_name?: string;
+  groom_caste?: string;
+  bride_caste?: string;
+  banns_note?: string;
+  impediment?: string;
+  // death
+  age_at_death?: number;
+  profession?: string;
+  residence?: string;
+  death_place?: string;
+  confession_received?: boolean;
+  viaticum_received?: boolean;
+  anointing_received?: boolean;
   [key: string]: unknown;
 }
 
@@ -218,8 +268,16 @@ function verifyUrl(path: string): string | null {
 export async function linkRegisterEntryAction(id: string, entry_id: string) {
   return postRequest<{ entry_id: string }, RequestStaffView>(`/service-requests/${id}/link-entry`, { entry_id });
 }
-export async function issueCertificateAction(id: string, payload: FeeWaiver = {}) {
-  return postRequest<FeeWaiver, IssuedDocument>(`/service-requests/${id}/issue-certificate`, payload);
+/** A death certificate also takes the relationship line; leave `relation` out for none. */
+export type IssueCertificatePayload = FeeWaiver & { relation?: DeathRelation };
+export async function issueCertificateAction(id: string, payload: IssueCertificatePayload = {}) {
+  return postRequest<IssueCertificatePayload, IssuedDocument>(`/service-requests/${id}/issue-certificate`, payload);
+}
+export async function getDeathRelationAction(id: string) {
+  return getRequest<undefined, DeathRelationInfo>(`/service-requests/${id}/death-relation`);
+}
+export async function getCertificateDocxAction(id: string) {
+  return getRequest<undefined, CertificateDocx>(`/service-requests/${id}/certificate/docx`);
 }
 export async function getCertificatePrintAction(id: string) {
   const res = await getRequest<undefined, CertificatePrint>(`/service-requests/${id}/certificate`);
@@ -249,6 +307,16 @@ export async function getLetterPrintAction(id: string) {
 
 // ---- registers ----------------------------------------------------------------------------
 
+export interface RegisterStatsQuery {
+  from?: string;
+  to?: string;
+  year?: string;
+}
+
+export async function getRegisterStatsAction(q: RegisterStatsQuery) {
+  return getRequest<Record<string, string>, RegisterStats>('/registers/stats', clean(q));
+}
+
 export async function searchRegistersAction(q: RegisterSearchQuery) {
   return getRequest<Record<string, string>, RegisterSearch>('/registers/search', clean(q));
 }
@@ -270,4 +338,50 @@ export async function verifyCertificateAction(code: string) {
   return getRequest<undefined, VerifyResult>(
     `/public/certificates/verify/${encodeURIComponent(code.trim())}`, undefined, undefined, 'none', { forwardClientIp: true },
   );
+}
+
+// ---- register corrections -----------------------------------------------------------------
+
+export interface CorrectionListQuery {
+  status?: string;
+  mine?: boolean;
+  /** Server-side "waiting for me": same predicate as the counts; overrides `status`. */
+  waiting_for_me?: boolean;
+  page?: number;
+  limit?: number;
+}
+export interface RaiseCorrectionPayload {
+  entry_id: string;
+  field: string;
+  new_value: string | number;
+  reason_en: string;
+  reason_ta: string;
+}
+
+export async function listCorrectionsAction(q: CorrectionListQuery) {
+  return getRequest<Record<string, string>, CorrectionList>('/registers/corrections', clean(q));
+}
+export async function getCorrectionAction(id: string) {
+  return getRequest<undefined, RegisterCorrectionRequest>(`/registers/corrections/${encodeURIComponent(id)}`);
+}
+export async function getCorrectionCountsAction() {
+  return getRequest<undefined, CorrectionCounts>('/registers/corrections/counts');
+}
+export async function raiseCorrectionAction(payload: RaiseCorrectionPayload) {
+  return postRequest<RaiseCorrectionPayload, RegisterCorrectionRequest>('/registers/corrections', payload);
+}
+export async function approveCorrectionAction(id: string, note?: string) {
+  return postRequest<{ note?: string }, RegisterCorrectionRequest>(
+    `/registers/corrections/${encodeURIComponent(id)}/approve`,
+    note?.trim() ? { note: note.trim() } : {},
+  );
+}
+export async function rejectCorrectionAction(id: string, note: string) {
+  return postRequest<{ note: string }, RegisterCorrectionRequest>(
+    `/registers/corrections/${encodeURIComponent(id)}/reject`,
+    { note: note.trim() },
+  );
+}
+export async function cancelCorrectionAction(id: string) {
+  return postRequest<undefined, RegisterCorrectionRequest>(`/registers/corrections/${encodeURIComponent(id)}/cancel`);
 }

@@ -3,6 +3,7 @@
 import { DateInput, Field, Select, TamilTextArea, TamilTextInput, TextInput } from "@/components/ui/Field";
 import { useSession } from "@/src/session/SessionProvider";
 import { P } from "@/src/session/permissions";
+import { BLOOD_GROUPS } from "@/components/self-service/HouseholdMemberFields";
 import LookupCombobox from "@/components/ui/LookupCombobox";
 import AvatarUpload from "@/components/ui/AvatarUpload";
 import { uploadMemberPhotoAction } from "@/actions/upload.actions";
@@ -10,9 +11,10 @@ import {
   COMMON_COUNTRIES,
   MARITAL_LABEL,
   MEMBER_STATUS_LABEL,
-  OCCUPATION_INDUSTRY_LABEL,
+  OCCUPATION_CATEGORIES,
   RELATIONSHIP_LABEL,
 } from "@/src/lib/domain-labels";
+import { lookupDisplay, placeFromRow } from "@/src/lib/lookup-display";
 import {
   MEMBER_RELATIONSHIPS,
   type Member,
@@ -395,10 +397,16 @@ export default function MemberFields({
         {!compact && (
           <>
             <Field label="Blood group">
-              <TextInput
-                value={v.blood_group}
-                onChange={(e) => set({ blood_group: e.target.value })}
-              />
+              <Select value={v.blood_group} onChange={(e) => set({ blood_group: e.target.value })}>
+                <option value="">—</option>
+                {/* A value saved before this picker existed stays selectable. */}
+                {v.blood_group && !(BLOOD_GROUPS as readonly string[]).includes(v.blood_group) && (
+                  <option value={v.blood_group}>{v.blood_group}</option>
+                )}
+                {BLOOD_GROUPS.map((g) => (
+                  <option key={g} value={g}>{g}</option>
+                ))}
+              </Select>
             </Field>
           </>
         )}
@@ -465,22 +473,23 @@ export default function MemberFields({
                         [k]: {
                           ...a,
                           lookup_id: id,
-                          lookup_label: row ? row.name_ta || row.name : null,
+                          lookup_label: row ? lookupDisplay(row) : null,
+                          // A school or college knows its own town: fill Place
+                          // from it, or leave it blank when the row has none.
+                          ...(k !== "work" ? placeFromRow(row) : {}),
                         },
                       } as Partial<MemberValues>)
                     }
-                    createDefaults={k === "work" ? { industry: "other" } : {}}
+                    createDefaults={k === "work" ? { category: "Other" } : {}}
                     // Asked for at the moment of adding: there is no way to
                     // edit a lookup entry later, so an occupation added at a
-                    // door without its industry is wrong permanently.
+                    // door without its category is wrong permanently.
                     createChoice={
                       k === "work"
                         ? {
-                            key: "industry",
-                            label: "Industry",
-                            options: Object.entries(OCCUPATION_INDUSTRY_LABEL).map(
-                              ([value, label]) => ({ value, label }),
-                            ),
+                            key: "category",
+                            label: "Category",
+                            options: OCCUPATION_CATEGORIES.map((value) => ({ value, label: value })),
                           }
                         : undefined
                     }

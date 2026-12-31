@@ -3,6 +3,7 @@
 import { DateInput, Field, Select, TamilTextInput, TextInput } from "@/components/ui/Field";
 import LookupCombobox from "@/components/ui/LookupCombobox";
 import { COMMON_COUNTRIES } from "@/src/lib/domain-labels";
+import { lookupDisplay, placeFromRow } from "@/src/lib/lookup-display";
 import type {
   HouseholdCollegeInput, HouseholdMember, HouseholdMemberChanges,
   HouseholdSchoolingInput, HouseholdWorkInput, SubmitSittingPayload,
@@ -39,7 +40,7 @@ import JobSeekingFields, {
  *
  * **The Tamil here has not been read by a Tamil speaker.** The kinship terms
  * come from `domain-labels.ts`, which took them from the parish's own passbook;
- * the rest — including the industry names below — are ordinary words and should
+ * the rest — including the category names below — are ordinary words and should
  * be checked before this goes in front of anybody.
  */
 
@@ -62,6 +63,9 @@ export const RELATIONSHIP_TA: Record<string, string> = {
   other: "மற்றவர் (Other)",
 };
 
+/** The eight ABO/Rh groups: a fixed medical list, so a picker, not free text. */
+export const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] as const;
+
 export const MARITAL_TA: Record<string, string> = {
   single: "திருமணமாகாதவர் (Single)",
   married: "திருமணமானவர் (Married)",
@@ -77,28 +81,28 @@ export const GENDER_TA: Record<string, string> = {
 };
 
 /**
- * The industry an occupation belongs to, in Tamil.
+ * The category an occupation belongs to, in Tamil — keyed by the stored string.
  *
- * Asked at the moment of adding, exactly as the staff form asks it, and for the
- * same reason: there is no way to edit a lookup entry afterwards, so an
- * occupation added without its industry is mis-grouped in the priest's reports
- * permanently. The keys mirror `OCCUPATION_INDUSTRIES` in the backend.
+ * Asked at the moment of adding, because a parish worker cannot easily re-group an
+ * occupation later and the priest's reports group by it. Keys are the master-data
+ * `Occupation.category` values.
  */
-export const INDUSTRY_TA: Record<string, string> = {
-  fishing: "மீன்பிடித் தொழில் (Fishing)",
-  agriculture: "விவசாயம் (Agriculture)",
-  construction: "கட்டுமானம் (Construction)",
-  healthcare: "மருத்துவம் (Healthcare)",
-  education: "கல்வி (Education)",
-  government: "அரசுப் பணி (Government)",
-  transport: "போக்குவரத்து (Transport)",
-  retail: "கடை வணிகம் (Retail)",
-  hospitality: "விடுதி, உணவு (Hospitality)",
-  it_services: "தகவல் தொழில்நுட்பம் (IT and services)",
-  manufacturing: "உற்பத்தி (Manufacturing)",
-  domestic: "வீட்டுப் பணி (Domestic)",
-  religious: "சபைப் பணி (Religious)",
-  other: "மற்றவை (Other)",
+export const CATEGORY_TA: Record<string, string> = {
+  "Building trades": "கட்டுமானத் தொழில் (Building trades)",
+  "Church": "திருச்சபைப் பணி (Church)",
+  "Daily wage & labour": "தினக்கூலி (Daily wage & labour)",
+  "Driving": "ஓட்டுநர் பணி (Driving)",
+  "Education": "கல்வி (Education)",
+  "Farming & animals": "விவசாயம், கால்நடை (Farming & animals)",
+  "Fishing & sea": "மீன்பிடி, கடல் தொழில் (Fishing & sea)",
+  "Government & uniform": "அரசு, சீருடைப் பணி (Government & uniform)",
+  "Health": "மருத்துவம் (Health)",
+  "Not earning": "வருமானம் இல்லை (Not earning)",
+  "Private job": "தனியார் வேலை (Private job)",
+  "Shop & business": "கடை, வணிகம் (Shop & business)",
+  "Skilled work": "திறன் தொழில் (Skilled work)",
+  "Working away": "வெளியூர் / வெளிநாட்டு வேலை (Working away)",
+  "Other": "மற்றவை (Other)",
 };
 
 /**
@@ -526,7 +530,16 @@ export default function HouseholdMemberFields({
         </Field>
 
         <Field label="இரத்தப் பிரிவு (Blood group)">
-          <TextInput value={v.blood_group} onChange={(e) => set({ blood_group: e.target.value })} />
+          <Select value={v.blood_group} onChange={(e) => set({ blood_group: e.target.value })}>
+            <option value="">—</option>
+            {/* A value saved before this picker existed (e.g. "B+ve") stays selectable. */}
+            {v.blood_group && !(BLOOD_GROUPS as readonly string[]).includes(v.blood_group) && (
+              <option value={v.blood_group}>{v.blood_group}</option>
+            )}
+            {BLOOD_GROUPS.map((g) => (
+              <option key={g} value={g}>{g}</option>
+            ))}
+          </Select>
         </Field>
       </div>
 
@@ -616,17 +629,23 @@ function ActivityBlock({
               value={a.lookup_id}
               valueLabel={a.lookup_label}
               onChange={(id, row) =>
-                set({ lookup_id: id, lookup_label: row ? row.name_ta || row.name : null })
+                set({
+                  lookup_id: id,
+                  lookup_label: row ? lookupDisplay(row) : null,
+                  // A school or college knows its own town: fill Place from it,
+                  // or leave it blank for the household when the row has none.
+                  ...(which !== "work" ? placeFromRow(row) : {}),
+                })
               }
               // Asked at the moment of adding: a lookup entry cannot be edited
-              // afterwards, so an occupation added without its industry is
+              // afterwards, so an occupation added without its category is
               // mis-grouped in the priest's reports for good.
               createChoice={
                 which === "work"
                   ? {
-                      key: "industry",
-                      label: "எந்தத் துறை (Which industry)",
-                      options: Object.entries(INDUSTRY_TA).map(([value, label]) => ({
+                      key: "category",
+                      label: "எந்தத் துறை (Which category)",
+                      options: Object.entries(CATEGORY_TA).map(([value, label]) => ({
                         value,
                         label,
                       })),

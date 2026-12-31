@@ -12,7 +12,9 @@ async function setSessionCookie(token: string) {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
-    maxAge: 60 * 60 * 24, // 1 day
+    // Stays signed in until logout. Browsers cap a cookie at 400 days, so that
+    // is the longest this can be; the token itself never expires.
+    maxAge: 60 * 60 * 24 * 400,
     path: '/',
   });
 }

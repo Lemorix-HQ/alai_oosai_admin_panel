@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import AuthCard from "@/components/access/AuthCard";
 import { Field, Select, TextArea, TextInput } from "@/components/ui/Field";
@@ -16,7 +16,11 @@ import HouseholdMemberFields, {
   type MemberDraft,
 } from "@/components/self-service/HouseholdMemberFields";
 import {
+  clearDraft, clearSession, loadDraft, loadSession, saveDraft, saveSession, type FamilyDraft,
+} from "@/lib/familyUpdateDraft";
+import {
   closeSittingAction,
+  getHouseholdAction,
   getParishStaffContactsAction,
   openSittingAction,
   requestAccessCodeAction,
@@ -58,7 +62,7 @@ const yearsOld = (iso: string): number | null => {
   return age;
 };
 
-type Stage = "identify" | "edit" | "done";
+type Stage = "checking" | "identify" | "edit" | "done";
 
 export default function FamilyUpdatePage() {
   // `Identify` reads `useSearchParams()` to resolve the parish from the URL
@@ -72,15 +76,53 @@ export default function FamilyUpdatePage() {
 }
 
 function FamilyUpdateFlow() {
-  const [stage, setStage] = useState<Stage>("identify");
+  const urlParish = useSearchParams().get("parish") ?? "";
+  // "checking" first: a refresh must not flash the code screen at someone whose
+  // sitting is still alive. The marker is read in an effect (localStorage does
+  // not exist while the server renders).
+  const [stage, setStage] = useState<Stage>("checking");
   const [snapshot, setSnapshot] = useState<OpenedSitting | null>(null);
+  const [parishCode, setParishCode] = useState(urlParish);
   const [result, setResult] = useState<SubmittedSitting | null>(null);
+
+  useEffect(() => {
+    async function resume() {
+      const marker = urlParish ? loadSession(urlParish) : null;
+      if (!marker) {
+        setStage("identify");
+        return;
+      }
+      // The cookie is the proof. If it has expired or the family is closed, this fails
+      // and the household is sent back to the code screen.
+      const res = await getHouseholdAction();
+      if (!res.success || !res.data || res.data.family.family_code !== marker.family_code) {
+        clearSession(urlParish);
+        setStage("identify");
+        return;
+      }
+      const left = Math.max(1, Math.round((new Date(marker.expires_at).getTime() - Date.now()) / 60_000));
+      setSnapshot({ ...res.data, expires_in_minutes: left });
+      setParishCode(urlParish);
+      setStage("edit");
+    }
+    void resume();
+  }, [urlParish]);
+
+  if (stage === "checking") {
+    return (
+      <AuthCard showBrand={false} title="குடும்ப விவரம்" subtitle="Your family details">
+        <p className="text-sm" style={{ color: "var(--on-surface-variant)" }}>பார்க்கிறது… (checking)</p>
+      </AuthCard>
+    );
+  }
 
   if (stage === "identify") {
     return (
       <Identify
-        onOpened={(data) => {
+        onOpened={(data, code) => {
+          saveSession(code, data.family.family_code, data.expires_in_minutes);
           setSnapshot(data);
+          setParishCode(code);
           setStage("edit");
         }}
       />
@@ -91,7 +133,9 @@ function FamilyUpdateFlow() {
     return (
       <EditHousehold
         snapshot={snapshot}
+        parishCode={parishCode}
         onSubmitted={(r) => {
+          clearSession(parishCode);
           setResult(r);
           setStage("done");
           void closeSittingAction();
@@ -105,7 +149,7 @@ function FamilyUpdateFlow() {
 
 // --------------------------------------------------------------- screen one
 
-function Identify({ onOpened }: { onOpened: (data: OpenedSitting) => void }) {
+function Identify({ onOpened }: { onOpened: (data: OpenedSitting, parishCode: string) => void }) {
   const searchParams = useSearchParams();
   const parishCode = searchParams.get("parish");
 
@@ -160,7 +204,7 @@ function IdentifyForm({
 }: {
   parish: ResolvedParish;
   contacts: ParishStaffContacts | null;
-  onOpened: (data: OpenedSitting) => void;
+  onOpened: (data: OpenedSitting, parishCode: string) => void;
 }) {
   const [familyCode, setFamilyCode] = useState("");
   const [accessCode, setAccessCode] = useState("");
@@ -234,7 +278,7 @@ function IdentifyForm({
       setError(res.message);
       return;
     }
-    onOpened(res.data);
+    onOpened(res.data, parish.code);
   }
 
   return (
@@ -426,9 +470,11 @@ interface MemberState {
 
 function EditHousehold({
   snapshot,
+  parishCode,
   onSubmitted,
 }: {
   snapshot: OpenedSitting;
+  parishCode: string;
   onSubmitted: (r: SubmittedSitting) => void;
 }) {
   const minAge = snapshot.rules.min_age_for_phone;
@@ -451,6 +497,91 @@ function EditHousehold({
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // --- Draft in localStorage (see lib/familyUpdateDraft.ts) -------------------
+  // `restored` is null for a fresh form, else what the banner should say.
+  const familyCode = snapshot.family.family_code;
+  const [restored, setRestored] = useState<{ stale: boolean } | null>(null);
+  // Saving starts only after the stored draft has been read, or the first
+  // render's empty form would overwrite it before it was ever loaded.
+  const loaded = useRef(false);
+
+  const pristinePeople = () =>
+    Object.fromEntries(
+      snapshot.members.map((m: HouseholdMember) => {
+        const d = draftFrom(m);
+        return [m.id, { original: d, draft: d, open: false }];
+      }),
+    ) as Record<string, MemberState>;
+
+  useEffect(() => {
+    const d = loadDraft(parishCode, familyCode);
+    if (d) {
+      setPhone(d.phone);
+      // Only people still on the record; `original` always comes from the fresh snapshot.
+      setPeople((cur) =>
+        Object.fromEntries(
+          Object.entries(cur).map(([id, st]) => {
+            const saved = d.people[id];
+            return [id, saved ? { ...st, draft: saved.draft, open: saved.open } : st];
+          }),
+        ),
+      );
+      setAdditions(d.additions);
+      setSubmitterName(d.submitterName);
+      setSubmitterRelationship(d.submitterRelationship);
+      setNote(d.note);
+      setRestored({
+        stale:
+          d.based_on.family_updated_at !== snapshot.based_on.family_updated_at ||
+          d.based_on.members_updated_at !== snapshot.based_on.members_updated_at,
+      });
+    }
+    loaded.current = true;
+    // Runs once per opened sitting; the inputs are fixed for it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (!loaded.current) return;
+    const timer = setTimeout(() => {
+      const touched =
+        phone !== (snapshot.family.primary_phone ?? "") ||
+        additions.length > 0 ||
+        submitterName.trim() !== "" ||
+        note.trim() !== "" ||
+        Object.values(people).some((st) => JSON.stringify(st.draft) !== JSON.stringify(st.original));
+      if (!touched) {
+        clearDraft(parishCode, familyCode);
+        return;
+      }
+      const draft: FamilyDraft = {
+        saved_at: new Date().toISOString(),
+        based_on: snapshot.based_on,
+        phone,
+        people: Object.fromEntries(
+          Object.entries(people).map(([id, st]) => [id, { draft: st.draft, open: st.open }]),
+        ),
+        additions,
+        submitterName,
+        submitterRelationship,
+        note,
+      };
+      saveDraft(parishCode, familyCode, draft);
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [phone, people, additions, submitterName, submitterRelationship, note, parishCode, familyCode, snapshot]);
+
+  function discardDraft() {
+    clearDraft(parishCode, familyCode);
+    setPhone(snapshot.family.primary_phone ?? "");
+    setPeople(pristinePeople());
+    setAdditions([]);
+    setSubmitterName("");
+    setSubmitterRelationship("head");
+    setNote("");
+    setRestored(null);
+  }
 
   const setPerson = (id: string, patch: Partial<MemberState>) =>
     setPeople((p) => ({ ...p, [id]: { ...p[id], ...patch } }));
@@ -526,6 +657,9 @@ function EditHousehold({
       setError(res.message);
       return;
     }
+    // Sent: nothing left to resume. Cleared only now — a failed send keeps the draft.
+    clearDraft(parishCode, familyCode);
+    loaded.current = false;
     onSubmitted(res.data);
   }
 
@@ -544,6 +678,27 @@ function EditHousehold({
             until a parish worker confirms it with you and the priest approves.
           </p>
         </header>
+
+        {restored && (
+          <div
+            className="rounded-lg px-4 py-3 text-sm space-y-2"
+            style={{ backgroundColor: "var(--warning-container)", color: "var(--on-warning-container)" }}
+          >
+            <p>
+              நீங்கள் முன்பு நிரப்பியது மீட்கப்பட்டது — your earlier, unsent answers on this device
+              have been restored.
+            </p>
+            {restored.stale && (
+              <p>
+                இதற்கிடையில் பங்குப் பதிவு மாறியிருக்கலாம் — the parish record has changed since you
+                started, so check each answer before sending.
+              </p>
+            )}
+            <button type="button" onClick={discardDraft} className="text-xs font-bold underline">
+              புதிதாகத் தொடங்கு (Discard and start over)
+            </button>
+          </div>
+        )}
 
         <form onSubmit={submit} className="space-y-4">
           {/* One field, and that is the whole point of the card: the phone is
