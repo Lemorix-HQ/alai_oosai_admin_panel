@@ -4,6 +4,7 @@ import { useState } from "react";
 import SearchInput from "@/components/ui/SearchInput";
 import { useCreateLookup, useLookup } from "@/hooks/useLookups";
 import type { LookupAudience, LookupKind, LookupRow } from "@/actions/lookups.actions";
+import { lookupDisplay } from "@/src/lib/lookup-display";
 
 /**
  * Pick from a parish list, or add to it without leaving the form.
@@ -78,12 +79,12 @@ export default function LookupCombobox({
 
   const rows = (data?.data ?? []) as LookupRow[];
   const inRows = rows.find((r) => r._id === value);
-  const shown = inRows ? inRows.name_ta || inRows.name : (justPicked ?? valueLabel ?? "");
+  const shown = inRows ? lookupDisplay(inRows) : (justPicked ?? valueLabel ?? "");
   const typed = term.trim();
   const exact = rows.some((r) => r.name.toLowerCase() === typed.toLowerCase());
 
   function pick(row: LookupRow) {
-    setJustPicked(row.name_ta || row.name);
+    setJustPicked(lookupDisplay(row));
     onChange(row._id, row);
     setTerm("");
     setOpen(false);
@@ -144,7 +145,7 @@ export default function LookupCombobox({
                 onClick={() => pick(r)}
                 className="w-full text-left px-3 py-2 text-sm hover:bg-surface-container-low"
               >
-                {r.name_ta || r.name}
+                {lookupDisplay(r)}
                 {r.name_ta && r.name && <span className="text-outline"> · {r.name}</span>}
               </button>
             </li>
