@@ -3,6 +3,7 @@
 import { DateInput, Field, Select, TamilTextInput, TextInput } from "@/components/ui/Field";
 import LookupCombobox from "@/components/ui/LookupCombobox";
 import { COMMON_COUNTRIES } from "@/src/lib/domain-labels";
+import { lookupDisplay, placeFromRow } from "@/src/lib/lookup-display";
 import type {
   HouseholdCollegeInput, HouseholdMember, HouseholdMemberChanges,
   HouseholdSchoolingInput, HouseholdWorkInput, SubmitSittingPayload,
@@ -628,7 +629,13 @@ function ActivityBlock({
               value={a.lookup_id}
               valueLabel={a.lookup_label}
               onChange={(id, row) =>
-                set({ lookup_id: id, lookup_label: row ? row.name_ta || row.name : null })
+                set({
+                  lookup_id: id,
+                  lookup_label: row ? lookupDisplay(row) : null,
+                  // A school or college knows its own town: fill Place from it,
+                  // or leave it blank for the household when the row has none.
+                  ...(which !== "work" ? placeFromRow(row) : {}),
+                })
               }
               // Asked at the moment of adding: a lookup entry cannot be edited
               // afterwards, so an occupation added without its category is

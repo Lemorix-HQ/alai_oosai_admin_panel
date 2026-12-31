@@ -15,9 +15,12 @@ import HouseholdMemberFields, {
   emptyDraft,
   type MemberDraft,
 } from "@/components/self-service/HouseholdMemberFields";
-import { clearDraft, loadDraft, saveDraft, type FamilyDraft } from "@/lib/familyUpdateDraft";
+import {
+  clearDraft, clearSession, loadDraft, loadSession, saveDraft, saveSession, type FamilyDraft,
+} from "@/lib/familyUpdateDraft";
 import {
   closeSittingAction,
+  getHouseholdAction,
   getParishStaffContactsAction,
   openSittingAction,
   requestAccessCodeAction,
@@ -59,7 +62,7 @@ const yearsOld = (iso: string): number | null => {
   return age;
 };
 
-type Stage = "identify" | "edit" | "done";
+type Stage = "checking" | "identify" | "edit" | "done";
 
 export default function FamilyUpdatePage() {
   // `Identify` reads `useSearchParams()` to resolve the parish from the URL
@@ -73,15 +76,51 @@ export default function FamilyUpdatePage() {
 }
 
 function FamilyUpdateFlow() {
-  const [stage, setStage] = useState<Stage>("identify");
+  const urlParish = useSearchParams().get("parish") ?? "";
+  // "checking" first: a refresh must not flash the code screen at someone whose
+  // sitting is still alive. The marker is read in an effect (localStorage does
+  // not exist while the server renders).
+  const [stage, setStage] = useState<Stage>("checking");
   const [snapshot, setSnapshot] = useState<OpenedSitting | null>(null);
-  const [parishCode, setParishCode] = useState("");
+  const [parishCode, setParishCode] = useState(urlParish);
   const [result, setResult] = useState<SubmittedSitting | null>(null);
+
+  useEffect(() => {
+    async function resume() {
+      const marker = urlParish ? loadSession(urlParish) : null;
+      if (!marker) {
+        setStage("identify");
+        return;
+      }
+      // The cookie is the proof. If it has expired or the family is closed, this fails
+      // and the household is sent back to the code screen.
+      const res = await getHouseholdAction();
+      if (!res.success || !res.data || res.data.family.family_code !== marker.family_code) {
+        clearSession(urlParish);
+        setStage("identify");
+        return;
+      }
+      const left = Math.max(1, Math.round((new Date(marker.expires_at).getTime() - Date.now()) / 60_000));
+      setSnapshot({ ...res.data, expires_in_minutes: left });
+      setParishCode(urlParish);
+      setStage("edit");
+    }
+    void resume();
+  }, [urlParish]);
+
+  if (stage === "checking") {
+    return (
+      <AuthCard showBrand={false} title="குடும்ப விவரம்" subtitle="Your family details">
+        <p className="text-sm" style={{ color: "var(--on-surface-variant)" }}>பார்க்கிறது… (checking)</p>
+      </AuthCard>
+    );
+  }
 
   if (stage === "identify") {
     return (
       <Identify
         onOpened={(data, code) => {
+          saveSession(code, data.family.family_code, data.expires_in_minutes);
           setSnapshot(data);
           setParishCode(code);
           setStage("edit");
@@ -96,6 +135,7 @@ function FamilyUpdateFlow() {
         snapshot={snapshot}
         parishCode={parishCode}
         onSubmitted={(r) => {
+          clearSession(parishCode);
           setResult(r);
           setStage("done");
           void closeSittingAction();

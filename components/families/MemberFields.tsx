@@ -14,6 +14,7 @@ import {
   OCCUPATION_CATEGORIES,
   RELATIONSHIP_LABEL,
 } from "@/src/lib/domain-labels";
+import { lookupDisplay, placeFromRow } from "@/src/lib/lookup-display";
 import {
   MEMBER_RELATIONSHIPS,
   type Member,
@@ -472,7 +473,10 @@ export default function MemberFields({
                         [k]: {
                           ...a,
                           lookup_id: id,
-                          lookup_label: row ? row.name_ta || row.name : null,
+                          lookup_label: row ? lookupDisplay(row) : null,
+                          // A school or college knows its own town: fill Place
+                          // from it, or leave it blank when the row has none.
+                          ...(k !== "work" ? placeFromRow(row) : {}),
                         },
                       } as Partial<MemberValues>)
                     }

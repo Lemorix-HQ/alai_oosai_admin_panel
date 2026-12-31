@@ -3,6 +3,7 @@
 import { Field, TextInput } from "@/components/ui/Field";
 import LookupCombobox from "@/components/ui/LookupCombobox";
 import type { LookupAudience } from "@/actions/lookups.actions";
+import { lookupDisplay, placeFromRow } from "@/src/lib/lookup-display";
 import type {
   HouseholdJobSeekingCollegeInput,
   HouseholdJobSeekingInput,
@@ -174,7 +175,7 @@ function SchoolBlock({
             value={value.lookup_id}
             valueLabel={value.lookup_label}
             audience={audience}
-            onChange={(id, row) => onChange({ ...value, lookup_id: id, lookup_label: row?.name_ta || row?.name || null })}
+            onChange={(id, row) => onChange({ ...value, lookup_id: id, lookup_label: row ? lookupDisplay(row) : null, ...placeFromRow(row) })}
           />
         </Field>
         <Field label={t("markPct", audience)}>
@@ -249,7 +250,7 @@ export default function JobSeekingFields({
                   onChange={(id, row) =>
                     onChange({
                       ...value,
-                      college: { ...value.college, lookup_id: id, lookup_label: row?.name_ta || row?.name || null },
+                      college: { ...value.college, lookup_id: id, lookup_label: row ? lookupDisplay(row) : null, ...placeFromRow(row) },
                     })
                   }
                 />

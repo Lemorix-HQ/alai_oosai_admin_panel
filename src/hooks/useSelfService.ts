@@ -1,6 +1,8 @@
 'use client';
 
+import { useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useStaffRealtime } from '@/components/notifications/StaffRealtimeProvider';
 import {
   deliverAccessCodeRequestAction,
   dismissAccessCodeRequestAction,
@@ -59,13 +61,27 @@ export function useRevokeAccessCode(familyId: string) {
 
 /** The Code Issue Management screen's list. */
 export function useAccessCodeRequests(query: AccessCodeRequestQuery = {}) {
+  const qc = useQueryClient();
+  const { connected, onRefresh } = useStaffRealtime();
+
+  // A colleague taking a request is what this screen must show without a
+  // reload: the server pings when the list changes, and we fetch it again.
+  useEffect(
+    () =>
+      onRefresh((topic) => {
+        if (topic === 'access_code_requests' || topic === '*') {
+          qc.invalidateQueries({ queryKey: ['access-code-requests'] });
+        }
+      }),
+    [onRefresh, qc],
+  );
+
   return useQuery({
     queryKey: ['access-code-requests', query],
     queryFn: () => listAccessCodeRequestsAction(query),
-    // Polled, not just short-lived: a colleague taking a request is exactly
-    // what the person looking at this screen needs to see without reloading.
-    staleTime: 15 * 1000,
-    refetchInterval: 15 * 1000,
+    // Poll only while the live line is down.
+    staleTime: connected ? 5 * 60 * 1000 : 15 * 1000,
+    refetchInterval: connected ? false : 15 * 1000,
   });
 }
 

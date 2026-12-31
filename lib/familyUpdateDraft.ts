@@ -77,3 +77,58 @@ export function clearDraft(parishCode: string, familyCode: string): void {
     // Nothing to do.
   }
 }
+
+// ---------------------------------------------------------------- signed-in marker
+//
+// A refresh wipes the page's own state, but the sitting token lives on in its
+// httpOnly cookie (90 min). This marker only tells the page "a sitting was
+// opened here for this family, until this time" so it can ask the API for the
+// household again instead of showing the code screen. It holds NO secret —
+// not the token, not the access code. The cookie is the proof; if it has
+// gone, the household call fails and the marker is dropped.
+
+const SESSION_PREFIX = "family-update-session:v1:";
+
+export interface SessionMarker {
+  family_code: string;
+  /** ISO time the sitting token stops working. */
+  expires_at: string;
+}
+
+const sessionKey = (parishCode: string) => `${SESSION_PREFIX}${parishCode.trim().toUpperCase()}`;
+
+export function saveSession(parishCode: string, familyCode: string, expiresInMinutes: number): void {
+  try {
+    const m: SessionMarker = {
+      family_code: familyCode,
+      expires_at: new Date(Date.now() + expiresInMinutes * 60_000).toISOString(),
+    };
+    store()?.setItem(sessionKey(parishCode), JSON.stringify(m));
+  } catch {
+    // Storage blocked: a refresh simply shows the code screen again.
+  }
+}
+
+export function loadSession(parishCode: string): SessionMarker | null {
+  try {
+    const raw = store()?.getItem(sessionKey(parishCode));
+    if (!raw) return null;
+    const m = JSON.parse(raw) as SessionMarker;
+    const left = new Date(m?.expires_at).getTime() - Date.now();
+    if (!m?.family_code || !Number.isFinite(left) || left <= 0) {
+      clearSession(parishCode);
+      return null;
+    }
+    return m;
+  } catch {
+    return null;
+  }
+}
+
+export function clearSession(parishCode: string): void {
+  try {
+    store()?.removeItem(sessionKey(parishCode));
+  } catch {
+    // Nothing to do.
+  }
+}
