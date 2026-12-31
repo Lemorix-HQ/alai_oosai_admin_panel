@@ -60,9 +60,14 @@ function TrendTooltip({
 export default function TrendChart({
   byYear,
   onPickYear,
+  openYear,
+  onCloseYear,
 }: {
   byYear: ByYear;
   onPickYear: (year: number) => void;
+  /** The year whose card is open, shown in the "Open a year" select; the dash closes it. */
+  openYear?: number;
+  onCloseYear?: () => void;
 }) {
   const reduced = useReducedMotion();
   const [active, setActive] = useState<RegisterType[]>(REGISTER_ORDER);
@@ -227,8 +232,8 @@ export default function TrendChart({
             <label className="flex items-center gap-2 text-xs font-bold text-on-surface-variant">
               <Bi ta="ஆண்டைத் திற" en="Open a year" />
               <select
-                value=""
-                onChange={(e) => e.target.value && onPickYear(Number(e.target.value))}
+                value={openYear !== undefined && data.some((r) => Number(r.year) === openYear) ? String(openYear) : ""}
+                onChange={(e) => (e.target.value ? onPickYear(Number(e.target.value)) : onCloseYear?.())}
                 className="bg-surface-container-lowest text-on-surface border border-outline-variant rounded-lg px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-primary"
               >
                 <option value="">—</option>

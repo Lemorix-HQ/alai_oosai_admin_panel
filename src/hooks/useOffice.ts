@@ -171,7 +171,7 @@ export function useUpdateServiceFee() {
  * name. The server refuses anything else. The whole query (browse params and `page` included) is the key.
  */
 export function useRegisterSearch(q: RegisterSearchQuery, enabled = true) {
-  const browse = Boolean(q.type && (q.from_year || q.to_year));
+  const browse = Boolean(q.issue || (q.type && (q.from_year || q.to_year)));
   return useQuery({
     queryKey: ['office-register-search', q],
     queryFn: () => searchRegistersAction(q),

@@ -13,7 +13,7 @@ import { REGISTER_LABEL } from "./labels";
 import EntryCorrections from "./EntryCorrections";
 import { useSession } from "@/src/session/SessionProvider";
 import { P } from "@/src/session/permissions";
-import type { RegisterEntryRow, RegisterType } from "@/types/office";
+import type { RegisterEntryRow, RegisterIssue, RegisterType } from "@/types/office";
 
 const btn = "px-4 py-2.5 rounded-lg text-sm font-bold disabled:opacity-50";
 const amber = { backgroundColor: "var(--primary)", color: "var(--on-primary)" };
@@ -29,6 +29,14 @@ const MAX_WITNESSES = 6;
  */
 export const ALL_YEARS = { from: "1800", to: "2100" } as const;
 const BROWSE_PAGE_SIZE = 50;
+/** Names for the "Worth a look" filters, as shown on the filter chip and the list heading. */
+const ISSUE_LABEL: Record<RegisterIssue, { ta: string; en: string }> = {
+  future: { ta: "எதிர்காலத் தேதி", en: "dated in the future" },
+  no_date: { ta: "தேதி இல்லை", en: "no date" },
+  no_name: { ta: "பெயர் இல்லை", en: "no name" },
+  no_sex: { ta: "பாலினம் இல்லை", en: "no sex recorded" },
+  pre_1970: { ta: "1970-க்கு முந்தையவை", en: "before 1970" },
+};
 const PLURAL_EN: Record<RegisterType, string> = { baptism: "Baptisms", communion: "First Communions", confirmation: "Confirmations", marriage: "Marriages", death: "Deaths" };
 /** Marriage details from the book, groom and bride side by side: [key suffix, Tamil, English, kind]. */
 const SPOUSE_FIELDS: [string, string, string, "text" | "age"][] = [
@@ -217,7 +225,7 @@ export default function RegisterSearch({
 function useBrowseFilter() {
   const url = useOverviewUrl();
   // A type alone is a browse too: a tile opens a register with no range, which means every entry.
-  const active = Boolean(url.type);
+  const active = Boolean(url.type || url.issue);
   return { url, active };
 }
 
@@ -233,7 +241,7 @@ function BrowseSection({ showList, onFilterChange }: { showList: boolean; onFilt
   const { url, active } = useBrowseFilter();
   // A changed filter (a tile, a month bar, Clear) drops the name results, so the list or the plain
   // name-search view shows. Not on first mount; a name search with a filter on leaves the key alone.
-  const key = `${url.type ?? ""}|${url.from ?? ""}|${url.to ?? ""}|${url.month ?? ""}`;
+  const key = `${url.type ?? ""}|${url.from ?? ""}|${url.to ?? ""}|${url.month ?? ""}|${url.issue ?? ""}`;
   const seen = useRef(key);
   useEffect(() => {
     if (seen.current !== key) {
@@ -242,17 +250,19 @@ function BrowseSection({ showList, onFilterChange }: { showList: boolean; onFilt
     }
   }, [key, onFilterChange]);
   // Name results ignore type, range and month, so the chips would describe a filter that is not applied.
-  if (!active || !url.type || !showList) return null;
+  if (!active || !showList) return null;
   const monthIdx = url.month && /^\d{1,2}$/.test(url.month) ? Number(url.month) - 1 : -1;
   const month = monthIdx >= 0 && monthIdx < 12 ? monthIdx : -1;
-  const clear = () => url.set({ type: undefined, from: undefined, to: undefined, month: undefined, year: undefined }, { push: true });
-  const label = REGISTER_LABEL[url.type];
+  const clear = () => url.set({ type: undefined, from: undefined, to: undefined, month: undefined, year: undefined, issue: undefined }, { push: true });
+  const label = url.type ? REGISTER_LABEL[url.type] : undefined;
+  const issue = url.issue ? ISSUE_LABEL[url.issue] : undefined;
   const range = rangeLabel(url.from, url.to);
   const chip = "inline-flex items-center rounded-full border px-3 py-1 text-xs font-bold text-on-surface bg-surface-container";
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2" aria-label="வடிகட்டிகள் / Filters">
-        <span className={chip} style={{ borderColor: "var(--outline)" }}><Bi ta={label.ta} en={label.en} /></span>
+        {label && <span className={chip} style={{ borderColor: "var(--outline)" }}><Bi ta={label.ta} en={label.en} /></span>}
+        {issue && <span className={chip} style={{ borderColor: "var(--outline)" }}><Bi ta={issue.ta} en={issue.en} /></span>}
         {range && <span className={chip} style={{ borderColor: "var(--outline)" }}>{range}</span>}
         {month >= 0 && <span className={chip} style={{ borderColor: "var(--outline)" }}><Bi ta={MONTH_TA[month]} en={MONTH_EN[month]} /></span>}
         <button
@@ -266,8 +276,9 @@ function BrowseSection({ showList, onFilterChange }: { showList: boolean; onFilt
       </div>
       {showList && (
         <BrowseList
-          key={`${url.type}|${url.from ?? ""}|${url.to ?? ""}|${url.month ?? ""}`}
+          key={`${url.type ?? ""}|${url.from ?? ""}|${url.to ?? ""}|${url.month ?? ""}|${url.issue ?? ""}`}
           type={url.type}
+          issue={url.issue}
           from={url.from}
           to={url.to}
           month={month >= 0 ? String(month + 1) : undefined}
@@ -278,22 +289,25 @@ function BrowseSection({ showList, onFilterChange }: { showList: boolean; onFilt
   );
 }
 
-function BrowseList({ type, from, to, month, monthIdx }: { type: RegisterType; from?: string; to?: string; month?: string; monthIdx: number }) {
+function BrowseList({ type, issue, from, to, month, monthIdx }: { type?: RegisterType; issue?: RegisterIssue; from?: string; to?: string; month?: string; monthIdx: number }) {
   const [page, setPage] = useState(1);
   const q = useRegisterSearch({
     type,
-    from_year: from ?? ALL_YEARS.from,
-    to_year: to ?? ALL_YEARS.to,
+    issue,
+    // An issue is its own filter and needs no year bound.
+    from_year: issue ? undefined : (from ?? ALL_YEARS.from),
+    to_year: issue ? undefined : (to ?? ALL_YEARS.to),
     month,
     page: String(page),
   });
   const result = q.data?.data;
   const total = result?.total ?? 0;
   const pages = Math.max(1, Math.ceil(total / BROWSE_PAGE_SIZE));
-  const label = REGISTER_LABEL[type];
+  const label = type ? REGISTER_LABEL[type] : undefined;
   const range = rangeLabel(from, to);
-  const headTa = [label.ta, range].filter(Boolean).join(" ") + (monthIdx >= 0 ? `, ${MONTH_TA[monthIdx]}` : "");
-  const headEn = [PLURAL_EN[type], range].filter(Boolean).join(" ") + (monthIdx >= 0 ? `, ${MONTH_EN[monthIdx]}` : "");
+  const why = issue ? ISSUE_LABEL[issue] : undefined;
+  const headTa = [label?.ta, why?.ta, range].filter(Boolean).join(" ") + (monthIdx >= 0 ? `, ${MONTH_TA[monthIdx]}` : "");
+  const headEn = [type ? PLURAL_EN[type] : "", why?.en, range].filter(Boolean).join(" ") + (monthIdx >= 0 ? `, ${MONTH_EN[monthIdx]}` : "");
   const nav = "px-3 py-1.5 rounded-lg text-xs font-bold border border-outline-variant text-on-surface disabled:opacity-40";
 
   if (q.isLoading) return <p className="text-sm text-on-surface-variant" role="status"><Bi ta="ஏற்றுகிறது…" en="Loading…" /></p>;

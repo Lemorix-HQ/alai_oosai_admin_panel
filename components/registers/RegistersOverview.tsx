@@ -1,7 +1,7 @@
 "use client";
 
 import { useRegisterStats } from "@/src/hooks/useOffice";
-import type { RegisterStats, RegisterType } from "@/types/office";
+import type { RegisterIssue, RegisterStats, RegisterType } from "@/types/office";
 import Bi from "@/components/liturgy/Bi";
 import MixPanels from "./MixPanels";
 import SacramentTiles from "./SacramentTiles";
@@ -69,7 +69,8 @@ export default function RegistersOverview() {
 
   const years = stats.by_year.map((y) => y.year);
   const empty = Object.values(stats.totals).every((t) => t.count === 0);
-  const open = (type: RegisterType) => url.set({ tab: "search", type, from: undefined, to: undefined, year: undefined, month: undefined });
+  const open = (type: RegisterType) => url.set({ tab: "search", type, from: undefined, to: undefined, year: undefined, month: undefined, issue: undefined });
+  const openIssue = (issue: RegisterIssue) => url.set({ tab: "search", issue, type: undefined, from: undefined, to: undefined, year: undefined, month: undefined });
   const pickYear = (y: number) => url.set({ year: String(y) });
   const openMonth = (type: RegisterType, month?: number) =>
     url.set({
@@ -79,6 +80,7 @@ export default function RegistersOverview() {
       to: String(yearNum),
       month: month ? String(month) : undefined,
       year: undefined,
+      issue: undefined,
     });
 
   return (
@@ -122,7 +124,7 @@ export default function RegistersOverview() {
               <Bi ta="புதுப்பிக்கிறது…" en="Updating…" />
             </p>
           )}
-          <TrendChart byYear={trend.by_year} onPickYear={pickYear} />
+          <TrendChart byYear={trend.by_year} onPickYear={pickYear} openYear={yearNum} onCloseYear={() => url.set({ year: undefined })} />
         </div>
       )}
       {yearNum !== undefined && !empty &&
@@ -157,9 +159,9 @@ export default function RegistersOverview() {
             mix={trend.mix}
             byMonth={trend.by_month.marriage}
             // No range: from and to stay empty and the browse list fills the open ends with ALL_YEARS.
-            onMonth={(m) => url.set({ tab: "search", type: "marriage", from: url.from, to: url.to, month: String(m), year: undefined })}
+            onMonth={(m) => url.set({ tab: "search", type: "marriage", from: url.from, to: url.to, month: String(m), year: undefined, issue: undefined })}
           />
-          <WorthALook health={trend.health} totals={stats.totals} />
+          <WorthALook health={trend.health} totals={stats.totals} onOpen={openIssue} />
         </div>
       )}
     </div>
