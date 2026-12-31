@@ -2,7 +2,7 @@
 
 import { useCallback } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import type { RegisterType } from "@/types/office";
+import { REGISTER_ISSUES, type RegisterIssue, type RegisterType } from "@/types/office";
 
 export type OverviewTab = "overview" | "search";
 
@@ -13,18 +13,20 @@ export interface OverviewUrl {
   year?: string;
   type?: RegisterType;
   month?: string;
+  issue?: RegisterIssue;
 }
 
-const KEYS = ["tab", "from", "to", "year", "type", "month"] as const;
+const KEYS = ["tab", "from", "to", "year", "type", "month", "issue"] as const;
 const TYPES: RegisterType[] = ["baptism", "communion", "confirmation", "marriage", "death"];
 
-/** The overview's state lives in the URL: ?tab=&from=&to=&year=&type=&month=. Overview is the default tab. */
+/** The overview's state lives in the URL: ?tab=&from=&to=&year=&type=&month=&issue=. Overview is the default tab. */
 export function useOverviewUrl() {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
 
   const rawType = params.get("type");
+  const rawIssue = params.get("issue");
   const value: OverviewUrl = {
     tab: params.get("tab") === "search" ? "search" : "overview",
     from: params.get("from") || undefined,
@@ -32,6 +34,7 @@ export function useOverviewUrl() {
     year: params.get("year") || undefined,
     type: TYPES.includes(rawType as RegisterType) ? (rawType as RegisterType) : undefined,
     month: params.get("month") || undefined,
+    issue: REGISTER_ISSUES.includes(rawIssue as RegisterIssue) ? (rawIssue as RegisterIssue) : undefined,
   };
 
   const paramString = params.toString();

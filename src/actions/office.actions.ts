@@ -20,6 +20,7 @@ import type {
   RegisterEntryRow,
   RegisterSearch,
   RegisterStats,
+  RegisterIssue,
   RegisterType,
   RequestFileInfo,
   RequestList,
@@ -122,6 +123,8 @@ export interface RegisterSearchQuery {
   from_year?: string;
   to_year?: string;
   month?: string;
+  /** Browse the entries behind one overview count; needs no name or year. */
+  issue?: RegisterIssue;
   page?: string;
 }
 
