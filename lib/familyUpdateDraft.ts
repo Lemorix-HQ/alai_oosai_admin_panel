@@ -8,10 +8,13 @@ import type { MemberDraft } from "@/components/self-service/HouseholdMemberField
  * Keyed by parish code + family code — never by the access code or the sitting
  * token, so a new code issued for the same family still finds the draft. Only
  * what the household typed is stored; the record it is compared with is always
- * the fresh snapshot from the server. Cleared on a successful submit.
+ * the fresh snapshot from the server. Cleared on a successful submit, and dropped after 3 days.
  */
 
 const PREFIX = "family-update-draft:v1:";
+
+/** A draft older than this is dropped on the next open (3 days). */
+export const DRAFT_TTL_MS = 3 * 24 * 60 * 60 * 1000;
 
 export interface StoredPerson {
   draft: MemberDraft;
@@ -48,6 +51,11 @@ export function loadDraft(parishCode: string, familyCode: string): FamilyDraft |
     if (!raw) return null;
     const d = JSON.parse(raw) as FamilyDraft;
     if (!d || typeof d !== "object" || !d.people || !Array.isArray(d.additions)) return null;
+    const age = Date.now() - new Date(d.saved_at).getTime();
+    if (!Number.isFinite(age) || age > DRAFT_TTL_MS) {
+      clearDraft(parishCode, familyCode);
+      return null;
+    }
     return d;
   } catch {
     return null;
