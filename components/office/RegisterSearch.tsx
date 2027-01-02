@@ -142,13 +142,16 @@ export default function RegisterSearch({
   const result = q.data?.data;
   const rows = result?.rows ?? [];
   const yearValid = /^\d{4}$/.test(year);
+  // No field is required on its own: a name is often misspelt in the book, so a parent's name or the
+  // year alone is enough. The form needs any one of the four.
+  const hasCriterion = Boolean(name.trim() || father.trim() || mother.trim() || yearValid);
 
   function run(e: React.FormEvent) {
     e.preventDefault();
-    if (!name.trim()) return;
+    if (!hasCriterion || (Boolean(year) && !yearValid)) return;
     setSubmitted({
       type: (fixedType ?? type) || undefined,
-      name: name.trim(),
+      name: name.trim() || undefined,
       father: father.trim() || undefined,
       mother: mother.trim() || undefined,
       year: yearValid ? Number(year) : undefined,
@@ -167,14 +170,19 @@ export default function RegisterSearch({
             </Select>
           </BField>
         )}
-        <BField ta="பெயர்" en="Name" required><TextInput value={name} onChange={(e) => setName(e.target.value)} /></BField>
+        <BField ta="பெயர்" en="Name"><TextInput value={name} onChange={(e) => setName(e.target.value)} /></BField>
         <BField ta="தந்தை" en="Father"><TextInput value={father} onChange={(e) => setFather(e.target.value)} /></BField>
         <BField ta="தாய்" en="Mother"><TextInput value={mother} onChange={(e) => setMother(e.target.value)} /></BField>
         <BField ta="ஆண்டு" en={`Year (±${TOLERANCE})`} error={year && !yearValid ? "4 இலக்க ஆண்டு / 4-digit year" : null}>
           <TextInput inputMode="numeric" maxLength={4} value={year} onChange={(e) => setYear(e.target.value.replace(/\D/g, ""))} />
         </BField>
         <div className="sm:col-span-2 flex flex-wrap gap-2">
-          <button type="submit" disabled={!name.trim() || (Boolean(year) && !yearValid)} className={btn} style={amber}><Bi ta="தேடு" en="Search" /></button>
+          <button type="submit" disabled={!hasCriterion || (Boolean(year) && !yearValid)} className={btn} style={amber}><Bi ta="தேடு" en="Search" /></button>
+          {!hasCriterion && (
+            <p className="self-center text-xs text-on-surface-variant">
+              <Bi ta="ஏதேனும் ஒன்றை நிரப்பினால் போதும்: பெயர், தந்தை, தாய் அல்லது ஆண்டு" en="Fill in any one: name, father, mother or year" />
+            </p>
+          )}
         </div>
       </form>
 

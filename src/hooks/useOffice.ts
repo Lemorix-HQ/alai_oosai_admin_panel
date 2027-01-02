@@ -175,7 +175,8 @@ export function useRegisterSearch(q: RegisterSearchQuery, enabled = true) {
   return useQuery({
     queryKey: ['office-register-search', q],
     queryFn: () => searchRegistersAction(q),
-    enabled: enabled && Boolean(q.name?.trim() || q.member_id || browse),
+    // Any one search field is enough; the API refuses a search with none.
+    enabled: enabled && Boolean(q.name?.trim() || q.father?.trim() || q.mother?.trim() || q.year || q.member_id || browse),
     // Paging a browse keeps the previous page on screen until the next one arrives.
     placeholderData: browse ? keepPreviousData : undefined,
   });
